@@ -1,79 +1,216 @@
-# Feed the Jars
+<p align="center">
+  <a href="https://angusfisher1.github.io/feed-the-jars/">
+    <img src="docs/media/banner.png" alt="Feed the Jars: a budgeting game. Drag chips into jars until every dollar has a job." width="100%">
+  </a>
+</p>
 
-A playful budgeting game. You start with a pile of take-home pay and drag poker
-chips into jars until every dollar has a job, while the Budget Goblin heckles you.
+<p align="center">
+  <a href="https://github.com/AngusFisher1/feed-the-jars/actions/workflows/ci.yml"><img src="https://github.com/AngusFisher1/feed-the-jars/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="https://github.com/AngusFisher1/feed-the-jars/actions/workflows/deploy.yml"><img src="https://github.com/AngusFisher1/feed-the-jars/actions/workflows/deploy.yml/badge.svg" alt="Deploy status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-f2c94c" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/TypeScript-strict-2f6fd6" alt="TypeScript strict">
+  <img src="https://img.shields.io/badge/backend-none-0e3b2c" alt="No backend">
+</p>
 
-**Play it:** https://angusfisher1.github.io/feed-the-jars/
+<h3 align="center">
+  <a href="https://angusfisher1.github.io/feed-the-jars/">Play it in your browser</a>
+</h3>
 
-![Screenshot of Feed the Jars](docs/screenshot-placeholder.svg)
+<p align="center">
+  Budgeting, but it's a game.<br>
+  Grab a pile of take-home pay, drop chips into jars, and give every dollar a job<br>
+  while a hungry little goblin judges your choices.
+</p>
 
-> Screenshot placeholder: replace it with `docs/screenshot.png` (use the sample numbers, never real pay).
+<p align="center">
+  <img src="docs/media/hero.gif" alt="Dragging chips into Housing, Groceries, Bills, Debt and Cat tax jars, then finishing with the gold Rest chip. Confetti bursts and the goblin smiles." width="900">
+</p>
+
+---
+
+## Why it exists
+
+Spreadsheets are where budgets go to die. **Feed the Jars** turns the zero-based
+budget, where every dollar gets assigned somewhere, into something you can
+actually feel: a stack of casino chips, eight jars, and a goblin who won't calm
+down until the pile hits **$0.00**.
+
+It's built for couples, too. Split a household budget 50/50 and see what that
+means for each partner, down to the cent.
+
+## Features
+
+| Feature                     | What it does                                                                                                   |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| **Drag, drop, done**        | Real drag and drop that works with a mouse _and_ on a phone. Prefer tapping? Tap a chip, then a jar's **Add**. |
+| **The Rest chip**           | A gold chip worth exactly what's left, to the cent. Finish any budget in one move.                             |
+| **Two partners, one house** | Every Household chip splits 50/50 onto each partner's tab. The odd cent goes to Partner A.                     |
+| **The Budget Goblin**       | Live commentary on your choices: proud, grudging, or deeply concerned about the cat budget.                    |
+| **Share without exposing**  | One click copies a link with only _percentages_. Compare splits with friends, never income.                    |
+| **Private by design**       | No accounts, no backend, no analytics, no third-party requests. Progress lives in your browser.                |
+| **Feels good**              | Chips bounce into jars, confetti fires at $0.00, optional sound. All motion turns off under _reduce motion_.   |
+| **Accessible**              | Fully keyboard playable, screen-reader labels throughout, 44px touch targets, live goblin updates.             |
 
 ## How to play
 
-1. **Set up your piles.** Name the two partners and enter take-home amounts. The
-   defaults are sample numbers (Partner A $5,000, Partner B $4,800). Household is
-   A + B and Bonus checks match Household unless you untick those boxes.
-2. **Pick a pool** from the tabs: Household, each partner, or Bonus checks. Each
-   pool keeps its own allocation.
-3. **Feed the jars.** Drag a chip ($1K, $500, $100, $25, or the gold **Rest** chip,
-   worth exactly what's left) into a jar. On a phone, or with a keyboard, tap or
-   press Enter on a chip to select it, then press a jar's **Add** button.
-4. **Household splits 50/50.** Every Household chip also adds half its value to
-   the same jar on each partner's tab (the odd cent goes to Partner A). Those
-   mirrored chips look faded. A partner tab can go negative if Household commits
-   more than that partner brings in; the goblin will let you know.
-5. **Undo** takes the last chip you placed in a jar on that tab. **Dump the jars**
-   clears the tab. On Household, both also remove the mirrored halves.
-6. Get the pool to **$0.00** and the goblin finally smiles.
-7. **Share my split** copies a link with only the percentage per jar, never
-   dollar amounts, so friends can compare without seeing anyone's income.
+1. **Set up your piles.** Name the two partners and enter take-home pay. Household
+   defaults to A + B and Bonus checks match Household, or set your own.
+2. **Pick a pool:** Household, Partner A, Partner B, or Bonus checks. Each keeps
+   its own allocation.
+3. **Feed the jars.** Drag the **$1K**, **$500**, **$100** and **$25** chips into
+   Housing, Groceries, Cars + gas, Bills, Debt smash, Savings, Fun money, and Cat tax.
+   A chip greys out when it's worth more than what's left.
+4. **Finish with Rest.** The gold chip sweeps up every remaining cent.
+5. **Undo** pulls the last chip you placed in a jar. **Dump the jars** clears the tab.
+6. Hit **$0.00** and the goblin finally smiles.
+
+## Built for two-income households
+
+Chips added on the **Household** tab mirror half their value onto each partner's
+tab, in the same jar. Mirrored chips show faded, so you can always tell what you
+chose from what the household chose for you.
+
+<p align="center">
+  <img src="docs/media/mirror.gif" alt="Adding chips on Household, then switching to Partner A and Partner B, where faded half-value chips appear in the same jars." width="900">
+</p>
+
+- **Odd cents go to Partner A**, so the halves always add back up exactly.
+- **Undo and reset on Household** also remove the mirrored halves.
+- **Undo and reset on a partner tab** only touch chips placed directly there.
+- If Household commits more than a partner brings home, their tab **goes
+  negative**, shown in red, and the goblin will absolutely mention it.
+
+## Plays great on a phone
+
+<table>
+  <tr>
+    <td width="40%" align="center">
+      <img src="docs/media/mobile.gif" alt="On a phone: tapping chips to select them, then tapping a jar's Add button until the pool hits zero." width="320">
+    </td>
+    <td width="60%">
+      <p>Jars reflow from a single row of eight on desktop, to 4×2 on tablets, to 2×4
+      on phones.</p>
+      <p>Drag works with touch, and the tap-to-select fallback means you never have to drag at
+      all: tap a chip, tap <b>Add</b>.</p>
+      <p>Everything saves automatically, so you can close the tab mid-budget and
+      pick up right where you left off.</p>
+    </td>
+  </tr>
+</table>
+
+## Meet the Budget Goblin
+
+It's hungry until every dollar is placed, then it smiles. Here's what sets it
+off, in priority order:
+
+| When...                                      | The goblin...                                   |
+| -------------------------------------------- | ----------------------------------------------- |
+| Nothing's placed yet                         | demands jobs for these dollars                  |
+| You're over budget                           | tells you exactly how far into the red you went |
+| Everything's placed, savings + debt ≥ 20%    | is proud enough to eat a receipt                |
+| Everything's placed, fun money beats savings | will allow it. This once.                       |
+| Everything's placed, otherwise               | is fine. Totally fine.                          |
+| The cats outspend the groceries              | admires your bold household strategy            |
+| Fun money is over 30%                        | respects the chaos                              |
+| Housing is over 35%                          | makes house-poor goblin noises                  |
+| You're paying debt but saving nothing        | suggests a chip for the next surprise bill      |
+| Less than $25 is left                        | points you to the Rest chip                     |
+| Anything else                                | reminds you what's still unemployed             |
+
+## Share your split, not your salary
+
+**Share my split** copies a link like:
+
+```
+https://angusfisher1.github.io/feed-the-jars/?split=v1-357-112-61-143-102-153-51-21
+```
+
+It encodes **only the percentage per jar** (to a tenth of a percent). No dollar
+amounts, no names. Whoever opens it gets a read-only view of your split and a
+**Play** button to try their own.
+
+<p align="center">
+  <img src="docs/media/share-view.png" alt="The shared split view: a stacked bar and a list of percentages per jar, with a Play button." width="520">
+</p>
 
 ## Privacy
 
-- No backend, no accounts, no analytics, no third-party requests (fonts are
-  self-hosted).
-- Your setup and progress are saved only in your browser's `localStorage`.
-- Share links contain percentages only.
-- Don't commit real salary data to this repo: the defaults are samples.
+- **No backend.** It's a static site. There's nothing to send your numbers to.
+- **No analytics, no trackers, no third-party requests.** Fonts are self-hosted.
+- **Local only.** Setup and progress are saved in your browser's `localStorage`.
+- **Share links carry percentages only.**
+- The built-in amounts are samples. Please don't commit real salary data.
 
-## Local development
+## Tech
 
-Requires Node 20+.
+| Layer           | Choice                                                            |
+| --------------- | ----------------------------------------------------------------- |
+| **App**         | React 19, TypeScript (strict), Vite                               |
+| **Drag & drop** | [dnd-kit](https://dndkit.com), pointer events for mouse and touch |
+| **Tests**       | Vitest, covering all game rules                                   |
+| **Quality**     | ESLint, Prettier, GitHub Actions on every PR                      |
+| **Hosting**     | GitHub Pages, deployed on every push to `main`                    |
 
-```sh
-npm install
-npm run dev       # start the dev server at http://localhost:5173
-npm test          # run the Vitest suite
-npm run lint      # ESLint + Prettier check
-npm run format    # apply Prettier
-npm run build     # type-check and build to dist/
-npm run preview   # serve the production build
+Money is **always integer cents**, never floats. The game rules live in
+`src/logic` as pure functions with no React, so they're easy to read and easy to
+test:
+
+```ts
+addChip(state, setup, 'household', 'groceries', '500'); // adds $500, plus $250 to each partner
+undoJar(state, 'partnerA', 'housing'); // only removes Partner A's own chips
+goblinQuip(summarize(state, setup, 'household')); // { id: 'doneProud', mood: 'happy', text: '...' }
 ```
 
-## Project layout
+## Run it locally
+
+Requires Node 20 or newer.
+
+```sh
+git clone https://github.com/AngusFisher1/feed-the-jars.git
+cd feed-the-jars
+npm install
+npm run dev
+```
+
+Then open http://localhost:5173.
+
+| Script            | What it does                         |
+| ----------------- | ------------------------------------ |
+| `npm run dev`     | Start the dev server with hot reload |
+| `npm test`        | Run the test suite                   |
+| `npm run lint`    | ESLint plus a Prettier check         |
+| `npm run format`  | Format everything with Prettier      |
+| `npm run build`   | Type-check and build to `dist/`      |
+| `npm run preview` | Serve the production build           |
+
+### Project layout
 
 ```
 src/
-  logic/        pure game rules, no React: money, config, game, quips, share, storage (+ tests)
-  components/   React UI: Game, Jar, Chip, Goblin, SplitBar, SetupScreen, ShareView, Confetti
-  hooks/        persistence and reduced-motion hooks
-  audio.ts      tiny Web Audio sound effects (off by default)
+├── logic/           Pure game rules (no React), each with tests
+│   ├── money.ts       integer-cent parsing and formatting
+│   ├── config.ts      pools, jars, chips, sample setup
+│   ├── game.ts        add, mirror, undo, reset, totals
+│   ├── quips.ts       the Budget Goblin's priorities
+│   ├── share.ts       percentage-only share links
+│   └── storage.ts     versioned, validated localStorage
+├── components/      Game, Jar, Chip, Goblin, SplitBar, SetupScreen, ShareView, Confetti
+├── hooks/           persistence and reduced-motion
+└── audio.ts         tiny synthesized sound effects (off by default)
 ```
 
-All money is stored as integer cents. The rules (allocation, mirroring, undo,
-reset, goblin quips, share encoding) live in `src/logic` as pure functions and
-are covered by tests.
+### Deploy your own
 
-## Deploying
+Fork it, then in your fork go to **Settings → Pages → Source** and choose
+**GitHub Actions**. Every push to `main` builds and deploys. If you rename the
+repo, update `base` in `vite.config.ts` to match.
 
-Pushing to `main` runs `.github/workflows/deploy.yml`, which builds and
-publishes `dist/` to GitHub Pages. In the repo settings, set **Pages > Source**
-to **GitHub Actions**. Vite's `base` is `/feed-the-jars/` in `vite.config.ts`;
-change it if you rename the repo.
+## Contributing
 
-Pull requests run lint, tests and a build in `.github/workflows/ci.yml`.
+Issues and pull requests are welcome. Please run `npm run lint` and `npm test`
+before opening a PR (CI runs both). Game-rule changes belong in `src/logic` with
+a test alongside.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Have fun, feed responsibly.
