@@ -16,3 +16,6 @@ npm-debug.log*
 # Never commit real salary data: personal setups/exports stay local
 *.salary.json
 my-setup*.json
+
+# Local editor/agent config
+.claude/

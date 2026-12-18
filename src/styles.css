@@ -1,0 +1,822 @@
+:root {
+  --felt: #0e3b2c;
+  --cream: #f6f1e3;
+  --muted: #c3d4c9;
+  --ink: #1f2a24;
+  --panel: rgba(0, 0, 0, 0.24);
+  --gold: #ffd54f;
+  --neg: #ff8a80;
+  --font-head: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body: 'Inter Variable', Inter, system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--felt);
+  color: var(--cream);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.06), transparent 60%), var(--felt);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: clamp(32px, 5vw, 46px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.lede {
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.panel {
+  background: var(--panel);
+  border-radius: 22px;
+}
+
+/* ---------- Game layout ---------- */
+
+.game {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 32px 40px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 360px;
+}
+
+.pool-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  background: rgba(0, 0, 0, 0.28);
+  border-radius: 999px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.pool-tab {
+  height: 44px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: transparent;
+  color: var(--cream);
+}
+
+.pool-tab.is-active {
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.top-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 20px;
+}
+
+/* Bank: unemployed dollars + chips */
+.bank {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 20px 24px;
+  flex-wrap: wrap;
+}
+
+.bank-numbers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 230px;
+  flex: 0 1 auto;
+}
+
+.big-number {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 40px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.big-number.is-negative,
+.neg-note {
+  color: var(--neg);
+}
+
+.progress {
+  height: 10px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--gold);
+  border-radius: 5px;
+}
+
+.sub {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.chip-tray {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* Casino chips */
+.chip-btn {
+  --size: 86px;
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  touch-action: none; /* lets dnd-kit own touch drags on the chip itself */
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.chip-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.chip-btn.is-selected {
+  outline: 3px solid #ffffff;
+  outline-offset: 4px;
+}
+
+.chip-btn.is-dragging {
+  opacity: 0.35;
+}
+
+.chip-btn.is-overlay {
+  cursor: grabbing;
+  transform: rotate(-8deg) scale(1.06);
+  filter: drop-shadow(0 12px 10px rgba(0, 0, 0, 0.4));
+}
+
+.chip-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: var(--chip-bg);
+  color: var(--chip-fg);
+  box-shadow:
+    inset 0 0 0 4px rgba(0, 0, 0, 0.12),
+    0 6px 0 rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.chip-ring {
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  border: 3px dashed rgba(255, 255, 255, 0.55);
+}
+
+.chip-label {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 19px;
+  line-height: 1;
+}
+
+.chip-sub {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+/* Goblin */
+.goblin {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+}
+
+.goblin-face {
+  flex: none;
+}
+
+.goblin-talk {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bubble {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  border-radius: 16px 16px 16px 4px;
+  padding: 12px 16px;
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+/* Jars: 8 across, then 4x2, then 2x4 */
+.jars {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.jar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.jar-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.jar-name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.jar-amount {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.jar-pct {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.jar-lid {
+  width: 70%;
+  height: 14px;
+  border-radius: 6px 6px 3px 3px;
+}
+
+.jar-body {
+  width: 100%;
+  height: 188px;
+  padding: 8px;
+  border-radius: 12px 12px 26px 26px;
+  border: 3px solid rgba(246, 241, 227, 0.45);
+  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-content: flex-start;
+  justify-content: center;
+  gap: 3px;
+  overflow: hidden;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.jar-body.is-over {
+  border-color: var(--cream);
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.mini-chip {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--chip-bg);
+  border: 2px dashed rgba(255, 255, 255, 0.6);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+.mini-chip.is-mirror {
+  opacity: 0.55;
+}
+
+.jar-empty {
+  align-self: center;
+  margin: auto;
+  font-size: 12px;
+  color: #a9bdb0;
+  text-align: center;
+}
+
+.jar-extra {
+  font-size: 11px;
+  color: var(--muted);
+  height: 14px;
+  margin: 4px 0 8px;
+}
+
+.jar-actions {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+}
+
+.jar-add,
+.jar-undo {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.jar-add {
+  border: none;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.jar-undo {
+  border: 2px solid rgba(246, 241, 227, 0.5);
+  background: transparent;
+  color: var(--cream);
+  font-weight: 600;
+}
+
+.jar-add:disabled,
+.jar-undo:disabled {
+  opacity: 0.4;
+}
+
+/* Bottom bar */
+.bottombar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.split-bar {
+  flex: none;
+  height: 18px;
+  border-radius: 9px;
+  overflow: hidden;
+  display: flex;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.split-seg {
+  height: 100%;
+  flex-basis: 0;
+  flex-shrink: 1;
+}
+
+.bottombar .split-bar {
+  flex: 1 1 260px;
+}
+
+.bottom-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+}
+
+.btn-primary {
+  border: none;
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.btn-ghost {
+  border: 2px solid rgba(246, 241, 227, 0.6);
+  background: transparent;
+  color: var(--cream);
+}
+
+.btn-quiet {
+  border: none;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--cream);
+}
+
+.btn-big {
+  height: 56px;
+  padding: 0 40px;
+  font-size: 18px;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
+}
+
+.toast:not(:empty) {
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--cream);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* Confetti */
+.confetti {
+  position: fixed;
+  left: 50%;
+  top: 30%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.confetti span {
+  position: absolute;
+  width: 10px;
+  height: 14px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: confetti 1.1s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes confetti {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(0.6);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), calc(var(--y) + 140px)) rotate(var(--r)) scale(1);
+  }
+}
+
+/* Chip-drop bounce: only for newly placed chips, only with motion allowed */
+@media (prefers-reduced-motion: no-preference) {
+  .chip-btn:not(:disabled):not(.is-overlay) {
+    transition: transform 0.12s ease;
+  }
+  .chip-btn:not(:disabled):not(.is-overlay):hover {
+    transform: translateY(-4px) rotate(-6deg);
+  }
+  .mini-chip.is-new {
+    animation: chip-drop 0.42s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  }
+}
+
+@keyframes chip-drop {
+  0% {
+    transform: translateY(-40px) scale(1.2);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(3px) scale(0.95);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .confetti {
+    display: none;
+  }
+}
+
+/* ---------- Setup + share screens ---------- */
+
+.setup,
+.share-view {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 32px 16px;
+}
+
+.setup-card,
+.share-card {
+  width: min(560px, 100%);
+  background: var(--panel);
+  border-radius: 22px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+fieldset {
+  border: 1px solid rgba(246, 241, 227, 0.2);
+  border-radius: 14px;
+  padding: 14px 18px 18px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+legend {
+  padding: 0 6px;
+  font-weight: 700;
+  font-family: var(--font-head);
+  font-size: 18px;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.field-row label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.field-row input,
+.money-input input {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 2px solid rgba(246, 241, 227, 0.35);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--cream);
+}
+
+.money-input {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 6px;
+}
+
+.money-input input[aria-invalid='true'] {
+  border-color: var(--neg);
+}
+
+.field-error {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: var(--neg);
+}
+
+.computed {
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--muted);
+  min-height: 32px;
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--gold);
+}
+
+.note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.setup-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.share-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 20px;
+}
+
+.share-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+
+.share-name {
+  flex: 1;
+}
+
+.share-pct {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  flex: none;
+}
+
+.swatch-empty {
+  border: 2px dashed rgba(246, 241, 227, 0.5);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1180px) {
+  .jars {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 24px;
+  }
+}
+
+@media (max-width: 960px) {
+  .top-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .game {
+    padding: 20px 14px 32px;
+    gap: 16px;
+  }
+  .jars {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 12px;
+  }
+  .jar-body {
+    height: 150px;
+  }
+  .bank {
+    padding: 16px;
+    gap: 16px;
+  }
+  .bank-numbers {
+    min-width: 0;
+    width: 100%;
+  }
+  .big-number {
+    font-size: 34px;
+  }
+  .chip-tray {
+    gap: 6px;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .chip-btn {
+    --size: 54px;
+  }
+  .chip-label {
+    font-size: 15px;
+  }
+  .chip-sub {
+    font-size: 8px;
+  }
+  .chip-ring {
+    inset: 5px;
+    border-width: 2px;
+  }
+  .goblin-face {
+    width: 64px;
+    height: 64px;
+  }
+  .bubble {
+    font-size: 15px;
+  }
+  .bottombar .eyebrow {
+    width: 100%;
+  }
+  .bottombar .split-bar {
+    flex-basis: 100%;
+  }
+  .field-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .setup-card,
+  .share-card {
+    padding: 22px;
+  }
+  .share-list {
+    grid-template-columns: 1fr;
+  }
+}

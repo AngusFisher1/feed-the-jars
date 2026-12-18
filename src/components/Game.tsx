@@ -1,0 +1,271 @@
+import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
+import type { DragEndEvent, DragStartEvent } from '@dnd-kit/core';
+import { useEffect, useRef, useState } from 'react';
+import { playClink, playUndo, playWin } from '../audio';
+import { useReducedMotion } from '../hooks/useReducedMotion';
+import { CHIPS, JARS, JAR_IDS, POOL_IDS, chipDef, poolLabel } from '../logic/config';
+import type { ChipKind, JarId, PoolId } from '../logic/config';
+import {
+  addChip,
+  canUndo,
+  chipValue,
+  formatTenths,
+  isChipEnabled,
+  jarChips,
+  percentTenths,
+  remaining,
+  resetPool,
+  summarize,
+  undoJar,
+} from '../logic/game';
+import { formatCents } from '../logic/money';
+import { goblinQuip } from '../logic/quips';
+import { shareUrl, toTenths } from '../logic/share';
+import type { SavedData } from '../logic/storage';
+import { ChipFace, TrayChip } from './Chip';
+import { Confetti } from './Confetti';
+import { GoblinPanel } from './Goblin';
+import { Jar } from './Jar';
+import { SplitBar } from './SplitBar';
+
+interface Props {
+  data: SavedData;
+  update: (fn: (d: SavedData) => SavedData) => void;
+  onEditSetup: () => void;
+}
+
+export function Game({ data, update, onEditSetup }: Props) {
+  const { setup, game, activePool: pool, sound } = data;
+  const reducedMotion = useReducedMotion();
+  const [selected, setSelected] = useState<ChipKind | null>(null);
+  const [dragKind, setDragKind] = useState<ChipKind | null>(null);
+  const [bounceFrom, setBounceFrom] = useState<number | null>(null);
+  const [burst, setBurst] = useState(0);
+  const [toast, setToast] = useState<string | null>(null);
+  const toastTimer = useRef<number | undefined>(undefined);
+
+  const sensors = useSensors(
+    // Pointer events cover mouse, pen and touch. A small distance keeps taps as clicks.
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+  );
+
+  const summary = summarize(game, setup, pool);
+  const rem = summary.remaining;
+  const fromMirroring = pool !== 'household' && game.pools[pool].some((c) => c.source === 'mirror');
+  const quip = goblinQuip(summary, { fromMirroring });
+  const usedTenths = Math.min(1000, Math.max(0, percentTenths(summary.allocated, summary.total)));
+
+  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
+
+  function flash(msg: string) {
+    setToast(msg);
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(null), 2400);
+  }
+
+  function place(jar: JarId, kind: ChipKind) {
+    const before = remaining(game, setup, pool);
+    const next = addChip(game, setup, pool, jar, kind);
+    if (next === game) return;
+    const after = remaining(next, setup, pool);
+    setBounceFrom(game.nextId);
+    update((d) => ({ ...d, game: next }));
+    if (selected && !isChipEnabled(selected, after)) setSelected(null);
+    if (before > 0 && after === 0) {
+      if (!reducedMotion) setBurst((b) => b + 1);
+      if (sound) playWin();
+    } else if (sound) {
+      playClink();
+    }
+  }
+
+  function undo(jar: JarId) {
+    const next = undoJar(game, pool, jar);
+    if (next === game) return;
+    setBounceFrom(null);
+    update((d) => ({ ...d, game: next }));
+    if (sound) playUndo();
+  }
+
+  function dump() {
+    setBounceFrom(null);
+    setSelected(null);
+    update((d) => ({ ...d, game: resetPool(d.game, d.activePool) }));
+    if (sound) playUndo();
+  }
+
+  function switchPool(p: PoolId) {
+    setSelected(null);
+    setBounceFrom(null);
+    update((d) => ({ ...d, activePool: p }));
+  }
+
+  function onDragStart(e: DragStartEvent) {
+    setDragKind((e.active.data.current?.kind as ChipKind | undefined) ?? null);
+  }
+
+  function onDragEnd(e: DragEndEvent) {
+    const kind = e.active.data.current?.kind as ChipKind | undefined;
+    setDragKind(null);
+    if (kind && e.over && (JAR_IDS as readonly string[]).includes(String(e.over.id))) {
+      place(e.over.id as JarId, kind);
+    }
+  }
+
+  async function share() {
+    const url = shareUrl(
+      new URL(import.meta.env.BASE_URL, window.location.origin).toString(),
+      toTenths(summary.jars, summary.total),
+    );
+    try {
+      await navigator.clipboard.writeText(url);
+      flash('Link copied. It holds percentages only, no dollar amounts.');
+    } catch {
+      window.prompt('Copy this link (percentages only, no dollar amounts):', url);
+    }
+  }
+
+  const selectedValue = selected ? chipValue(selected, rem) : 0;
+  const canAdd = selected !== null && isChipEnabled(selected, rem) && selectedValue > 0;
+
+  return (
+    <DndContext
+      sensors={sensors}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+      onDragCancel={() => setDragKind(null)}
+      accessibility={{
+        screenReaderInstructions: {
+          draggable:
+            'Drag this chip into a jar, or press Enter to select it and then use a jar’s Add button.',
+        },
+      }}
+    >
+      <main className={`game${reducedMotion ? ' reduce-motion' : ''}`}>
+        <header className="topbar">
+          <div className="brand">
+            <h1 className="title">Feed the Jars</h1>
+            <p className="lede">
+              Drag chips into jars (or tap a chip, then Add). Every dollar needs a job before the
+              goblin calms down.
+            </p>
+          </div>
+          <nav className="pool-tabs" aria-label="Pools">
+            {POOL_IDS.map((p) => (
+              <button
+                key={p}
+                type="button"
+                className={`pool-tab${p === pool ? ' is-active' : ''}`}
+                aria-pressed={p === pool}
+                onClick={() => switchPool(p)}
+              >
+                {poolLabel(setup, p)}
+              </button>
+            ))}
+          </nav>
+        </header>
+
+        <div className="top-row">
+          <section className="panel bank" aria-label="Unemployed dollars and chips">
+            <div className="bank-numbers">
+              <div className="eyebrow">Unemployed dollars</div>
+              <div className={`big-number${rem < 0 ? ' is-negative' : ''}`} aria-live="polite">
+                {formatCents(rem)}
+              </div>
+              <div
+                className="progress"
+                role="progressbar"
+                aria-label="Share of pool assigned"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(usedTenths / 10)}
+              >
+                <div className="progress-fill" style={{ width: `${usedTenths / 10}%` }} />
+              </div>
+              <div className="sub">
+                of {formatCents(summary.total)} · {formatTenths(usedTenths)} assigned
+                {rem < 0 && <strong className="neg-note"> · over by {formatCents(-rem)}</strong>}
+              </div>
+            </div>
+            <div className="chip-tray" role="group" aria-label="Chips">
+              {CHIPS.map((def) => (
+                <TrayChip
+                  key={def.kind}
+                  def={def}
+                  rem={rem}
+                  selected={selected === def.kind}
+                  onSelect={(k) => setSelected((s) => (s === k ? null : k))}
+                />
+              ))}
+            </div>
+          </section>
+          <GoblinPanel mood={quip.mood} text={quip.text} />
+        </div>
+
+        <div className="jars">
+          {JARS.map((jar) => (
+            <Jar
+              key={`${pool}-${jar.id}`}
+              jar={jar}
+              chips={jarChips(game, pool, jar.id)}
+              total={summary.jars[jar.id]}
+              pctText={formatTenths(percentTenths(summary.jars[jar.id], summary.total))}
+              canAdd={canAdd}
+              canUndo={canUndo(game, pool, jar.id)}
+              bounceFrom={reducedMotion ? null : bounceFrom}
+              onAdd={() => selected && place(jar.id, selected)}
+              onUndo={() => undo(jar.id)}
+            />
+          ))}
+        </div>
+
+        <footer className="bottombar">
+          <div className="eyebrow">The split</div>
+          <SplitBar
+            parts={summary.jars}
+            unassigned={Math.max(0, rem)}
+            describe={(jar, w) =>
+              `${jar === 'unassigned' ? 'Unassigned' : JARS.find((j) => j.id === jar)!.name}: ${formatCents(w)}`
+            }
+          />
+          <div className="bottom-actions">
+            <button type="button" className="btn btn-ghost" onClick={dump}>
+              Dump the jars
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={share}
+              disabled={summary.allocated === 0}
+            >
+              Share my split
+            </button>
+            <button type="button" className="btn btn-quiet" onClick={onEditSetup}>
+              Setup
+            </button>
+            <button
+              type="button"
+              className="btn btn-quiet"
+              aria-pressed={sound}
+              onClick={() => update((d) => ({ ...d, sound: !d.sound }))}
+            >
+              Sound: {sound ? 'on' : 'off'}
+            </button>
+          </div>
+        </footer>
+
+        {burst > 0 && !reducedMotion && <Confetti key={burst} />}
+        <div className="toast" role="status" aria-live="polite">
+          {toast}
+        </div>
+      </main>
+      <DragOverlay dropAnimation={reducedMotion ? null : undefined}>
+        {dragKind ? (
+          <div className="chip-btn is-overlay">
+            <ChipFace def={chipDef(dragKind)} rem={rem} />
+          </div>
+        ) : null}
+      </DragOverlay>
+    </DndContext>
+  );
+}
