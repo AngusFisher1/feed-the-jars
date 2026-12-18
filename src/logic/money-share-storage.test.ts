@@ -1,0 +1,95 @@
+import { describe, expect, it } from 'vitest';
+import { JAR_IDS } from './config';
+import type { JarId } from './config';
+import { addChip, emptyGame } from './game';
+import { formatCents, parseDollars } from './money';
+import { decodeShare, encodeShare, readShareFromSearch, shareUrl, toTenths } from './share';
+import { STORAGE_KEY, defaultSaved, loadSaved, parseSaved, save } from './storage';
+
+function jars(v: Partial<Record<JarId, number>>): Record<JarId, number> {
+  return Object.fromEntries(JAR_IDS.map((j) => [j, v[j] ?? 0])) as Record<JarId, number>;
+}
+
+describe('money', () => {
+  it('formats cents with grouping and sign', () => {
+    expect(formatCents(0)).toBe('$0.00');
+    expect(formatCents(5)).toBe('$0.05');
+    expect(formatCents(123_456_789)).toBe('$1,234,567.89');
+    expect(formatCents(-2_550)).toBe('-$25.50');
+  });
+
+  it('parses dollar strings without float error', () => {
+    expect(parseDollars('5000')).toBe(500_000);
+    expect(parseDollars('$4,800.00')).toBe(480_000);
+    expect(parseDollars('0.29')).toBe(29); // 0.29 * 100 in floats is 28.999...
+    expect(parseDollars('1.1')).toBe(110);
+    expect(parseDollars('1.234')).toBeNull();
+    expect(parseDollars('-5')).toBeNull();
+    expect(parseDollars('abc')).toBeNull();
+  });
+});
+
+describe('share', () => {
+  it('rounds to tenths that add up to exactly 100% when fully placed', () => {
+    const t = toTenths(jars({ housing: 1, groceries: 1, bills: 1 }), 3);
+    expect(Object.values(t).reduce((a, b) => a + b, 0)).toBe(1000);
+  });
+
+  it('keeps the unplaced share out of the jars', () => {
+    const t = toTenths(jars({ housing: 50_000 }), 100_000);
+    expect(t.housing).toBe(500);
+  });
+
+  it('round-trips through the URL and contains no dollar amounts', () => {
+    const t = toTenths(jars({ housing: 345_678, savings: 98_765, fun: 12_345 }), 456_788);
+    const url = shareUrl('https://example.github.io/feed-the-jars/?old=1#x', t);
+    expect(url).not.toContain('345678');
+    expect(url.startsWith('https://example.github.io/feed-the-jars/?split=v1-')).toBe(true);
+    expect(readShareFromSearch(new URL(url).search)).toEqual(t);
+  });
+
+  it('rejects tampered or malformed links', () => {
+    expect(decodeShare(null)).toBeNull();
+    expect(decodeShare('v1-1-2-3')).toBeNull();
+    expect(decodeShare('v2-0-0-0-0-0-0-0-0')).toBeNull();
+    expect(decodeShare('v1-900-200-0-0-0-0-0-0')).toBeNull(); // sums past 100%
+    expect(decodeShare('v1-a-0-0-0-0-0-0-0')).toBeNull();
+    expect(decodeShare(encodeShare(toTenths(jars({}), 0)))).not.toBeNull();
+  });
+});
+
+describe('storage', () => {
+  it('round-trips saved state', () => {
+    const mem = new Map<string, string>();
+    const store = {
+      getItem: (k: string) => mem.get(k) ?? null,
+      setItem: (k: string, v: string) => void mem.set(k, v),
+    };
+    const data = defaultSaved();
+    data.game = addChip(emptyGame(), data.setup, 'household', 'housing', '1k');
+    data.activePool = 'partnerB';
+    save(data, store);
+    expect(mem.has(STORAGE_KEY)).toBe(true);
+    expect(loadSaved(store)).toEqual(data);
+  });
+
+  it('falls back to defaults on garbage', () => {
+    expect(parseSaved('{not json')).toEqual(defaultSaved());
+    expect(parseSaved(JSON.stringify({ version: 1, game: { pools: 3 } })).game).toEqual(
+      defaultSaved().game,
+    );
+  });
+
+  it('survives storage that throws', () => {
+    const broken = {
+      getItem: () => {
+        throw new Error('nope');
+      },
+      setItem: () => {
+        throw new Error('nope');
+      },
+    };
+    expect(loadSaved(broken)).toEqual(defaultSaved());
+    expect(() => save(defaultSaved(), broken)).not.toThrow();
+  });
+});
