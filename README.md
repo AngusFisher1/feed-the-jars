@@ -3,7 +3,7 @@
 A playful budgeting game. You start with a pile of take-home pay and drag poker
 chips into jars until every dollar has a job, while the Budget Goblin heckles you.
 
-**Play it:** https://YOUR-GITHUB-USERNAME.github.io/feed-the-jars/
+**Play it:** https://angusfisher1.github.io/feed-the-jars/
 
 ![Screenshot of Feed the Jars](docs/screenshot-placeholder.svg)
 
