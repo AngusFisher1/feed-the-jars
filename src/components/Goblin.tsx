@@ -1,62 +1,129 @@
-import type { GoblinMood } from '../logic/quips';
+import type { ReactNode } from 'react';
+import { goblinLabel, goblinShapes } from '../art/goblinShapes';
+import type { GoblinMood, Shape } from '../art/goblinShapes';
 
-/** The Budget Goblin: hungry (frown + fangs) until every dollar is placed. */
-export function GoblinFace({ mood, size = 92 }: { mood: GoblinMood; size?: number }) {
-  const happy = mood === 'happy';
+export type { GoblinMood } from '../art/goblinShapes';
+
+function renderShape(s: Shape, i: number) {
+  switch (s.kind) {
+    case 'path':
+      return (
+        <path
+          key={i}
+          d={s.d}
+          fill={s.fill ?? 'none'}
+          stroke={s.stroke}
+          strokeWidth={s.width}
+          strokeLinecap={s.stroke ? 'round' : undefined}
+          strokeLinejoin={s.join}
+          opacity={s.opacity}
+        />
+      );
+    case 'circle':
+      return (
+        <circle
+          key={i}
+          cx={s.cx}
+          cy={s.cy}
+          r={s.r}
+          fill={s.fill}
+          stroke={s.stroke}
+          strokeWidth={s.width}
+          strokeDasharray={s.dash}
+          opacity={s.opacity}
+        />
+      );
+    case 'ellipse':
+      return <ellipse key={i} cx={s.cx} cy={s.cy} rx={s.rx} ry={s.ry} fill={s.fill} />;
+    case 'text':
+      return (
+        <text
+          key={i}
+          x={s.x}
+          y={s.y}
+          fontFamily="var(--font-body)"
+          fontWeight={700}
+          fontSize={s.size}
+          fill={s.fill}
+        >
+          {s.text}
+        </text>
+      );
+  }
+}
+
+interface GoblinProps {
+  mood: GoblinMood;
+  size?: number;
+  /** Hide from assistive tech when nearby text already says what the goblin feels. */
+  decorative?: boolean;
+  className?: string;
+}
+
+/**
+ * The Budget Goblin, drawn inline. Changing `mood` remounts the face, which plays the
+ * 160ms swap with a 4px hop (zero under reduced motion).
+ */
+export function Goblin({ mood, size = 120, decorative = false, className }: GoblinProps) {
   return (
-    <svg width={size} height={size} viewBox="0 0 92 92" aria-hidden="true" className="goblin-face">
-      <path d="M14 30 L4 14 L26 24 Z" fill="#7cb342" />
-      <path d="M78 30 L88 14 L66 24 Z" fill="#7cb342" />
-      <ellipse cx="46" cy="50" rx="34" ry="32" fill="#8bc34a" />
-      <ellipse cx="46" cy="58" rx="22" ry="16" fill="#9ccc65" />
-      <circle cx="33" cy="42" r="9" fill="#fffdf5" />
-      <circle cx="59" cy="42" r="9" fill="#fffdf5" />
-      {happy ? (
-        <>
-          <circle cx="33" cy="43" r="4" fill="#1b1b1b" />
-          <circle cx="59" cy="43" r="4" fill="#1b1b1b" />
-          <path
-            d="M30 60 Q46 76 62 60"
-            stroke="#1b1b1b"
-            strokeWidth="4"
-            fill="none"
-            strokeLinecap="round"
-          />
-        </>
-      ) : (
-        <>
-          <circle cx="36" cy="43" r="4" fill="#1b1b1b" />
-          <circle cx="56" cy="43" r="4" fill="#1b1b1b" />
-          {mood === 'angry' && (
-            <>
-              <path d="M24 30 L40 35" stroke="#1b1b1b" strokeWidth="4" strokeLinecap="round" />
-              <path d="M68 30 L52 35" stroke="#1b1b1b" strokeWidth="4" strokeLinecap="round" />
-            </>
-          )}
-          <path
-            d="M32 66 Q46 58 60 66"
-            stroke="#1b1b1b"
-            strokeWidth="4"
-            fill="none"
-            strokeLinecap="round"
-          />
-          <path d="M38 63 L40 69 L43 62.5 Z" fill="#fffdf5" />
-          <path d="M50 62.5 L53 69 L55 63 Z" fill="#fffdf5" />
-        </>
-      )}
+    <svg
+      key={mood}
+      className={`goblin-svg${className ? ` ${className}` : ''}`}
+      viewBox="0 0 120 120"
+      width={size}
+      height={size}
+      role={decorative ? undefined : 'img'}
+      aria-label={decorative ? undefined : goblinLabel(mood)}
+      aria-hidden={decorative ? true : undefined}
+      overflow="visible"
+    >
+      {goblinShapes(mood).map(renderShape)}
     </svg>
   );
 }
 
-export function GoblinPanel({ mood, text }: { mood: GoblinMood; text: string }) {
+export type BubbleStyle = 'normal' | 'shout' | 'whisper' | 'thought';
+
+/** Speech bubble styles from row 04: normal, shout (big moments), whisper (hints), thought (idle). */
+export function Bubble({
+  variant,
+  children,
+  live = false,
+}: {
+  variant: BubbleStyle;
+  children: ReactNode;
+  live?: boolean;
+}) {
+  return (
+    <p className={`bubble bubble-${variant}`} aria-live={live ? 'polite' : undefined}>
+      {children}
+      {variant === 'thought' && (
+        <>
+          <span className="thought-dot thought-dot-1" aria-hidden="true" />
+          <span className="thought-dot thought-dot-2" aria-hidden="true" />
+        </>
+      )}
+    </p>
+  );
+}
+
+export function GoblinPanel({
+  mood,
+  bubble,
+  text,
+}: {
+  mood: GoblinMood;
+  bubble: BubbleStyle;
+  text: string;
+}) {
   return (
     <section className="panel goblin" aria-label="The Budget Goblin">
-      <GoblinFace mood={mood} />
+      <Goblin mood={mood} size={104} className="goblin-face" />
       <div className="goblin-talk">
         <div className="eyebrow">The Budget Goblin says</div>
-        <p className="bubble" aria-live="polite">
+        <Bubble variant={bubble} live>
           {text}
-        </p>
+        </Bubble>
       </div>
     </section>
   );

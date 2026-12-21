@@ -280,14 +280,88 @@ button:disabled {
 }
 
 .bubble {
+  position: relative;
   margin: 0;
-  background: var(--cream);
-  color: var(--ink);
-  border-radius: 16px 16px 16px 4px;
-  padding: 12px 16px;
   font-size: 16px;
   line-height: 1.4;
+}
+
+.bubble-normal,
+.bubble-thought {
+  background: var(--cream);
+  color: var(--ink);
+  border-radius: var(--r-bubble);
+  padding: 12px 16px;
   font-weight: 500;
+}
+
+.bubble-thought {
+  border-radius: 28px;
+  padding: 12px 18px;
+  margin-bottom: 18px;
+}
+
+.thought-dot {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--cream);
+}
+
+.thought-dot-1 {
+  left: 22px;
+  bottom: -16px;
+  width: 14px;
+  height: 14px;
+}
+
+.thought-dot-2 {
+  left: 10px;
+  bottom: -26px;
+  width: 8px;
+  height: 8px;
+}
+
+.bubble-shout {
+  background: var(--chip-rest);
+  color: var(--chip-ink);
+  border: 3px solid var(--chip-ink);
+  border-radius: var(--r-button);
+  padding: 10px 14px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+  box-shadow: 4px 4px 0 var(--chip-ink);
+}
+
+.bubble-whisper {
+  border: 2px dashed rgba(246, 241, 227, 0.7);
+  color: var(--cream);
+  border-radius: var(--r-bubble);
+  padding: 11px 15px;
+  font-style: italic;
+}
+
+.goblin-svg {
+  display: block;
+  flex: none;
+  animation: goblin-hop var(--dur-goblin) var(--ease-out) both;
+}
+
+@keyframes goblin-hop {
+  0% {
+    transform: translateY(0) scale(0.96);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
 }
 
 /* Jars: 8 across, then 4x2, then 2x4 */
@@ -778,8 +852,8 @@ legend {
     border-width: 2px;
   }
   .goblin-face {
-    width: 64px;
-    height: 64px;
+    width: 72px;
+    height: 72px;
   }
   .bubble {
     font-size: 15px;

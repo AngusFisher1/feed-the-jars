@@ -199,7 +199,13 @@ export function Game({ data, update, onEditSetup }: Props) {
               ))}
             </div>
           </section>
-          <GoblinPanel mood={quip.mood} text={quip.text} />
+          <GoblinPanel
+            mood={
+              quip.mood === 'happy' ? 'tears' : quip.mood === 'angry' ? 'scandalized' : 'hungry'
+            }
+            bubble="normal"
+            text={quip.text}
+          />
         </div>
 
         <div className="jars">
