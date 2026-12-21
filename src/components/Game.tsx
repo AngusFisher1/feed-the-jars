@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { playClink, playUndo, playWin } from '../audio';
 import { useIdle } from '../hooks/useIdle';
 import { useReducedMotion } from '../hooks/useReducedMotion';
-import { jarStage, jarTarget, meterState } from '../logic/progress';
+import { crossedTarget, jarStage, jarTarget, meterState } from '../logic/progress';
 import { CHIPS, JARS, JAR_IDS, POOL_IDS, chipDef, poolLabel } from '../logic/config';
 import type { ChipKind, JarId, PoolId } from '../logic/config';
 import {
@@ -21,7 +21,8 @@ import {
   undoJar,
 } from '../logic/game';
 import { formatCents } from '../logic/money';
-import { goblinQuip } from '../logic/quips';
+import { react } from '../logic/reactions';
+import type { DropEvent, Reaction } from '../logic/reactions';
 import { shareUrl, toTenths } from '../logic/share';
 import type { SavedData } from '../logic/storage';
 import { ChipView, TrayChip } from './Chip';
@@ -57,10 +58,37 @@ export function Game({ data, update, onEditSetup }: Props) {
   const summary = summarize(game, setup, pool);
   const rem = summary.remaining;
   const fromMirroring = pool !== 'household' && game.pools[pool].some((c) => c.source === 'mirror');
-  const quip = goblinQuip(summary, { fromMirroring });
+  const [lastDrop, setLastDrop] = useState<DropEvent | null>(null);
+  const [advice, setAdvice] = useState<JarId | null>(null);
+  const [reaction, setReaction] = useState<Reaction | null>(null);
   const usedTenths = Math.min(1000, Math.max(0, percentTenths(summary.allocated, summary.total)));
   const meter = meterState(summary.allocated, summary.total);
   const idle = useIdle(rem, dragKind !== null);
+
+  const ownChips = game.pools[pool].filter((c) => c.source !== 'mirror');
+  const lastOwn = ownChips.reduce<(typeof ownChips)[number] | null>(
+    (m, c) => (!m || c.id > m.id ? c : m),
+    null,
+  );
+  // Derive the goblin's reaction from state. react() returns the previous object when
+  // nothing relevant changed, so this only sets state when the goblin has something new.
+  const nextReaction = react(
+    {
+      summary,
+      idleMs: idle.idleMs,
+      nudging: idle.nudging,
+      lastDrop,
+      advice,
+      fromMirroring,
+      finishedWithRest: lastOwn?.kind === 'rest',
+    },
+    reaction,
+  );
+  if (nextReaction !== reaction) {
+    setReaction(nextReaction);
+    if (nextReaction.advice) setAdvice(nextReaction.advice);
+    else if (nextReaction.trigger === 'smug') setAdvice(null);
+  }
 
   useEffect(
     () => () => {
@@ -81,6 +109,14 @@ export function Game({ data, update, onEditSetup }: Props) {
     const next = addChip(game, setup, pool, jar, kind);
     if (next === game) return;
     const after = remaining(next, setup, pool);
+    const target = jarTarget(jar, summary.total);
+    setLastDrop({
+      id: game.nextId,
+      jar,
+      kind,
+      crossedTarget: crossedTarget(summary.jars[jar], summary.jars[jar] + (before - after), target),
+      first: game.pools[pool].every((c) => c.source === 'mirror'),
+    });
     setBounceFrom(game.nextId);
     setReceiving(jar);
     window.clearTimeout(receiveTimer.current);
@@ -99,12 +135,14 @@ export function Game({ data, update, onEditSetup }: Props) {
     const next = undoJar(game, pool, jar);
     if (next === game) return;
     setBounceFrom(null);
+    setLastDrop(null);
     update((d) => ({ ...d, game: next }));
     if (sound) playUndo();
   }
 
   function dump() {
     setBounceFrom(null);
+    setLastDrop(null);
     setSelected(null);
     update((d) => ({ ...d, game: resetPool(d.game, d.activePool) }));
     if (sound) playUndo();
@@ -113,6 +151,7 @@ export function Game({ data, update, onEditSetup }: Props) {
   function switchPool(p: PoolId) {
     setSelected(null);
     setBounceFrom(null);
+    setLastDrop(null);
     update((d) => ({ ...d, activePool: p }));
   }
 
@@ -208,17 +247,9 @@ export function Game({ data, update, onEditSetup }: Props) {
             </div>
           </section>
           <GoblinPanel
-            mood={
-              idle.nudging
-                ? 'suspicious'
-                : quip.mood === 'happy'
-                  ? 'tears'
-                  : quip.mood === 'angry'
-                    ? 'scandalized'
-                    : 'hungry'
-            }
-            bubble={idle.nudging ? 'whisper' : 'normal'}
-            text={idle.nudging ? 'psst. these chips are just loitering. Rent-free.' : quip.text}
+            mood={nextReaction.mood}
+            bubble={nextReaction.bubble}
+            text={nextReaction.line}
           />
         </div>
 
