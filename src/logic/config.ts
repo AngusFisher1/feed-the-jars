@@ -19,17 +19,19 @@ export interface JarDef {
   id: JarId;
   name: string;
   color: string;
+  /** Soft target as a whole percent of the pool. A guide for fill art, never a rule. */
+  target: number;
 }
 
 export const JARS: readonly JarDef[] = [
-  { id: 'housing', name: 'Housing', color: '#ff8a65' },
-  { id: 'groceries', name: 'Groceries', color: '#aed581' },
-  { id: 'cars', name: 'Cars + gas', color: '#4fc3f7' },
-  { id: 'bills', name: 'Bills', color: '#ce93d8' },
-  { id: 'debt', name: 'Debt smash', color: '#ef5350' },
-  { id: 'savings', name: 'Savings', color: '#ffd54f' },
-  { id: 'fun', name: 'Fun money', color: '#f48fb1' },
-  { id: 'cats', name: 'Cat tax', color: '#bcaaa4' },
+  { id: 'housing', name: 'Housing', color: '#ff8a65', target: 30 },
+  { id: 'groceries', name: 'Groceries', color: '#aed581', target: 10 },
+  { id: 'cars', name: 'Cars + gas', color: '#4fc3f7', target: 8 },
+  { id: 'bills', name: 'Bills', color: '#ce93d8', target: 12 },
+  { id: 'debt', name: 'Debt smash', color: '#ef5350', target: 10 },
+  { id: 'savings', name: 'Savings', color: '#ffd54f', target: 15 },
+  { id: 'fun', name: 'Fun money', color: '#f48fb1', target: 10 },
+  { id: 'cats', name: 'Cat tax', color: '#bcaaa4', target: 5 },
 ];
 
 export const CHIP_KINDS = ['1k', '500', '100', '25', 'rest'] as const;

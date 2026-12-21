@@ -148,32 +148,6 @@ button:disabled {
   flex: 0 1 auto;
 }
 
-.big-number {
-  font-family: var(--font-head);
-  font-weight: 800;
-  font-size: 40px;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-.big-number.is-negative,
-.neg-note {
-  color: var(--neg);
-}
-
-.progress {
-  height: 10px;
-  border-radius: 5px;
-  background: rgba(255, 255, 255, 0.14);
-  overflow: hidden;
-}
-
-.progress-fill {
-  height: 100%;
-  background: var(--gold);
-  border-radius: 5px;
-}
-
 .sub {
   font-size: 13px;
   color: var(--muted);
@@ -186,7 +160,7 @@ button:disabled {
   flex-wrap: wrap;
 }
 
-/* Casino chips */
+/* ---------- Chips (kit row 02) ---------- */
 .chip-btn {
   --size: 86px;
   position: relative;
@@ -194,7 +168,7 @@ button:disabled {
   height: var(--size);
   padding: 0;
   border: none;
-  border-radius: 50%;
+  border-radius: var(--r-chip);
   background: none;
   touch-action: none; /* lets dnd-kit own touch drags on the chip itself */
   user-select: none;
@@ -203,60 +177,332 @@ button:disabled {
 }
 
 .chip-btn:disabled {
-  opacity: 0.3;
   cursor: not-allowed;
 }
 
-.chip-btn.is-selected {
-  outline: 3px solid #ffffff;
-  outline-offset: 4px;
-}
-
-.chip-btn.is-dragging {
+.chip-btn.is-dragging .chip {
   opacity: 0.35;
 }
 
-.chip-btn.is-overlay {
+.chip-overlay {
   cursor: grabbing;
-  transform: rotate(-8deg) scale(1.06);
-  filter: drop-shadow(0 12px 10px rgba(0, 0, 0, 0.4));
 }
 
-.chip-face {
+.chip {
+  --size: 86px;
+  position: relative;
+  display: block;
+  width: var(--size);
+  height: var(--size);
+  flex: none;
+  pointer-events: none;
+}
+
+.chip-btn .chip {
+  --size: inherit;
+}
+
+.chip-disc {
   position: absolute;
   inset: 0;
-  border-radius: 50%;
+  border-radius: var(--r-chip);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 2px;
   background: var(--chip-bg);
   color: var(--chip-fg);
   box-shadow:
-    inset 0 0 0 4px rgba(0, 0, 0, 0.12),
-    0 6px 0 rgba(0, 0, 0, 0.35);
-  pointer-events: none;
+    inset 0 0 0 calc(var(--size) * 0.042) rgba(0, 0, 0, 0.12),
+    var(--shadow-chip);
+  transition:
+    transform var(--dur-hover) var(--ease-out),
+    box-shadow var(--dur-hover) var(--ease-out),
+    opacity var(--dur-hover) var(--ease-out);
 }
 
 .chip-ring {
   position: absolute;
-  inset: 7px;
-  border-radius: 50%;
+  inset: calc(var(--size) * 0.083);
+  border-radius: var(--r-chip);
   border: 3px dashed rgba(255, 255, 255, 0.55);
 }
 
 .chip-label {
-  font-family: var(--font-head);
+  font-family: var(--font-display);
   font-weight: 800;
-  font-size: 19px;
+  font-size: calc(var(--size) * 0.23);
   line-height: 1;
 }
 
 .chip-sub {
-  font-size: 10px;
+  font-size: max(8px, calc(var(--size) * 0.12));
   font-weight: 600;
   line-height: 1.1;
+}
+
+.chip[data-state='hover'] .chip-disc,
+.chip-btn:not(:disabled):hover .chip[data-state='idle'] .chip-disc,
+.chip-btn:not(:disabled):hover .chip[data-state='selected'] .chip-disc {
+  transform: translateY(-6px) rotate(-6deg);
+  box-shadow:
+    inset 0 0 0 calc(var(--size) * 0.042) rgba(0, 0, 0, 0.12),
+    var(--shadow-hover);
+}
+
+.chip[data-state='grabbed'] .chip-disc {
+  transform: translateY(-16px) scale(1.12) rotate(-10deg);
+  box-shadow:
+    inset 0 0 0 calc(var(--size) * 0.042) rgba(0, 0, 0, 0.12),
+    var(--shadow-grabbed);
+  transition-duration: var(--dur-grab);
+}
+
+.chip-overlay .chip[data-state='grabbed'] .chip-disc {
+  animation: chip-grab var(--dur-grab) var(--ease-out) both;
+}
+
+@keyframes chip-grab {
+  from {
+    transform: none;
+    box-shadow: var(--shadow-chip);
+  }
+}
+
+.chip[data-state='dropping'] .chip-disc {
+  transform: translateY(8%) scale(0.92);
+  box-shadow:
+    inset 0 0 0 calc(var(--size) * 0.042) rgba(0, 0, 0, 0.12),
+    0 10px 14px rgba(0, 0, 0, 0.4);
+  transition-timing-function: var(--ease-in);
+  transition-duration: var(--dur-drop);
+}
+
+.chip-ghost {
+  position: absolute;
+  left: 50%;
+  border-radius: var(--r-chip);
+  background: var(--chip-bg);
+}
+
+.chip-ghost-1 {
+  width: 75%;
+  height: 75%;
+  top: -22%;
+  margin-left: -37.5%;
+  opacity: 0.12;
+}
+
+.chip-ghost-2 {
+  width: 83%;
+  height: 83%;
+  top: -7%;
+  margin-left: -41.5%;
+  opacity: 0.25;
+}
+
+.chip[data-state='landed'] .chip-disc {
+  transform-origin: bottom;
+  transform: scale(1.15, 0.85);
+  box-shadow:
+    inset 0 0 0 calc(var(--size) * 0.042) rgba(0, 0, 0, 0.12),
+    0 4px 0 rgba(0, 0, 0, 0.35);
+}
+
+.chip-burst {
+  position: absolute;
+  left: 50%;
+  bottom: 30%;
+  width: 156%;
+  margin-left: -78%;
+  fill: none;
+  stroke: var(--cream);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.chip[data-state='disabled'] .chip-disc {
+  opacity: 0.3;
+}
+
+.chip[data-state='selected'] .chip-disc {
+  outline: 3px solid #ffffff;
+  outline-offset: 4px;
+}
+
+/* Rest chip pulse in the meter's last stage: 2.4s, 3 times, then still. */
+.chip.is-pulsing .chip-disc {
+  animation: rest-pulse var(--dur-pulse) ease-in-out var(--pulse-count) both;
+}
+
+@keyframes rest-pulse {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 0 0 calc(var(--size) * 0.042) rgba(0, 0, 0, 0.12),
+      var(--shadow-chip);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0 calc(var(--size) * 0.042) rgba(0, 0, 0, 0.12),
+      var(--shadow-chip),
+      var(--shadow-glow);
+  }
+}
+
+/* The nudge wiggle: one 400ms shake. Two names so each new nudge restarts it. */
+.chip-tray[data-wiggle='1'] .chip-btn:not(:disabled) {
+  animation: wiggle-a var(--dur-wiggle) ease-in-out both;
+}
+
+.chip-tray[data-wiggle='0'] .chip-btn:not(:disabled) {
+  animation: wiggle-b var(--dur-wiggle) ease-in-out both;
+}
+
+@keyframes wiggle-a {
+  25% {
+    transform: rotate(-8deg);
+  }
+  75% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes wiggle-b {
+  25% {
+    transform: rotate(-8deg);
+  }
+  75% {
+    transform: rotate(8deg);
+  }
+}
+
+/* ---------- Meter (kit row 03) ---------- */
+.meter {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.meter-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.meter-tag {
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  background: var(--chip-rest);
+  color: var(--chip-ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.meter-number {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  font-size: 34px;
+  transition:
+    font-size var(--dur-meter) var(--ease-out),
+    color var(--dur-meter) var(--ease-out);
+}
+
+.meter[data-stage='headStart'] .meter-number,
+.meter[data-stage='steady'] .meter-number {
+  font-size: 32px;
+}
+
+.meter[data-stage='warm'] .meter-number {
+  font-size: 34px;
+}
+
+.meter[data-stage='close'] .meter-number {
+  font-size: 37px;
+  color: var(--gold-soft);
+}
+
+.meter[data-stage='last'] .meter-number,
+.meter[data-stage='done'] .meter-number {
+  font-size: var(--fs-number);
+  color: var(--gold-soft);
+}
+
+.meter[data-stage='over'] .meter-number {
+  color: var(--neg);
+}
+
+.meter-number.is-nudging {
+  text-decoration: underline dotted var(--chip-rest);
+  text-underline-offset: 8px;
+  text-decoration-thickness: 3px;
+}
+
+.meter-nudge-note {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+  text-decoration: none;
+  display: inline-block;
+}
+
+.meter-track {
+  --h: 8px;
+  height: var(--h);
+  border-radius: calc(var(--h) / 2);
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  transition: height var(--dur-meter) var(--ease-out);
+}
+
+.meter-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--cream);
+  transition:
+    width var(--dur-meter) var(--ease-out),
+    background-color var(--dur-meter) var(--ease-out);
+}
+
+.meter[data-stage='headStart'] .meter-fill {
+  background: rgba(246, 241, 227, 0.6);
+}
+
+.meter[data-stage='warm'] .meter-track {
+  --h: 12px;
+}
+
+.meter[data-stage='warm'] .meter-fill {
+  background: var(--gold-soft);
+}
+
+.meter[data-stage='close'] .meter-track {
+  --h: 14px;
+}
+
+.meter[data-stage='last'] .meter-track,
+.meter[data-stage='done'] .meter-track,
+.meter[data-stage='over'] .meter-track {
+  --h: 16px;
+}
+
+.meter[data-stage='close'] .meter-fill,
+.meter[data-stage='last'] .meter-fill,
+.meter[data-stage='done'] .meter-fill {
+  background: var(--chip-rest);
+}
+
+.meter[data-stage='last'] .meter-fill {
+  box-shadow: 0 0 12px rgba(242, 201, 76, 0.8);
+}
+
+.meter[data-stage='over'] .meter-fill {
+  background: var(--neg);
 }
 
 /* Goblin */
@@ -384,7 +630,7 @@ button:disabled {
   align-items: center;
   gap: 2px;
   text-align: center;
-  margin-bottom: 8px;
+  margin-bottom: 0;
 }
 
 .jar-name {
@@ -406,17 +652,47 @@ button:disabled {
   color: var(--muted);
 }
 
+/* ---------- Jars (kit row 03) ---------- */
+.jar-aim {
+  color: var(--muted-2);
+}
+
+.jar-glass {
+  --lid: var(--jar-savings);
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.jar-top {
+  position: relative;
+  width: 100%;
+  height: 26px;
+  pointer-events: none;
+}
+
+.jar-sparkle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 .jar-lid {
   width: 70%;
   height: 14px;
   border-radius: 6px 6px 3px 3px;
+  background: var(--lid);
 }
 
 .jar-body {
+  position: relative;
   width: 100%;
-  height: 188px;
-  padding: 8px;
-  border-radius: 12px 12px 26px 26px;
+  height: 200px;
+  padding: 6px;
+  border-radius: var(--r-jar);
   border: 3px solid rgba(246, 241, 227, 0.45);
   background: rgba(255, 255, 255, 0.06);
   display: flex;
@@ -426,18 +702,100 @@ button:disabled {
   gap: 3px;
   overflow: hidden;
   transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease;
+    background-color var(--dur-glow) ease,
+    border-color var(--dur-glow) ease,
+    box-shadow var(--dur-glow) ease,
+    transform var(--dur-land) var(--ease-spring);
 }
 
-.jar-body.is-over {
+.jar-glass[data-stage='q3'] .jar-body {
+  border-color: color-mix(in srgb, var(--lid) 60%, transparent);
+}
+
+.jar-glass[data-stage='full'] .jar-body,
+.jar-glass[data-stage='overflow'] .jar-body {
+  border-color: var(--lid);
+  background: color-mix(in srgb, var(--lid) 10%, transparent);
+}
+
+/* One shine pass when a jar fills. */
+.jar-glass[data-stage='full'] .jar-body::after,
+.jar-glass[data-stage='overflow'] .jar-body::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.35) 45%,
+    transparent 60%
+  );
+  transform: translateX(120%);
+  animation: jar-shine var(--dur-badge) var(--ease-out) both;
+  pointer-events: none;
+}
+
+@keyframes jar-shine {
+  from {
+    transform: translateX(-120%);
+  }
+}
+
+.jar-glass[data-receiving] .jar-body {
+  border-color: var(--cream);
+  background: rgba(255, 255, 255, 0.12);
+  transform: translateY(2px);
+}
+
+.jar-glass[data-glow] .jar-body {
   border-color: var(--cream);
   background: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 0 0 6px rgba(255, 213, 79, 0.28);
+}
+
+.jar-glass[data-stage='overflow'] .jar-body {
+  overflow: visible;
+}
+
+.spill {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--chip-bg);
+  border: 2px dashed rgba(255, 255, 255, 0.6);
+}
+
+.spill-a {
+  left: 11%;
+  top: 20px;
+}
+
+.spill-b {
+  left: 26%;
+  top: 12px;
+}
+
+.spill-c {
+  right: 17%;
+  top: 18px;
+}
+
+.spill-d {
+  left: -10px;
+  bottom: 40px;
+  transform: rotate(-30deg);
+}
+
+.spill-e {
+  right: -8px;
+  bottom: 6px;
 }
 
 .mini-chip {
   width: 18px;
   height: 18px;
+  flex: none;
   border-radius: 50%;
   background: var(--chip-bg);
   border: 2px dashed rgba(255, 255, 255, 0.6);
@@ -446,6 +804,33 @@ button:disabled {
 
 .mini-chip.is-mirror {
   opacity: 0.55;
+}
+
+/* A chip that just landed: falls in (220ms ease-in), then squashes and settles (180ms spring). */
+.mini-chip.is-new {
+  animation:
+    chip-fall var(--dur-drop) var(--ease-in) both,
+    chip-land var(--dur-land) var(--ease-spring) var(--dur-drop) both;
+}
+
+@keyframes chip-fall {
+  from {
+    transform: translateY(-48px) scale(0.92);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes chip-land {
+  0% {
+    transform: scale(1.15, 0.85);
+  }
+  100% {
+    transform: none;
+  }
 }
 
 .jar-empty {
@@ -619,33 +1004,6 @@ button:disabled {
 }
 
 /* Chip-drop bounce: only for newly placed chips, only with motion allowed */
-/* Motion uses token durations; tokens.css zeroes them under reduced motion. */
-@media all {
-  .chip-btn:not(:disabled):not(.is-overlay) {
-    transition: transform 0.12s ease;
-  }
-  .chip-btn:not(:disabled):not(.is-overlay):hover {
-    transform: translateY(-4px) rotate(-6deg);
-  }
-  .mini-chip.is-new {
-    animation: chip-drop 0.42s cubic-bezier(0.3, 1.6, 0.5, 1) both;
-  }
-}
-
-@keyframes chip-drop {
-  0% {
-    transform: translateY(-40px) scale(1.2);
-    opacity: 0;
-  }
-  60% {
-    transform: translateY(3px) scale(0.95);
-    opacity: 1;
-  }
-  100% {
-    transform: none;
-  }
-}
-
 /* ---------- Setup + share screens ---------- */
 
 .setup,
@@ -822,6 +1180,10 @@ legend {
   .jar-body {
     height: 150px;
   }
+  .meter-number,
+  .meter[data-stage] .meter-number {
+    font-size: 32px;
+  }
   .bank {
     padding: 16px;
     gap: 16px;
@@ -829,9 +1191,6 @@ legend {
   .bank-numbers {
     min-width: 0;
     width: 100%;
-  }
-  .big-number {
-    font-size: 34px;
   }
   .chip-tray {
     gap: 6px;
@@ -841,14 +1200,7 @@ legend {
   .chip-btn {
     --size: 54px;
   }
-  .chip-label {
-    font-size: 15px;
-  }
-  .chip-sub {
-    font-size: 8px;
-  }
-  .chip-ring {
-    inset: 5px;
+  .chip-btn .chip-ring {
     border-width: 2px;
   }
   .goblin-face {

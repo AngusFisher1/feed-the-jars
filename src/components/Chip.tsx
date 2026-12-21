@@ -4,18 +4,72 @@ import type { ChipDef, ChipKind } from '../logic/config';
 import { isChipEnabled } from '../logic/game';
 import { formatCents } from '../logic/money';
 
-export function ChipFace({ def, rem }: { def: ChipDef; rem: number }) {
+/** Kit row 02. `hover` is also reached through CSS :hover on a tray chip; the rest are set by the game. */
+export type ChipState =
+  'idle' | 'hover' | 'grabbed' | 'dropping' | 'landed' | 'disabled' | 'selected';
+
+interface ChipViewProps {
+  def: ChipDef;
+  state?: ChipState;
+  /** Pixel diameter. Omit to let CSS size it (86px, 54px on phones). */
+  size?: number;
+  /** Small second line, used by the Rest chip to show what it will grab. */
+  sub?: string;
+  /** One-shot gold pulse on the Rest chip in the meter's last stage (3 times, then still). */
+  pulse?: boolean;
+}
+
+export function ChipView({ def, state = 'idle', size, sub, pulse = false }: ChipViewProps) {
   return (
     <span
-      className="chip-face"
-      style={{ '--chip-bg': def.bg, '--chip-fg': def.fg } as CSSProperties}
+      className={`chip${pulse ? ' is-pulsing' : ''}`}
+      data-state={state}
+      style={
+        {
+          '--chip-bg': def.bg,
+          '--chip-fg': def.fg,
+          ...(size ? { '--size': `${size}px` } : {}),
+        } as CSSProperties
+      }
     >
-      <span className="chip-ring" aria-hidden="true" />
-      <span className="chip-label">{def.label}</span>
-      <span className="chip-sub">
-        {def.kind === 'rest' ? formatCents(Math.max(0, rem)) : 'chip'}
+      {state === 'dropping' && (
+        <>
+          <span className="chip-ghost chip-ghost-1" aria-hidden="true" />
+          <span className="chip-ghost chip-ghost-2" aria-hidden="true" />
+        </>
+      )}
+      {state === 'landed' && (
+        <svg className="chip-burst" viewBox="0 0 150 60" aria-hidden="true">
+          <path d="M18 50 L6 44 M30 26 L22 14 M75 14 V2 M120 26 L128 14 M132 50 L144 44" />
+        </svg>
+      )}
+      <span className="chip-disc">
+        <span className="chip-ring" aria-hidden="true" />
+        <span className="chip-label">{def.label}</span>
+        {sub && <span className="chip-sub">{sub}</span>}
       </span>
     </span>
+  );
+}
+
+/** The 18px chip inside a jar. Mirrored Household chips render at 0.55 opacity. */
+export function MiniChip({
+  def,
+  mirror = false,
+  fresh = false,
+  title,
+}: {
+  def: ChipDef;
+  mirror?: boolean;
+  fresh?: boolean;
+  title?: string;
+}) {
+  return (
+    <span
+      className={`mini-chip${mirror ? ' is-mirror' : ''}${fresh ? ' is-new' : ''}`}
+      style={{ '--chip-bg': def.bg } as CSSProperties}
+      title={title}
+    />
   );
 }
 
@@ -23,31 +77,39 @@ interface TrayChipProps {
   def: ChipDef;
   rem: number;
   selected: boolean;
+  pulse: boolean;
   onSelect: (kind: ChipKind) => void;
 }
 
 /** A draggable chip (mouse + touch via dnd-kit) that is also a tap-to-select button. */
-export function TrayChip({ def, rem, selected, onSelect }: TrayChipProps) {
+export function TrayChip({ def, rem, selected, pulse, onSelect }: TrayChipProps) {
   const enabled = isChipEnabled(def.kind, rem);
   const { setNodeRef, listeners, isDragging } = useDraggable({
     id: `chip-${def.kind}`,
     data: { kind: def.kind },
     disabled: !enabled,
   });
-  const name =
-    def.kind === 'rest' ? `Rest chip, ${formatCents(Math.max(0, rem))}` : `${def.label} chip`;
+  const restAmount = formatCents(Math.max(0, rem));
+  const name = def.kind === 'rest' ? `Rest chip, ${restAmount}` : `${def.label} chip`;
+  const state: ChipState = !enabled ? 'disabled' : selected ? 'selected' : 'idle';
   return (
     <button
       ref={setNodeRef}
       {...listeners}
       type="button"
-      className={`chip-btn${selected ? ' is-selected' : ''}${isDragging ? ' is-dragging' : ''}`}
+      className={`chip-btn${isDragging ? ' is-dragging' : ''}`}
+      data-chip={def.kind}
       disabled={!enabled}
       aria-pressed={selected}
       aria-label={enabled ? name : `${name}, worth more than what is left`}
       onClick={() => onSelect(def.kind)}
     >
-      <ChipFace def={def} rem={rem} />
+      <ChipView
+        def={def}
+        state={state}
+        sub={def.kind === 'rest' ? restAmount : undefined}
+        pulse={pulse && enabled}
+      />
     </button>
   );
 }

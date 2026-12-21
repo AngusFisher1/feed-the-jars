@@ -2,7 +2,9 @@ import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors } from '@
 import type { DragEndEvent, DragStartEvent } from '@dnd-kit/core';
 import { useEffect, useRef, useState } from 'react';
 import { playClink, playUndo, playWin } from '../audio';
+import { useIdle } from '../hooks/useIdle';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { jarStage, jarTarget, meterState } from '../logic/progress';
 import { CHIPS, JARS, JAR_IDS, POOL_IDS, chipDef, poolLabel } from '../logic/config';
 import type { ChipKind, JarId, PoolId } from '../logic/config';
 import {
@@ -22,10 +24,11 @@ import { formatCents } from '../logic/money';
 import { goblinQuip } from '../logic/quips';
 import { shareUrl, toTenths } from '../logic/share';
 import type { SavedData } from '../logic/storage';
-import { ChipFace, TrayChip } from './Chip';
+import { ChipView, TrayChip } from './Chip';
 import { Confetti } from './Confetti';
 import { GoblinPanel } from './Goblin';
 import { Jar } from './Jar';
+import { Meter } from './Meter';
 import { SplitBar } from './SplitBar';
 
 interface Props {
@@ -42,6 +45,8 @@ export function Game({ data, update, onEditSetup }: Props) {
   const [bounceFrom, setBounceFrom] = useState<number | null>(null);
   const [burst, setBurst] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
+  const [receiving, setReceiving] = useState<JarId | null>(null);
+  const receiveTimer = useRef<number | undefined>(undefined);
   const toastTimer = useRef<number | undefined>(undefined);
 
   const sensors = useSensors(
@@ -54,8 +59,16 @@ export function Game({ data, update, onEditSetup }: Props) {
   const fromMirroring = pool !== 'household' && game.pools[pool].some((c) => c.source === 'mirror');
   const quip = goblinQuip(summary, { fromMirroring });
   const usedTenths = Math.min(1000, Math.max(0, percentTenths(summary.allocated, summary.total)));
+  const meter = meterState(summary.allocated, summary.total);
+  const idle = useIdle(rem, dragKind !== null);
 
-  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(toastTimer.current);
+      window.clearTimeout(receiveTimer.current);
+    },
+    [],
+  );
 
   function flash(msg: string) {
     setToast(msg);
@@ -69,6 +82,9 @@ export function Game({ data, update, onEditSetup }: Props) {
     if (next === game) return;
     const after = remaining(next, setup, pool);
     setBounceFrom(game.nextId);
+    setReceiving(jar);
+    window.clearTimeout(receiveTimer.current);
+    receiveTimer.current = window.setTimeout(() => setReceiving(null), 260);
     update((d) => ({ ...d, game: next }));
     if (selected && !isChipEnabled(selected, after)) setSelected(null);
     if (before > 0 && after === 0) {
@@ -168,32 +184,24 @@ export function Game({ data, update, onEditSetup }: Props) {
         <div className="top-row">
           <section className="panel bank" aria-label="Unemployed dollars and chips">
             <div className="bank-numbers">
-              <div className="eyebrow">Unemployed dollars</div>
-              <div className={`big-number${rem < 0 ? ' is-negative' : ''}`} aria-live="polite">
-                {formatCents(rem)}
-              </div>
-              <div
-                className="progress"
-                role="progressbar"
-                aria-label="Share of pool assigned"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={Math.round(usedTenths / 10)}
-              >
-                <div className="progress-fill" style={{ width: `${usedTenths / 10}%` }} />
-              </div>
-              <div className="sub">
+              <Meter allocated={summary.allocated} total={summary.total} nudging={idle.nudging}>
                 of {formatCents(summary.total)} · {formatTenths(usedTenths)} assigned
                 {rem < 0 && <strong className="neg-note"> · over by {formatCents(-rem)}</strong>}
-              </div>
+              </Meter>
             </div>
-            <div className="chip-tray" role="group" aria-label="Chips">
+            <div
+              className="chip-tray"
+              role="group"
+              aria-label="Chips"
+              data-wiggle={idle.nudgeCount === 0 ? undefined : idle.nudgeCount % 2}
+            >
               {CHIPS.map((def) => (
                 <TrayChip
                   key={def.kind}
                   def={def}
                   rem={rem}
                   selected={selected === def.kind}
+                  pulse={def.kind === 'rest' && meter.stage === 'last'}
                   onSelect={(k) => setSelected((s) => (s === k ? null : k))}
                 />
               ))}
@@ -201,10 +209,16 @@ export function Game({ data, update, onEditSetup }: Props) {
           </section>
           <GoblinPanel
             mood={
-              quip.mood === 'happy' ? 'tears' : quip.mood === 'angry' ? 'scandalized' : 'hungry'
+              idle.nudging
+                ? 'suspicious'
+                : quip.mood === 'happy'
+                  ? 'tears'
+                  : quip.mood === 'angry'
+                    ? 'scandalized'
+                    : 'hungry'
             }
-            bubble="normal"
-            text={quip.text}
+            bubble={idle.nudging ? 'whisper' : 'normal'}
+            text={idle.nudging ? 'psst. these chips are just loitering. Rent-free.' : quip.text}
           />
         </div>
 
@@ -216,6 +230,9 @@ export function Game({ data, update, onEditSetup }: Props) {
               chips={jarChips(game, pool, jar.id)}
               total={summary.jars[jar.id]}
               pctText={formatTenths(percentTenths(summary.jars[jar.id], summary.total))}
+              stage={jarStage(summary.jars[jar.id], jarTarget(jar.id, summary.total))}
+              receiving={!reducedMotion && receiving === jar.id}
+              guide={false}
               canAdd={canAdd}
               canUndo={canUndo(game, pool, jar.id)}
               bounceFrom={reducedMotion ? null : bounceFrom}
@@ -265,10 +282,11 @@ export function Game({ data, update, onEditSetup }: Props) {
           {toast}
         </div>
       </main>
-      <DragOverlay dropAnimation={reducedMotion ? null : undefined}>
+      {/* No return animation: a dropped chip falls into its jar instead (mini chip drop + land). */}
+      <DragOverlay dropAnimation={null}>
         {dragKind ? (
-          <div className="chip-btn is-overlay">
-            <ChipFace def={chipDef(dragKind)} rem={rem} />
+          <div className="chip-overlay">
+            <ChipView def={chipDef(dragKind)} state="grabbed" />
           </div>
         ) : null}
       </DragOverlay>
