@@ -1,4 +1,5 @@
 import { StrictMode } from 'react';
+import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/inter';
@@ -6,8 +7,13 @@ import './styles/tokens.css';
 import './styles.css';
 import { App } from './App';
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+const root = createRoot(document.getElementById('root')!);
+const render = (node: ReactNode) => root.render(<StrictMode>{node}</StrictMode>);
+
+// /kit renders every component in every state for comparing against the design exports.
+// Dev server only: import.meta.env.DEV is false in builds, so the kit is never bundled.
+if (import.meta.env.DEV && window.location.pathname.replace(/\/$/, '') === '/kit') {
+  void import('./kit/Kit').then(({ Kit }) => render(<Kit />));
+} else {
+  render(<App />);
+}

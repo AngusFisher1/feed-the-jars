@@ -54,7 +54,8 @@ export function groupTenths(split: SharedSplit): Record<GroupId, number> {
 export function resultGroups(split: SharedSplit): ResultGroup[] {
   const t = groupTenths(split);
   const pct = wholePercents(t);
-  const funNote = t.fun < 50 ? 'lean' : t.fun <= 100 ? 'guilt-free' : 'living a little';
+  // Notes follow the kit's results card: 12% fun reads guilt-free, 6% cat tax reasonable.
+  const funNote = t.fun < 50 ? 'lean' : t.fun <= 150 ? 'guilt-free' : 'living a little';
   return [
     {
       id: 'saveDebt',
@@ -74,7 +75,7 @@ export function resultGroups(split: SharedSplit): ResultGroup[] {
     {
       id: 'cats',
       label: 'Cat tax',
-      note: t.cats <= 50 ? 'reasonable' : 'the cats are thriving',
+      note: t.cats <= 80 ? 'reasonable' : 'the cats are thriving',
       pct: pct.cats,
       color: '#bcaaa4',
     },

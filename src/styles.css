@@ -449,6 +449,8 @@ button:disabled {
   color: var(--muted);
   text-decoration: none;
   display: inline-block;
+  margin-left: 8px;
+  white-space: nowrap;
 }
 
 .meter-track {
@@ -2115,4 +2117,17 @@ legend {
     height: 84px;
     font-size: 34px;
   }
+}
+
+.jar-falling {
+  position: absolute;
+  left: 50%;
+  top: -8px;
+  width: 28px;
+  height: 28px;
+  margin-left: -14px;
+  border-radius: 50%;
+  background: var(--chip-bg);
+  border: 3px dashed rgba(255, 255, 255, 0.6);
+  box-shadow: 0 6px 8px rgba(0, 0, 0, 0.4);
 }

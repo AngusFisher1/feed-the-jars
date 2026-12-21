@@ -232,7 +232,12 @@ describe('results', () => {
   it('groups jars the way the results card does, adding up to 100', () => {
     const groups = resultGroups(split);
     expect(groups.map((g) => g.pct)).toEqual([24, 58, 12, 6]);
-    expect(groups.find((g) => g.id === 'cats')!.note).toBe('the cats are thriving');
+    expect(groups.map((g) => g.note)).toEqual([
+      'goal 20%',
+      'housing, bills, food, cars',
+      'guilt-free',
+      'reasonable',
+    ]);
   });
 
   it('grades the kit sample an A-', () => {

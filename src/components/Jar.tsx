@@ -17,12 +17,14 @@ interface JarGlassProps {
   glow?: boolean;
   /** A chip just landed: the jar dips 2px. */
   receiving?: boolean;
+  /** Show a chip mid-fall above the lid (static "receiving" frame in /kit). */
+  falling?: string;
   children?: ReactNode;
 }
 
 /** Lid + glass in every kit state (row 03). Purely visual; the game wraps it with drop handling. */
 export const JarGlass = forwardRef<HTMLDivElement, JarGlassProps>(function JarGlass(
-  { jar, stage, glow = false, receiving = false, children },
+  { jar, stage, glow = false, receiving = false, falling, children },
   ref,
 ) {
   const sparkle = stage === 'full' || stage === 'overflow';
@@ -35,6 +37,9 @@ export const JarGlass = forwardRef<HTMLDivElement, JarGlassProps>(function JarGl
       style={{ '--lid': jar.color } as CSSProperties}
     >
       <div className="jar-top" aria-hidden="true">
+        {falling && (
+          <span className="jar-falling" style={{ '--chip-bg': falling } as CSSProperties} />
+        )}
         {sparkle && (
           <svg className="jar-sparkle" viewBox="0 0 130 36">
             <path d="M22 18 L25 10 L28 18 L36 21 L28 24 L25 32 L22 24 L14 21 Z" fill="#ffd54f" />

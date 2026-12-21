@@ -13,10 +13,19 @@ interface ResultsCardProps {
   newBadges: readonly BadgeId[];
   onShare: () => void;
   onDone: () => void;
+  /** Focus "Done" on open (the celebration dialog); off in the /kit gallery. */
+  autoFocus?: boolean;
 }
 
 /** The calm ending (kit row 05): grade, category split, new badges, two ways out. No replay loop. */
-export function ResultsCard({ split, poolName, newBadges, onShare, onDone }: ResultsCardProps) {
+export function ResultsCard({
+  split,
+  poolName,
+  newBadges,
+  onShare,
+  onDone,
+  autoFocus = false,
+}: ResultsCardProps) {
   const grade = gradeSplit(split);
   return (
     <section className="results-card" aria-labelledby="results-title">
@@ -58,7 +67,12 @@ export function ResultsCard({ split, poolName, newBadges, onShare, onDone }: Res
         <button type="button" className="btn-card btn-card-solid" onClick={onShare}>
           Share my split
         </button>
-        <button type="button" className="btn-card btn-card-outline" onClick={onDone} autoFocus>
+        <button
+          type="button"
+          className="btn-card btn-card-outline"
+          onClick={onDone}
+          autoFocus={autoFocus}
+        >
           Done till next payday
         </button>
       </div>
@@ -92,7 +106,7 @@ export function Celebration({ reducedMotion, ...card }: CelebrationProps) {
     <Dialog title="Every dollar has a job" hideTitle onClose={card.onDone} className="celebration">
       <div className="celebration-grid">
         <VictoryStage confetti={!reducedMotion} />
-        <ResultsCard {...card} />
+        <ResultsCard {...card} autoFocus />
       </div>
     </Dialog>
   );

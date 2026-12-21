@@ -1,0 +1,534 @@
+/* Layout for the dev-only /kit gallery. Mirrors the export artboards: 1440 wide, 44/48 padding. */
+.kit {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 44px 48px 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+
+.kit-top {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kit-nav {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.kit-nav a {
+  padding: 6px 10px;
+  border-radius: var(--r-pill);
+  background: var(--panel);
+  color: var(--cream);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.kit-row {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  scroll-margin-top: 20px;
+}
+
+.kit-row-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.kit-num {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--muted-2);
+}
+
+.kit-h1 {
+  margin: 0 4px 0 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-h1);
+  line-height: 1;
+}
+
+.kit-pill {
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.kit-panel {
+  padding: 22px 24px;
+  background: var(--panel);
+  border-radius: var(--r-panel);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.kit-flex {
+  display: flex;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.kit-start {
+  align-items: start;
+}
+
+.kit-grow {
+  flex: 1;
+}
+
+.kit-w860 {
+  flex: none;
+  width: 860px;
+}
+
+.kit-w880 {
+  flex: none;
+  width: 880px;
+}
+
+.kit-w520 {
+  flex: none;
+  width: 520px;
+}
+
+.kit-w380 {
+  flex: none;
+  width: 380px;
+}
+
+.kit-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.kit-cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 28px;
+}
+
+.kit-cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.kit-cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.kit-cols-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.kit-cols-6 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.kit-cols-8 {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.kit-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.kit-center {
+  align-items: center;
+  text-align: center;
+}
+
+.kit-card {
+  padding: 16px;
+  border-radius: var(--r-card);
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kit-card[data-glow='true'] {
+  border-color: var(--chip-rest);
+}
+
+.kit-cap-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.kit-upper {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.kit-cap {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.kit-cap strong {
+  color: var(--cream);
+}
+
+.kit-chip-stage {
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kit-wrap {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.kit-end {
+  align-items: flex-end;
+}
+
+.kit-swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.kit-mini-pair {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kit-jar {
+  width: 130px;
+  padding-top: 10px;
+}
+
+.kit-loiter {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding: 18px 6px 6px;
+}
+
+.kit-loiter .chip:nth-child(1) {
+  transform: rotate(-12deg);
+}
+
+.kit-loiter .chip:nth-child(2) {
+  transform: rotate(8deg) translateY(8px);
+}
+
+.kit-tag {
+  position: absolute;
+  left: 112px;
+  top: 0;
+  padding: 3px 8px;
+  border-radius: var(--r-tag);
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  transform: rotate(6deg);
+}
+
+.kit-goblin-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.kit-goblin-row .bubble {
+  flex: 1;
+  font-size: 14px;
+}
+
+.kit-start .bubble {
+  margin-top: 0;
+}
+
+.kit-replay {
+  align-self: flex-start;
+}
+
+.kit-celebration {
+  min-height: 540px;
+}
+
+.kit-medals {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.kit-share {
+  max-width: 1200px;
+}
+
+.kit-streaks {
+  display: grid;
+  grid-template-columns: 440px minmax(0, 1fr) 440px;
+  gap: 24px;
+}
+
+.kit-never {
+  margin: 8px 0 0;
+}
+
+.kit-step-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.kit-step-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 20px;
+}
+
+.kit-step-time {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--chip-rest);
+}
+
+.kit-frame {
+  position: relative;
+  height: 380px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--felt-deep);
+  border: 2px solid rgba(246, 241, 227, 0.18);
+}
+
+.kit-frame-chip {
+  position: absolute;
+  top: 32px;
+}
+
+.kit-frame-jar {
+  position: absolute;
+  top: 224px;
+  width: 72px;
+}
+
+.kit-frame-jar .jar-top {
+  height: 16px;
+}
+
+.kit-frame-jar .jar-lid {
+  height: 9px;
+}
+
+.kit-frame-jar .jar-body {
+  height: 100px;
+  border-width: 2px;
+  border-radius: 8px 8px 16px 16px;
+}
+
+.kit-frame-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: rgba(4, 20, 14, 0.6);
+}
+
+.kit-abs {
+  position: absolute !important;
+}
+
+.kit-frame .tour-spot {
+  box-shadow: 0 0 0 8px rgba(242, 201, 76, 0.25);
+  z-index: 21;
+}
+
+.kit-hand {
+  z-index: 23;
+}
+
+.kit-frame .tour-label {
+  z-index: 23;
+}
+
+.kit-frame-win {
+  left: 24px;
+  right: 24px;
+  top: 100px;
+  z-index: 23;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.kit-frame-win .bubble {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.kit-skip {
+  height: 32px;
+  font-size: 13px;
+  z-index: 24;
+}
+
+.kit-tok {
+  width: 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kit-tok-sw {
+  height: 44px;
+  border-radius: var(--r-button);
+  border: 1px solid rgba(246, 241, 227, 0.2);
+}
+
+.kit-tok-name {
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kit-tok-hex {
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.kit-type {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.kit-type-key {
+  width: 110px;
+  flex: none;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.kit-t-display,
+.kit-t-h1,
+.kit-t-h2,
+.kit-t-num {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.kit-t-display {
+  font-size: var(--fs-display);
+}
+
+.kit-t-h1 {
+  font-size: var(--fs-h1);
+}
+
+.kit-t-h2 {
+  font-size: var(--fs-h2);
+}
+
+.kit-t-num {
+  font-size: var(--fs-number);
+  font-variant-numeric: tabular-nums;
+}
+
+.kit-t-body {
+  font-size: var(--fs-body);
+}
+
+.kit-t-label {
+  color: var(--cream);
+}
+
+.kit-radius {
+  width: 52px;
+  height: 40px;
+  background: rgba(246, 241, 227, 0.16);
+  border: 2px solid var(--cream);
+}
+
+.kit-shadow {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  background: var(--chip-500);
+}
+
+.kit-motion {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(246, 241, 227, 0.1);
+}
+
+.kit-motion code {
+  width: 118px;
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.kit-motion-val {
+  width: 92px;
+  flex: none;
+  font-size: 12px;
+  color: var(--gold-soft);
+}
+
+.kit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.kit-field select {
+  height: 40px;
+  border-radius: var(--r-button);
+  padding: 0 10px;
+}
+
+.kit-og {
+  width: 1200px;
+  height: 630px;
+  /* Matches the card so its rounded corners read as square in the OG image. */
+  background: var(--felt);
+}
+
+.kit-og canvas {
+  display: block;
+}
