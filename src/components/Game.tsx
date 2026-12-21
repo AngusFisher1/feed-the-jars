@@ -27,6 +27,7 @@ import { toTenths } from '../logic/share';
 import type { SharedSplit } from '../logic/share';
 import { BADGES, awardBadges, closestLocked, earnedNow } from '../logic/badges';
 import type { BadgeId, CheckIn } from '../logic/badges';
+import { savingsToBills } from '../logic/badges';
 import { periodOf, streakState, toDay } from '../logic/streaks';
 import type { SavedData } from '../logic/storage';
 import { ChipView, TrayChip } from './Chip';
@@ -36,6 +37,7 @@ import { Jar } from './Jar';
 import { Meter } from './Meter';
 import { TOUR_JAR, Onboarding } from './Onboarding';
 import type { TourStep } from './Onboarding';
+import type { Account } from '../sync/useAccount';
 import { ProgressDialog, SettingsDialog } from './Panels';
 import { ShareSheet } from './ShareCard';
 import { SplitBar } from './SplitBar';
@@ -48,10 +50,11 @@ const BADGE_TITLES = Object.fromEntries(BADGES.map((b) => [b.id, b.title])) as R
 interface Props {
   data: SavedData;
   update: (fn: (d: SavedData) => SavedData) => void;
+  account: Account;
   onEditSetup: () => void;
 }
 
-export function Game({ data, update, onEditSetup }: Props) {
+export function Game({ data, update, account, onEditSetup }: Props) {
   const { setup, game, activePool: pool, sound } = data;
   const reducedMotion = useReducedMotion();
   const [selected, setSelected] = useState<ChipKind | null>(null);
@@ -166,8 +169,7 @@ export function Game({ data, update, onEditSetup }: Props) {
               period: current,
               day: today,
               pool,
-              savings: nextSummary.jars.savings,
-              bills: nextSummary.jars.bills,
+              savingsToBills: savingsToBills(nextSummary.jars.savings, nextSummary.jars.bills),
             },
           ]
         : data.checkIns;
@@ -409,6 +411,7 @@ export function Game({ data, update, onEditSetup }: Props) {
       {shareSplit && <ShareSheet split={shareSplit} onClose={() => setShareSplit(null)} />}
       {panel === 'settings' && (
         <SettingsDialog
+          account={account}
           sound={sound}
           anchor={data.paydayAnchor}
           streak={streak}

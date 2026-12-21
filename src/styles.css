@@ -1920,6 +1920,57 @@ legend {
   color: var(--cream);
 }
 
+.btn-danger {
+  border: none;
+  background: var(--neg);
+  color: var(--ink);
+}
+
+.account {
+  padding-top: 18px;
+  border-top: 1px solid rgba(246, 241, 227, 0.14);
+}
+
+.account h3 {
+  margin: 0;
+}
+
+.account .note {
+  margin: 0;
+}
+
+.account-form {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.account-form input {
+  flex: 1 1 220px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: var(--r-button);
+  border: 2px solid rgba(246, 241, 227, 0.35);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--cream);
+  font: inherit;
+}
+
+.account-form input::placeholder {
+  color: var(--muted-2);
+}
+
+.account-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.account-message:empty {
+  display: none;
+}
+
 /* ---------- Onboarding (kit row 10) ---------- */
 .tour-spot {
   position: fixed;

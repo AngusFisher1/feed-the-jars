@@ -47,6 +47,7 @@ describe('tokens', () => {
     ['muted-2 on felt-deep', color.muted2, color.feltDeep],
     ['gold-soft on felt', color.goldSoft, color.felt],
     ['ink on cream', color.ink, color.cream],
+    ['ink on the danger button', color.ink, color.neg],
     ['card-muted on cream', color.cardMuted, color.cream],
     ['chip ink on rest chip', color.chipInk, chipColor.rest],
     ['chip ink on $500 chip', color.chipInk, chipColor['500']],

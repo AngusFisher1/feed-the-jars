@@ -2,6 +2,8 @@ import { useId } from 'react';
 import type { ClosestBadge, EarnedBadges } from '../logic/badges';
 import { isDay, paydayOf, paydayReminderIcs } from '../logic/streaks';
 import type { StreakState } from '../logic/streaks';
+import type { Account } from '../sync/useAccount';
+import { AccountSection } from './AccountSection';
 import { Dialog } from './Dialog';
 import { PaydayTrack, StreakSummary } from './Streaks';
 import { TrophyCase } from './TrophyCase';
@@ -19,6 +21,7 @@ function downloadReminder(streak: StreakState, anchor: string) {
 }
 
 interface SettingsProps {
+  account: Account;
   sound: boolean;
   anchor: string | null;
   streak: StreakState;
@@ -30,6 +33,7 @@ interface SettingsProps {
 }
 
 export function SettingsDialog({
+  account,
   sound,
   anchor,
   streak,
@@ -76,6 +80,8 @@ export function SettingsDialog({
             {!anchor && ' Set a payday first.'}
           </p>
         </div>
+
+        <AccountSection account={account} />
 
         <div className="settings-actions">
           <button type="button" className="btn btn-quiet" onClick={onReplayTour}>

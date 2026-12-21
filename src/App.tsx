@@ -4,9 +4,12 @@ import { SetupScreen } from './components/SetupScreen';
 import { ShareView } from './components/ShareView';
 import { useSavedState } from './hooks/useSavedState';
 import { readShareFromSearch } from './logic/share';
+import { useAccount } from './sync/useAccount';
 
 export function App() {
   const [data, setData] = useSavedState();
+  // Optional account sync; does nothing (and loads nothing) for players who never sign in.
+  const account = useAccount(data, setData);
   const [shared, setShared] = useState(() => readShareFromSearch(window.location.search));
   const [editingSetup, setEditingSetup] = useState(false);
 
@@ -37,5 +40,12 @@ export function App() {
     );
   }
 
-  return <Game data={data} update={setData} onEditSetup={() => setEditingSetup(true)} />;
+  return (
+    <Game
+      data={data}
+      update={setData}
+      account={account}
+      onEditSetup={() => setEditingSetup(true)}
+    />
+  );
 }

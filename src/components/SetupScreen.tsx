@@ -56,8 +56,8 @@ export function SetupScreen({ initial, hasChips, onSave, onCancel }: Props) {
       <form className="setup-card" onSubmit={submit} noValidate>
         <h1 className="title">Feed the Jars</h1>
         <p className="lede">
-          Set up your piles of take-home pay. The numbers below are samples. Everything stays on
-          this device: no accounts, no analytics, no server.
+          Set up your piles of take-home pay. The numbers below are samples. Your amounts stay on
+          this device, and there's no analytics. Accounts are optional and sync badges only.
         </p>
 
         <fieldset>

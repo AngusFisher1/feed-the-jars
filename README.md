@@ -9,7 +9,7 @@
   <a href="https://github.com/AngusFisher1/feed-the-jars/actions/workflows/deploy.yml"><img src="https://github.com/AngusFisher1/feed-the-jars/actions/workflows/deploy.yml/badge.svg" alt="Deploy status"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-f2c94c" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/TypeScript-strict-2f6fd6" alt="TypeScript strict">
-  <img src="https://img.shields.io/badge/backend-none-0e3b2c" alt="No backend">
+  <img src="https://img.shields.io/badge/accounts-optional-0e3b2c" alt="Accounts optional">
 </p>
 
 <h3 align="center">
@@ -47,7 +47,7 @@ means for each partner, down to the cent.
 | **Two partners, one house** | Every Household chip splits 50/50 onto each partner's tab. The odd cent goes to Partner A.                     |
 | **The Budget Goblin**       | Live commentary on your choices: proud, grudging, or deeply concerned about the cat budget.                    |
 | **Share without exposing**  | One click copies a link with only _percentages_. Compare splits with friends, never income.                    |
-| **Private by design**       | No accounts, no backend, no analytics, no third-party requests. Progress lives in your browser.                |
+| **Private by design**       | Pay amounts never leave your browser. No analytics. Optional sign-in syncs badges and streaks, never dollars.  |
 | **Feels good**              | Chips bounce into jars, confetti fires at $0.00, optional sound. All motion turns off under _reduce motion_.   |
 | **Accessible**              | Fully keyboard playable, screen-reader labels throughout, 44px touch targets, live goblin updates.             |
 
@@ -135,11 +135,35 @@ amounts, no names. Whoever opens it gets a read-only view of your split and a
 
 ## Privacy
 
-- **No backend.** It's a static site. There's nothing to send your numbers to.
-- **No analytics, no trackers, no third-party requests.** Fonts are self-hosted.
-- **Local only.** Setup and progress are saved in your browser's `localStorage`.
+- **Your pay stays on your device.** Pay amounts, partner names and jar contents are saved in
+  your browser's `localStorage` and are never sent anywhere.
+- **Accounts are optional.** Play without one forever. If you sign in (email link, no
+  password), only progress syncs: badges, paycheck check-ins, your payday date and whether
+  you've seen the tour. Check-ins record savings as a ratio of that payday's bills, so the
+  synced data contains no dollar amounts.
+- **You can delete it.** Settings → Delete my account removes the account and everything synced
+  to it. Progress on your device stays.
+- **No analytics, no trackers.** Fonts are self-hosted. The sign-in code only loads if you
+  open the account section or are already signed in.
 - **Share links carry percentages only.**
 - The built-in amounts are samples. Please don't commit real salary data.
+
+### Accounts on your own fork
+
+Sync runs on [Supabase](https://supabase.com) (Postgres + auth) straight from the static site.
+To point a fork at your own project:
+
+1. Create a Supabase project, then run
+   [`supabase/migrations/20261221000000_saves.sql`](supabase/migrations/20261221000000_saves.sql)
+   in its **SQL Editor**. It creates the `saves` table with row level security, so each player
+   can only read and write their own row.
+2. In **Authentication → URL Configuration**, set the Site URL to your Pages URL and add it plus
+   `http://localhost:5173/**` to the redirect URLs.
+3. Put your project URL and **publishable** key in [`src/sync/client.ts`](src/sync/client.ts).
+   That key is public by design. Never ship a secret or `service_role` key.
+
+Supabase's built-in email sender is rate-limited to a few emails an hour, which suits a hobby
+project. Add your own SMTP provider in the dashboard for more.
 
 ## Tech
 
@@ -191,11 +215,15 @@ src/
 │   ├── money.ts       integer-cent parsing and formatting
 │   ├── config.ts      pools, jars, chips, sample setup
 │   ├── game.ts        add, mirror, undo, reset, totals
-│   ├── quips.ts       the Budget Goblin's priorities
+│   ├── reactions.ts   the Budget Goblin's reaction engine
+│   ├── badges.ts      the 12 badges as pure predicates
+│   ├── streaks.ts     paycheck streaks and the payday reminder
 │   ├── share.ts       percentage-only share links
 │   └── storage.ts     versioned, validated localStorage
-├── components/      Game, Jar, Chip, Goblin, SplitBar, SetupScreen, ShareView, Confetti
-├── hooks/           persistence and reduced-motion
+├── sync/            Optional accounts: Supabase client, progress merge, sync hook
+├── components/      Game, Jar, Chip, Goblin, Meter, Celebration, TrophyCase, Onboarding, ...
+├── styles/          design tokens (CSS + typed mirror)
+├── kit/             dev-only /kit gallery of every component state
 └── audio.ts         tiny synthesized sound effects (off by default)
 ```
 
