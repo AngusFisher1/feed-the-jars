@@ -6,12 +6,16 @@ import { jarTarget } from './progress';
 import type { StreakState } from './streaks';
 
 /** One finished payday: the pool that hit $0.00 and what Rainy Day Fund needs to know. */
+/**
+ * One finished payday. Deliberately holds no dollar amounts, so the history can sync to an
+ * account without exposing pay: savings are kept as a ratio of that payday's bills.
+ */
 export interface CheckIn {
   period: number;
   day: string;
   pool: PoolId;
-  savings: Cents;
-  bills: Cents;
+  /** Savings jar divided by Bills jar for that payday (4 decimals); null when Bills was empty. */
+  savingsToBills: number | null;
 }
 
 export interface BadgeContext {
@@ -193,14 +197,17 @@ export function savingsBeforeFun(chips: readonly ChipEntry[]): Cents {
   return total;
 }
 
-/** Biweekly paychecks: 26 a year, so a month of bills is 26/12 paychecks' worth. */
-export function rainyDayTarget(history: readonly CheckIn[]): Cents {
-  const bills = history.at(-1)?.bills ?? 0;
-  return Math.round((bills * 26 * 3) / 12);
+/** Three months of bills, in biweekly paydays of bills: 26 paydays a year, so 3/12 of 26. */
+export const RAINY_DAY_PAYDAYS = (26 * 3) / 12;
+
+/** Savings as a multiple of that payday's bills, rounded to 4 decimals. */
+export function savingsToBills(savings: Cents, bills: Cents): number | null {
+  return bills > 0 ? Math.round((savings / bills) * 10_000) / 10_000 : null;
 }
 
-export function savedOverTime(history: readonly CheckIn[]): Cents {
-  return history.reduce((sum, c) => sum + c.savings, 0);
+/** Paydays' worth of bills saved across every check-in. */
+export function billsSavedOverTime(history: readonly CheckIn[]): number {
+  return history.reduce((sum, c) => sum + (c.savingsToBills ?? 0), 0);
 }
 
 /* ---------- Rules ---------- */
@@ -272,11 +279,9 @@ const RULES: Record<BadgeId, Rule> = {
       needsTotal(s) * 2 <= s.total ? finishProgress(s) : ratio(s.total, needsTotal(s) * 2),
   },
   rainyDay: {
-    earned: (c) => {
-      const target = rainyDayTarget(c.history);
-      return target > 0 && savedOverTime(c.history) >= target;
-    },
-    progress: (c) => ratio(savedOverTime(c.history), rainyDayTarget(c.history)),
+    // Same rule as "3 months of bills" when bills hold steady, and fair when they change.
+    earned: (c) => billsSavedOverTime(c.history) >= RAINY_DAY_PAYDAYS,
+    progress: (c) => ratio(billsSavedOverTime(c.history), RAINY_DAY_PAYDAYS),
   },
   guiltFreeFun: {
     earned: (_c, s) =>
@@ -377,8 +382,9 @@ function paydaysLeft(id: BadgeId, ctx: BadgeContext): number | null {
   if (id === 'fullYear') return Math.max(0, 26 - ctx.streak.count);
   if (id === 'steadyHands') return Math.max(0, 3 - ctx.streak.run);
   if (id === 'rainyDay' && n > 0) {
-    const perPayday = savedOverTime(ctx.history) / n;
-    const gap = rainyDayTarget(ctx.history) - savedOverTime(ctx.history);
+    const saved = billsSavedOverTime(ctx.history);
+    const perPayday = saved / n;
+    const gap = RAINY_DAY_PAYDAYS - saved;
     return perPayday > 0 ? Math.max(1, Math.ceil(gap / perPayday)) : null;
   }
   return null;

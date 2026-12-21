@@ -106,6 +106,18 @@ describe('saved progress (badges, check-ins, tour)', () => {
     expect(d.paydayAnchor).toBeNull();
   });
 
+  it('converts older check-ins from cents to a ratio, keeping no dollar amounts', () => {
+    const d = parseSaved(
+      JSON.stringify({
+        ...defaultSaved(),
+        checkIns: [{ period: 0, day: '2026-10-09', pool: 'household', savings: 1000, bills: 500 }],
+      }),
+    );
+    expect(d.checkIns).toEqual([
+      { period: 0, day: '2026-10-09', pool: 'household', savingsToBills: 2 },
+    ]);
+  });
+
   it('keeps valid entries and drops malformed ones', () => {
     const d = parseSaved(
       JSON.stringify({
@@ -113,7 +125,9 @@ describe('saved progress (badges, check-ins, tour)', () => {
         onboardingSeen: true,
         paydayAnchor: '2026-10-09',
         checkIns: [
-          { period: 0, day: '2026-10-09', pool: 'household', savings: 1000, bills: 500 },
+          { period: 0, day: '2026-10-09', pool: 'household', savingsToBills: 1.5 },
+          { period: 1, day: '2026-10-23', pool: 'household', savingsToBills: null },
+          { period: 2, day: '2026-11-06', pool: 'household', savingsToBills: -1 },
           { period: 'x', day: 'nope' },
         ],
         badges: {
@@ -125,7 +139,7 @@ describe('saved progress (badges, check-ins, tour)', () => {
     );
     expect(d.onboardingSeen).toBe(true);
     expect(d.paydayAnchor).toBe('2026-10-09');
-    expect(d.checkIns).toHaveLength(1);
+    expect(d.checkIns.map((c) => c.savingsToBills)).toEqual([1.5, null]);
     expect(Object.keys(d.badges)).toEqual(['firstJob']);
   });
 });

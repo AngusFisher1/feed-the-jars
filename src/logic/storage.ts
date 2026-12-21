@@ -1,4 +1,4 @@
-import { BADGE_IDS } from './badges';
+import { BADGE_IDS, savingsToBills } from './badges';
 import type { BadgeId, BadgeRecord, CheckIn, EarnedBadges } from './badges';
 import { DEFAULT_SETUP, POOL_IDS } from './config';
 import type { PoolId, Setup } from './config';
@@ -21,7 +21,7 @@ export interface SavedData {
   onboardingSeen: boolean;
   /** A known payday (YYYY-MM-DD); paydays repeat every 14 days. Null until set or first check-in. */
   paydayAnchor: string | null;
-  /** One entry per finished payday. Stays on this device. */
+  /** One entry per finished payday. No dollar amounts, so it can sync to an account. */
   checkIns: CheckIn[];
   badges: EarnedBadges;
 }
@@ -41,25 +41,38 @@ export function defaultSaved(): SavedData {
   };
 }
 
-function isCheckIn(x: unknown): x is CheckIn {
-  if (!x || typeof x !== 'object') return false;
-  const c = x as Partial<CheckIn>;
-  return (
-    Number.isInteger(c.period) &&
-    isDay(c.day) &&
-    POOL_IDS.includes(c.pool as PoolId) &&
-    isCents(c.savings) &&
-    isCents(c.bills)
-  );
+/**
+ * Validate a check-in. Saves from before accounts held Savings and Bills in cents; those are
+ * converted to the ratio on load so no dollar amounts linger in storage.
+ */
+export function parseCheckIn(x: unknown): CheckIn | null {
+  if (!x || typeof x !== 'object') return null;
+  const c = x as Partial<CheckIn> & { savings?: unknown; bills?: unknown };
+  if (!Number.isInteger(c.period) || !isDay(c.day) || !POOL_IDS.includes(c.pool as PoolId)) {
+    return null;
+  }
+  const base = { period: c.period as number, day: c.day, pool: c.pool as PoolId };
+  if (c.savingsToBills === null) return { ...base, savingsToBills: null };
+  if (typeof c.savingsToBills === 'number' && Number.isFinite(c.savingsToBills)) {
+    return c.savingsToBills >= 0 ? { ...base, savingsToBills: c.savingsToBills } : null;
+  }
+  if (isCents(c.savings) && isCents(c.bills)) {
+    return { ...base, savingsToBills: savingsToBills(c.savings, c.bills) };
+  }
+  return null;
 }
 
-function isBadgeRecord(x: unknown): x is BadgeRecord {
+export function parseCheckIns(x: unknown): CheckIn[] {
+  return Array.isArray(x) ? x.map(parseCheckIn).filter((c): c is CheckIn => c !== null) : [];
+}
+
+export function isBadgeRecord(x: unknown): x is BadgeRecord {
   if (!x || typeof x !== 'object') return false;
   const r = x as Partial<BadgeRecord>;
   return isDay(r.firstDay) && Number.isInteger(r.paydays) && Number.isInteger(r.lastPeriod);
 }
 
-function parseBadges(x: unknown): EarnedBadges {
+export function parseBadges(x: unknown): EarnedBadges {
   if (!x || typeof x !== 'object') return {};
   const out: EarnedBadges = {};
   for (const [k, v] of Object.entries(x)) {
@@ -100,7 +113,7 @@ export function parseSaved(raw: string | null): SavedData {
       setupDone: d.setupDone === true,
       onboardingSeen: d.onboardingSeen === true,
       paydayAnchor: isDay(d.paydayAnchor) ? d.paydayAnchor : null,
-      checkIns: Array.isArray(d.checkIns) ? d.checkIns.filter(isCheckIn) : [],
+      checkIns: parseCheckIns(d.checkIns),
       badges: parseBadges(d.badges),
     };
   } catch {

@@ -8,7 +8,8 @@ import {
   closestLocked,
   earnedNow,
   isEarned,
-  rainyDayTarget,
+  RAINY_DAY_PAYDAYS,
+  savingsToBills,
   savingsBeforeFun,
 } from './badges';
 import type { BadgeContext, BadgeId, CheckIn } from './badges';
@@ -170,17 +171,25 @@ describe('badge rules', () => {
   });
 
   it('Rainy Day Fund: savings over time reach 3 months of bills', () => {
+    // Bills of $120 a payday make 3 months of bills $780, i.e. 6.5 paydays of bills.
     const day = (period: number, savings: number): CheckIn => ({
       period,
       day: '2026-10-09',
       pool: 'household',
-      savings,
-      bills: 12_000,
+      savingsToBills: savingsToBills(savings, 12_000),
     });
-    expect(rainyDayTarget([day(0, 0)])).toBe(78_000);
+    expect(RAINY_DAY_PAYDAYS).toBe(6.5);
     const history = [day(0, 30_000), day(1, 30_000)];
     expect(has(ctx(emptyGame(), { history }), 'rainyDay')).toBe(false);
-    expect(has(ctx(emptyGame(), { history: [...history, day(2, 30_000)] }), 'rainyDay')).toBe(true);
+    expect(has(ctx(emptyGame(), { history: [...history, day(2, 17_999)] }), 'rainyDay')).toBe(
+      false,
+    );
+    expect(has(ctx(emptyGame(), { history: [...history, day(2, 18_000)] }), 'rainyDay')).toBe(true);
+  });
+
+  it('Rainy Day Fund ignores paydays with an empty Bills jar', () => {
+    expect(savingsToBills(5_000, 0)).toBeNull();
+    expect(savingsToBills(1, 3)).toBe(0.3333);
   });
 
   it('Steady Hands and Full Year count paydays, not days', () => {
