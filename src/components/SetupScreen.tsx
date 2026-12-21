@@ -57,8 +57,14 @@ export function SetupScreen({ initial, hasChips, onSave, onCancel }: Props) {
         <h1 className="title">Feed the Jars</h1>
         <p className="lede">
           Set up your piles of take-home pay. The numbers below are samples. Your amounts stay on
-          this device, and there's no analytics. Accounts are optional and sync badges only.
+          this device unless you sign in to share them with your household. No analytics.
         </p>
+        {!onCancel && (
+          <p className="note">
+            Joining a partner who already set this up? Choose “Play with sample numbers”, then
+            Settings → Account. Their numbers replace the samples once you join.
+          </p>
+        )}
 
         <fieldset>
           <legend>Partners</legend>

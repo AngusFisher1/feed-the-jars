@@ -1,9 +1,9 @@
 import { useId, useState } from 'react';
-import type { Account } from '../sync/useAccount';
+import type { Account, Household } from '../sync/useAccount';
 
 function syncLine(a: Account): string {
   if (a.sync === 'syncing') return 'Syncing…';
-  if (a.sync === 'error') return "Couldn't sync. Your progress is safe on this device.";
+  if (a.sync === 'error') return "Couldn't sync. Your numbers are safe on this device.";
   if (a.lastSynced) {
     const time = a.lastSynced.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     return `Synced at ${time}.`;
@@ -11,12 +11,30 @@ function syncLine(a: Account): string {
   return 'Ready to sync.';
 }
 
-/** Optional sign-in, inside Settings. The game never requires it. */
+function sharedWith(h: Household | null): string {
+  if (!h) return 'Setting up your household…';
+  if (h.others.length === 0) return 'Your household is just you so far.';
+  return `Shared with ${h.others.join(', ')}.`;
+}
+
+type Confirm = null | 'leave' | 'delete';
+
+/** Optional sign-in and household sharing, inside Settings. The game never requires it. */
 export function AccountSection({ account: a }: { account: Account }) {
   const emailId = useId();
+  const codeId = useId();
   const [address, setAddress] = useState('');
-  const [sending, setSending] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [confirm, setConfirm] = useState<Confirm>(null);
+  const [copied, setCopied] = useState(false);
+
+  const run = (p: Promise<unknown>) => {
+    setBusy(true);
+    void p.finally(() => setBusy(false));
+  };
+
+  const h = a.household;
 
   return (
     <section className="settings-row account" aria-labelledby={`${emailId}-title`}>
@@ -29,15 +47,14 @@ export function AccountSection({ account: a }: { account: Account }) {
       {a.phase === 'signedOut' && (
         <>
           <p className="note">
-            Sign in to keep your badges and paycheck streak on every device. Pay amounts never leave
-            this one.
+            Sign in to share this budget with your household. Each of you signs in with your own
+            email and sees the same numbers. Without an account, everything stays on this device.
           </p>
           <form
             className="account-form"
             onSubmit={(e) => {
               e.preventDefault();
-              setSending(true);
-              void a.sendLink(address.trim()).finally(() => setSending(false));
+              run(a.sendLink(address.trim()));
             }}
           >
             <label htmlFor={emailId} className="visually-hidden">
@@ -52,8 +69,8 @@ export function AccountSection({ account: a }: { account: Account }) {
               value={address}
               onChange={(e) => setAddress(e.target.value)}
             />
-            <button type="submit" className="btn btn-ghost" disabled={sending}>
-              {sending ? 'Sending…' : 'Email me a sign-in link'}
+            <button type="submit" className="btn btn-ghost" disabled={busy}>
+              {busy ? 'Sending…' : 'Email me a sign-in link'}
             </button>
           </form>
         </>
@@ -74,31 +91,104 @@ export function AccountSection({ account: a }: { account: Account }) {
       {a.phase === 'signedIn' && (
         <>
           <p className="note">
-            Signed in as <strong>{a.email}</strong>. Badges, check-ins and your payday sync
-            automatically. {syncLine(a)}
+            Signed in as <strong>{a.email}</strong>. {sharedWith(h)} Pay amounts, jars and badges
+            sync automatically. {syncLine(a)}
           </p>
-          {confirmDelete ? (
-            <div className="account-confirm" role="group" aria-label="Confirm account deletion">
+
+          {h && (
+            <div className="household">
+              <h4 className="household-label">Invite someone</h4>
+              {h.invite ? (
+                <>
+                  <p className="note">
+                    Give them this code. They sign in with their own email, then enter it here. It
+                    works once, until{' '}
+                    {h.invite.expires.toLocaleDateString([], { month: 'short', day: 'numeric' })}.
+                  </p>
+                  <div className="invite-row">
+                    <output className="invite-code" aria-label="Invite code">
+                      {h.invite.code}
+                    </output>
+                    <button
+                      type="button"
+                      className="btn btn-quiet"
+                      onClick={() => {
+                        void navigator.clipboard?.writeText(h.invite!.code).then(() => {
+                          setCopied(true);
+                          setTimeout(() => setCopied(false), 2000);
+                        });
+                      }}
+                    >
+                      {copied ? 'Copied' : 'Copy code'}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  disabled={busy}
+                  onClick={() => run(a.createInvite())}
+                >
+                  Make an invite code
+                </button>
+              )}
+
+              <h4 className="household-label">Join someone’s household</h4>
               <p className="note">
-                Delete your account and the progress synced to it? This can't be undone. Progress on
-                this device stays.
+                Their numbers replace the ones on this device. Your badges come with you.
+              </p>
+              <form
+                className="account-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  run(a.joinHousehold(code.trim()).then((ok) => ok && setCode('')));
+                }}
+              >
+                <label htmlFor={codeId} className="visually-hidden">
+                  Invite code
+                </label>
+                <input
+                  id={codeId}
+                  required
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  placeholder="ABCD-1234-EF56"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                />
+                <button type="submit" className="btn btn-ghost" disabled={busy}>
+                  Join
+                </button>
+              </form>
+            </div>
+          )}
+
+          {confirm ? (
+            <div
+              className="account-confirm"
+              role="group"
+              aria-label={confirm === 'leave' ? 'Confirm leaving' : 'Confirm account deletion'}
+            >
+              <p className="note">
+                {confirm === 'leave'
+                  ? 'Leave this household? You keep a copy of the numbers on this device as your own household. The others keep theirs.'
+                  : "Delete your account? This can't be undone. Anyone else in your household keeps the shared numbers. Numbers on this device stay."}
               </p>
               <div className="settings-actions">
                 <button
                   type="button"
                   className="btn btn-danger"
                   onClick={() => {
-                    setConfirmDelete(false);
-                    void a.deleteAccount();
+                    const which = confirm;
+                    setConfirm(null);
+                    run(which === 'leave' ? a.leaveHousehold() : a.deleteAccount());
                   }}
                 >
-                  Delete account
+                  {confirm === 'leave' ? 'Leave household' : 'Delete account'}
                 </button>
-                <button
-                  type="button"
-                  className="btn btn-quiet"
-                  onClick={() => setConfirmDelete(false)}
-                >
+                <button type="button" className="btn btn-quiet" onClick={() => setConfirm(null)}>
                   Cancel
                 </button>
               </div>
@@ -113,14 +203,15 @@ export function AccountSection({ account: a }: { account: Account }) {
               >
                 Sync now
               </button>
+              {h && h.others.length > 0 && (
+                <button type="button" className="btn btn-quiet" onClick={() => setConfirm('leave')}>
+                  Leave household
+                </button>
+              )}
               <button type="button" className="btn btn-quiet" onClick={() => void a.signOut()}>
                 Sign out
               </button>
-              <button
-                type="button"
-                className="btn btn-quiet"
-                onClick={() => setConfirmDelete(true)}
-              >
+              <button type="button" className="btn btn-quiet" onClick={() => setConfirm('delete')}>
                 Delete my account
               </button>
             </div>

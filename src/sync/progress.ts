@@ -5,8 +5,8 @@ import type { SavedData } from '../logic/storage';
 import { isDay, parseDay, paydayOf, periodOf } from '../logic/streaks';
 
 /*
- * What an account syncs: progress only. Pay amounts, jar contents and partner names stay on
- * the device, and check-ins carry a savings-to-bills ratio rather than dollars.
+ * Merging progress (badges, check-ins, payday date) from two places without losing any of it.
+ * Part of what a household shares; see shared.ts for the rest.
  */
 
 export interface Progress {

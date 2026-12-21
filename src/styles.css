@@ -1971,6 +1971,39 @@ legend {
   display: none;
 }
 
+.household {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.household-label {
+  margin: 6px 0 0;
+  font-family: var(--font-head);
+  font-size: 14px;
+  color: var(--cream);
+}
+
+.invite-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.invite-code {
+  padding: 8px 14px;
+  border-radius: var(--r-button);
+  background: rgba(0, 0, 0, 0.25);
+  border: 2px dashed rgba(246, 241, 227, 0.35);
+  color: var(--cream);
+  font-family: var(--font-head);
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  user-select: all;
+}
+
 /* ---------- Onboarding (kit row 10) ---------- */
 .tour-spot {
   position: fixed;

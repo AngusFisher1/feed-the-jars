@@ -21,7 +21,7 @@ export interface SavedData {
   onboardingSeen: boolean;
   /** A known payday (YYYY-MM-DD); paydays repeat every 14 days. Null until set or first check-in. */
   paydayAnchor: string | null;
-  /** One entry per finished payday. No dollar amounts, so it can sync to an account. */
+  /** One entry per finished payday. Holds a savings-to-bills ratio, not dollar amounts. */
   checkIns: CheckIn[];
   badges: EarnedBadges;
 }
@@ -81,7 +81,7 @@ export function parseBadges(x: unknown): EarnedBadges {
   return out;
 }
 
-function isSetup(x: unknown): x is Setup {
+export function isSetup(x: unknown): x is Setup {
   if (!x || typeof x !== 'object') return false;
   const s = x as Partial<Setup>;
   return (

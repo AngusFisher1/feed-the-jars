@@ -3,7 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 /*
  * Supabase project for optional accounts. Both values are public by design: the publishable
  * key only works within the row level security policies in supabase/migrations, which limit
- * every signed-in player to their own row. Never put a secret or service_role key here.
+ * every signed-in player to their own household. Never put a secret or service_role key here.
  */
 export const SUPABASE_URL = 'https://dqsgenwengqhpxhdvmjl.supabase.co';
 export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_eTgd3e4G5ULoSvB3F0B7Ng_Xu7WOJl9';

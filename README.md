@@ -40,16 +40,16 @@ means for each partner, down to the cent.
 
 ## Features
 
-| Feature                     | What it does                                                                                                   |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| **Drag, drop, done**        | Real drag and drop that works with a mouse _and_ on a phone. Prefer tapping? Tap a chip, then a jar's **Add**. |
-| **The Rest chip**           | A gold chip worth exactly what's left, to the cent. Finish any budget in one move.                             |
-| **Two partners, one house** | Every Household chip splits 50/50 onto each partner's tab. The odd cent goes to Partner A.                     |
-| **The Budget Goblin**       | Live commentary on your choices: proud, grudging, or deeply concerned about the cat budget.                    |
-| **Share without exposing**  | One click copies a link with only _percentages_. Compare splits with friends, never income.                    |
-| **Private by design**       | Pay amounts never leave your browser. No analytics. Optional sign-in syncs badges and streaks, never dollars.  |
-| **Feels good**              | Chips bounce into jars, confetti fires at $0.00, optional sound. All motion turns off under _reduce motion_.   |
-| **Accessible**              | Fully keyboard playable, screen-reader labels throughout, 44px touch targets, live goblin updates.             |
+| Feature                     | What it does                                                                                                      |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **Drag, drop, done**        | Real drag and drop that works with a mouse _and_ on a phone. Prefer tapping? Tap a chip, then a jar's **Add**.    |
+| **The Rest chip**           | A gold chip worth exactly what's left, to the cent. Finish any budget in one move.                                |
+| **Two partners, one house** | Every Household chip splits 50/50 onto each partner's tab. The odd cent goes to Partner A.                        |
+| **The Budget Goblin**       | Live commentary on your choices: proud, grudging, or deeply concerned about the cat budget.                       |
+| **Share without exposing**  | One click copies a link with only _percentages_. Compare splits with friends, never income.                       |
+| **Private by design**       | No account needed: pay amounts stay in your browser. No analytics. Sign in to share one budget with your partner. |
+| **Feels good**              | Chips bounce into jars, confetti fires at $0.00, optional sound. All motion turns off under _reduce motion_.      |
+| **Accessible**              | Fully keyboard playable, screen-reader labels throughout, 44px touch targets, live goblin updates.                |
 
 ## How to play
 
@@ -135,14 +135,16 @@ amounts, no names. Whoever opens it gets a read-only view of your split and a
 
 ## Privacy
 
-- **Your pay stays on your device.** Pay amounts, partner names and jar contents are saved in
-  your browser's `localStorage` and are never sent anywhere.
-- **Accounts are optional.** Play without one forever. If you sign in (email link, no
-  password), only progress syncs: badges, paycheck check-ins, your payday date and whether
-  you've seen the tour. Check-ins record savings as a ratio of that payday's bills, so the
-  synced data contains no dollar amounts.
-- **You can delete it.** Settings → Delete my account removes the account and everything synced
-  to it. Progress on your device stays.
+- **Without an account, your pay stays on your device.** Pay amounts, partner names and jar
+  contents are saved in your browser's `localStorage` and are never sent anywhere.
+- **Accounts are optional, and they're for sharing.** Sign in (email link, no password) and you
+  get a household: one shared budget. Invite your partner with a one-time code; they sign in
+  with their own email and you both see and edit the same numbers. A household's pay amounts,
+  partner names, jars, badges and check-ins are stored in the project's Supabase database, and
+  row level security means only that household's members can read them. Sound, the tab you're
+  on and the tour stay on each device.
+- **You can delete it.** Settings → Delete my account removes your account. The last person to
+  leave a household takes its data with them. Numbers on your device stay.
 - **No analytics, no trackers.** Fonts are self-hosted. The sign-in code only loads if you
   open the account section or are already signed in.
 - **Share links carry percentages only.**
@@ -150,13 +152,13 @@ amounts, no names. Whoever opens it gets a read-only view of your split and a
 
 ### Accounts on your own fork
 
-Sync runs on [Supabase](https://supabase.com) (Postgres + auth) straight from the static site.
+Sync runs on [Supabase](https://supabase.com) (Postgres, auth and realtime) straight from the static site.
 To point a fork at your own project:
 
-1. Create a Supabase project, then run
-   [`supabase/migrations/20261221000000_saves.sql`](supabase/migrations/20261221000000_saves.sql)
-   in its **SQL Editor**. It creates the `saves` table with row level security, so each player
-   can only read and write their own row.
+1. Create a Supabase project, then run the files in [`supabase/migrations`](supabase/migrations)
+   in order in its **SQL Editor**. The last one creates `households` and `household_members`
+   with row level security, so players only ever see their own household. Every write goes
+   through a few database functions, which also handle invite codes and live updates.
 2. In **Authentication → URL Configuration**, set the Site URL to your Pages URL and add it plus
    `http://localhost:5173/**` to the redirect URLs.
 3. Put your project URL and **publishable** key in [`src/sync/client.ts`](src/sync/client.ts).
@@ -220,7 +222,7 @@ src/
 │   ├── streaks.ts     paycheck streaks and the payday reminder
 │   ├── share.ts       percentage-only share links
 │   └── storage.ts     versioned, validated localStorage
-├── sync/            Optional accounts: Supabase client, progress merge, sync hook
+├── sync/            Optional accounts: Supabase client, household merge, sync hook
 ├── components/      Game, Jar, Chip, Goblin, Meter, Celebration, TrophyCase, Onboarding, ...
 ├── styles/          design tokens (CSS + typed mirror)
 ├── kit/             dev-only /kit gallery of every component state
