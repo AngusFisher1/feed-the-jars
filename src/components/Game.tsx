@@ -23,14 +23,27 @@ import {
 import { formatCents } from '../logic/money';
 import { react } from '../logic/reactions';
 import type { DropEvent, Reaction } from '../logic/reactions';
-import { shareUrl, toTenths } from '../logic/share';
+import { toTenths } from '../logic/share';
+import type { SharedSplit } from '../logic/share';
+import { BADGES, awardBadges, closestLocked, earnedNow } from '../logic/badges';
+import type { BadgeId, CheckIn } from '../logic/badges';
+import { periodOf, streakState, toDay } from '../logic/streaks';
 import type { SavedData } from '../logic/storage';
 import { ChipView, TrayChip } from './Chip';
-import { Confetti } from './Confetti';
+import { Celebration } from './Celebration';
 import { GoblinPanel } from './Goblin';
 import { Jar } from './Jar';
 import { Meter } from './Meter';
+import { TOUR_JAR, Onboarding } from './Onboarding';
+import type { TourStep } from './Onboarding';
+import { ProgressDialog, SettingsDialog } from './Panels';
+import { ShareSheet } from './ShareCard';
 import { SplitBar } from './SplitBar';
+
+const BADGE_TITLES = Object.fromEntries(BADGES.map((b) => [b.id, b.title])) as Record<
+  BadgeId,
+  string
+>;
 
 interface Props {
   data: SavedData;
@@ -44,7 +57,17 @@ export function Game({ data, update, onEditSetup }: Props) {
   const [selected, setSelected] = useState<ChipKind | null>(null);
   const [dragKind, setDragKind] = useState<ChipKind | null>(null);
   const [bounceFrom, setBounceFrom] = useState<number | null>(null);
-  const [burst, setBurst] = useState(0);
+  const [celebrate, setCelebrate] = useState<{
+    poolName: string;
+    split: SharedSplit;
+    newBadges: BadgeId[];
+  } | null>(null);
+  const [shareSplit, setShareSplit] = useState<SharedSplit | null>(null);
+  const [panel, setPanel] = useState<'settings' | 'progress' | null>(null);
+  const [tour, setTour] = useState<TourStep | 0>(data.onboardingSeen ? 0 : 1);
+  const [tourChip, setTourChip] = useState<ChipKind>('100');
+  const [unseenBadges, setUnseenBadges] = useState<BadgeId[]>([]);
+  const [now] = useState(() => new Date());
   const [toast, setToast] = useState<string | null>(null);
   const [receiving, setReceiving] = useState<JarId | null>(null);
   const receiveTimer = useRef<number | undefined>(undefined);
@@ -64,6 +87,14 @@ export function Game({ data, update, onEditSetup }: Props) {
   const usedTenths = Math.min(1000, Math.max(0, percentTenths(summary.allocated, summary.total)));
   const meter = meterState(summary.allocated, summary.total);
   const idle = useIdle(rem, dragKind !== null);
+
+  // Paydays: two-week periods from a known payday (today, until one is set or checked in).
+  const today = toDay(now);
+  const anchor = data.paydayAnchor ?? today;
+  const current = periodOf(now, anchor);
+  const checkedPeriods = data.checkIns.map((c) => c.period);
+  const streak = streakState(checkedPeriods, current);
+  const closest = closestLocked({ game, setup, pool, history: data.checkIns, streak }, data.badges);
 
   const ownChips = game.pools[pool].filter((c) => c.source !== 'mirror');
   const lastOwn = ownChips.reduce<(typeof ownChips)[number] | null>(
@@ -121,13 +152,70 @@ export function Game({ data, update, onEditSetup }: Props) {
     setReceiving(jar);
     window.clearTimeout(receiveTimer.current);
     receiveTimer.current = window.setTimeout(() => setReceiving(null), 260);
-    update((d) => ({ ...d, game: next }));
     if (selected && !isChipEnabled(selected, after)) setSelected(null);
-    if (before > 0 && after === 0) {
-      if (!reducedMotion) setBurst((b) => b + 1);
+    if (tour === 1 || tour === 2) setTour(3);
+
+    // A finished pool checks in this payday (once per payday, whichever pool finishes first).
+    const finished = before > 0 && after === 0;
+    const nextSummary = summarize(next, setup, pool);
+    const checkIns: CheckIn[] =
+      finished && !streak.checkedInThisPeriod
+        ? [
+            ...data.checkIns,
+            {
+              period: current,
+              day: today,
+              pool,
+              savings: nextSummary.jars.savings,
+              bills: nextSummary.jars.bills,
+            },
+          ]
+        : data.checkIns;
+    const nextStreak = streakState(
+      checkIns.map((c) => c.period),
+      current,
+    );
+    const { earned, fresh } = awardBadges(
+      data.badges,
+      earnedNow({ game: next, setup, pool, history: checkIns, streak: nextStreak }),
+      current,
+      today,
+    );
+    update((d) => ({
+      ...d,
+      game: next,
+      checkIns,
+      badges: earned,
+      paydayAnchor: d.paydayAnchor ?? (finished ? today : null),
+    }));
+
+    if (finished) {
+      setCelebrate({
+        poolName: poolLabel(setup, pool),
+        split: toTenths(nextSummary.jars, nextSummary.total),
+        newBadges: [...unseenBadges, ...fresh],
+      });
+      setUnseenBadges([]);
       if (sound) playWin();
-    } else if (sound) {
-      playClink();
+    } else {
+      if (fresh.length > 0) {
+        setUnseenBadges((u) => [...u, ...fresh]);
+        flash(`Badge unlocked: ${fresh.map((id) => BADGE_TITLES[id]).join(', ')}`);
+      }
+      if (sound) playClink();
+    }
+  }
+
+  function endTour() {
+    setTour(0);
+    update((d) => ({ ...d, onboardingSeen: true }));
+  }
+
+  function selectChip(k: ChipKind) {
+    setSelected((s) => (s === k ? null : k));
+    if (tour === 1) {
+      setTourChip(k);
+      setTour(2);
     }
   }
 
@@ -156,7 +244,12 @@ export function Game({ data, update, onEditSetup }: Props) {
   }
 
   function onDragStart(e: DragStartEvent) {
-    setDragKind((e.active.data.current?.kind as ChipKind | undefined) ?? null);
+    const kind = (e.active.data.current?.kind as ChipKind | undefined) ?? null;
+    setDragKind(kind);
+    if (kind && tour === 1) {
+      setTourChip(kind);
+      setTour(2);
+    }
   }
 
   function onDragEnd(e: DragEndEvent) {
@@ -164,19 +257,6 @@ export function Game({ data, update, onEditSetup }: Props) {
     setDragKind(null);
     if (kind && e.over && (JAR_IDS as readonly string[]).includes(String(e.over.id))) {
       place(e.over.id as JarId, kind);
-    }
-  }
-
-  async function share() {
-    const url = shareUrl(
-      new URL(import.meta.env.BASE_URL, window.location.origin).toString(),
-      toTenths(summary.jars, summary.total),
-    );
-    try {
-      await navigator.clipboard.writeText(url);
-      flash('Link copied. It holds percentages only, no dollar amounts.');
-    } catch {
-      window.prompt('Copy this link (percentages only, no dollar amounts):', url);
     }
   }
 
@@ -241,7 +321,7 @@ export function Game({ data, update, onEditSetup }: Props) {
                   rem={rem}
                   selected={selected === def.kind}
                   pulse={def.kind === 'rest' && meter.stage === 'last'}
-                  onSelect={(k) => setSelected((s) => (s === k ? null : k))}
+                  onSelect={selectChip}
                 />
               ))}
             </div>
@@ -263,7 +343,7 @@ export function Game({ data, update, onEditSetup }: Props) {
               pctText={formatTenths(percentTenths(summary.jars[jar.id], summary.total))}
               stage={jarStage(summary.jars[jar.id], jarTarget(jar.id, summary.total))}
               receiving={!reducedMotion && receiving === jar.id}
-              guide={false}
+              guide={tour === 2 && jar.id === TOUR_JAR}
               canAdd={canAdd}
               canUndo={canUndo(game, pool, jar.id)}
               bounceFrom={reducedMotion ? null : bounceFrom}
@@ -289,30 +369,73 @@ export function Game({ data, update, onEditSetup }: Props) {
             <button
               type="button"
               className="btn btn-ghost"
-              onClick={share}
+              onClick={() => setShareSplit(toTenths(summary.jars, summary.total))}
               disabled={summary.allocated === 0}
             >
               Share my split
             </button>
-            <button type="button" className="btn btn-quiet" onClick={onEditSetup}>
-              Setup
+            <button type="button" className="btn btn-quiet" onClick={() => setPanel('progress')}>
+              Trophies
+              {streak.count > 0 && <span className="btn-count">{streak.count}</span>}
             </button>
-            <button
-              type="button"
-              className="btn btn-quiet"
-              aria-pressed={sound}
-              onClick={() => update((d) => ({ ...d, sound: !d.sound }))}
-            >
-              Sound: {sound ? 'on' : 'off'}
+            <button type="button" className="btn btn-quiet" onClick={() => setPanel('settings')}>
+              Settings
             </button>
           </div>
         </footer>
 
-        {burst > 0 && !reducedMotion && <Confetti key={burst} />}
         <div className="toast" role="status" aria-live="polite">
           {toast}
         </div>
       </main>
+
+      {tour !== 0 && (
+        <Onboarding
+          step={tour}
+          chip={tourChip}
+          line={nextReaction.line}
+          onSkip={endTour}
+          onDone={endTour}
+        />
+      )}
+      {celebrate && (
+        <Celebration
+          {...celebrate}
+          reducedMotion={reducedMotion}
+          onShare={() => setShareSplit(celebrate.split)}
+          onDone={() => setCelebrate(null)}
+        />
+      )}
+      {shareSplit && <ShareSheet split={shareSplit} onClose={() => setShareSplit(null)} />}
+      {panel === 'settings' && (
+        <SettingsDialog
+          sound={sound}
+          anchor={data.paydayAnchor}
+          streak={streak}
+          onSound={(on) => update((d) => ({ ...d, sound: on }))}
+          onAnchor={(day) => update((d) => ({ ...d, paydayAnchor: day }))}
+          onReplayTour={() => {
+            setPanel(null);
+            setTour(1);
+          }}
+          onEditSetup={() => {
+            setPanel(null);
+            onEditSetup();
+          }}
+          onClose={() => setPanel(null)}
+        />
+      )}
+      {panel === 'progress' && (
+        <ProgressDialog
+          streak={streak}
+          anchor={data.paydayAnchor}
+          checkedPeriods={checkedPeriods}
+          current={current}
+          earned={data.badges}
+          closest={closest}
+          onClose={() => setPanel(null)}
+        />
+      )}
       {/* No return animation: a dropped chip falls into its jar instead (mini chip drop + land). */}
       <DragOverlay dropAnimation={null}>
         {dragKind ? (

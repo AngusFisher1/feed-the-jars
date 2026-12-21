@@ -253,7 +253,14 @@ const RULES: Record<BadgeId, Rule> = {
         mirrored('partnerB')
       );
     },
-    progress: (c) => ratio(allocated(c.game, 'household'), c.setup.amounts.household) * 0.99,
+    progress: (c) => {
+      const inBlack =
+        remaining(c.game, c.setup, 'partnerA') >= 0 && remaining(c.game, c.setup, 'partnerB') >= 0;
+      // A partner tab in the red is a real obstacle, so it counts for half.
+      return (
+        ratio(allocated(c.game, 'household'), c.setup.amounts.household) * (inBlack ? 0.99 : 0.5)
+      );
+    },
   },
   catTaxEvader: {
     earned: (_c, s) => isFinished(s) && s.jars.cats * 100 < s.total * 3,

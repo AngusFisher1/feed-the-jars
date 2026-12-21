@@ -93,3 +93,39 @@ describe('storage', () => {
     expect(() => save(defaultSaved(), broken)).not.toThrow();
   });
 });
+
+describe('saved progress (badges, check-ins, tour)', () => {
+  it('loads an older save without the new fields', () => {
+    const old = { ...defaultSaved(), setupDone: true } as Record<string, unknown>;
+    delete old.badges;
+    delete old.checkIns;
+    delete old.onboardingSeen;
+    delete old.paydayAnchor;
+    const d = parseSaved(JSON.stringify(old));
+    expect(d).toMatchObject({ setupDone: true, badges: {}, checkIns: [], onboardingSeen: false });
+    expect(d.paydayAnchor).toBeNull();
+  });
+
+  it('keeps valid entries and drops malformed ones', () => {
+    const d = parseSaved(
+      JSON.stringify({
+        ...defaultSaved(),
+        onboardingSeen: true,
+        paydayAnchor: '2026-10-09',
+        checkIns: [
+          { period: 0, day: '2026-10-09', pool: 'household', savings: 1000, bills: 500 },
+          { period: 'x', day: 'nope' },
+        ],
+        badges: {
+          firstJob: { firstDay: '2026-10-09', paydays: 1, lastPeriod: 0 },
+          notABadge: { firstDay: '2026-10-09', paydays: 1, lastPeriod: 0 },
+          twentyClub: { firstDay: 12 },
+        },
+      }),
+    );
+    expect(d.onboardingSeen).toBe(true);
+    expect(d.paydayAnchor).toBe('2026-10-09');
+    expect(d.checkIns).toHaveLength(1);
+    expect(Object.keys(d.badges)).toEqual(['firstJob']);
+  });
+});

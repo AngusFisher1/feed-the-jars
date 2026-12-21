@@ -1,8 +1,11 @@
+import { BADGE_IDS } from './badges';
+import type { BadgeId, BadgeRecord, CheckIn, EarnedBadges } from './badges';
 import { DEFAULT_SETUP, POOL_IDS } from './config';
 import type { PoolId, Setup } from './config';
 import { emptyGame, isGameState } from './game';
 import type { GameState } from './game';
 import { isCents } from './money';
+import { isDay } from './streaks';
 
 export const STORAGE_KEY = 'feed-the-jars:v1';
 
@@ -14,6 +17,13 @@ export interface SavedData {
   sound: boolean;
   /** False until the player has seen (or skipped) the setup screen. */
   setupDone: boolean;
+  /** The first-play tour was finished or skipped. Settings can replay it. */
+  onboardingSeen: boolean;
+  /** A known payday (YYYY-MM-DD); paydays repeat every 14 days. Null until set or first check-in. */
+  paydayAnchor: string | null;
+  /** One entry per finished payday. Stays on this device. */
+  checkIns: CheckIn[];
+  badges: EarnedBadges;
 }
 
 export function defaultSaved(): SavedData {
@@ -24,7 +34,38 @@ export function defaultSaved(): SavedData {
     activePool: 'household',
     sound: false,
     setupDone: false,
+    onboardingSeen: false,
+    paydayAnchor: null,
+    checkIns: [],
+    badges: {},
   };
+}
+
+function isCheckIn(x: unknown): x is CheckIn {
+  if (!x || typeof x !== 'object') return false;
+  const c = x as Partial<CheckIn>;
+  return (
+    Number.isInteger(c.period) &&
+    isDay(c.day) &&
+    POOL_IDS.includes(c.pool as PoolId) &&
+    isCents(c.savings) &&
+    isCents(c.bills)
+  );
+}
+
+function isBadgeRecord(x: unknown): x is BadgeRecord {
+  if (!x || typeof x !== 'object') return false;
+  const r = x as Partial<BadgeRecord>;
+  return isDay(r.firstDay) && Number.isInteger(r.paydays) && Number.isInteger(r.lastPeriod);
+}
+
+function parseBadges(x: unknown): EarnedBadges {
+  if (!x || typeof x !== 'object') return {};
+  const out: EarnedBadges = {};
+  for (const [k, v] of Object.entries(x)) {
+    if (BADGE_IDS.includes(k as BadgeId) && isBadgeRecord(v)) out[k as BadgeId] = v;
+  }
+  return out;
 }
 
 function isSetup(x: unknown): x is Setup {
@@ -57,6 +98,10 @@ export function parseSaved(raw: string | null): SavedData {
         : 'household',
       sound: d.sound === true,
       setupDone: d.setupDone === true,
+      onboardingSeen: d.onboardingSeen === true,
+      paydayAnchor: isDay(d.paydayAnchor) ? d.paydayAnchor : null,
+      checkIns: Array.isArray(d.checkIns) ? d.checkIns.filter(isCheckIn) : [],
+      badges: parseBadges(d.badges),
     };
   } catch {
     return fallback;
