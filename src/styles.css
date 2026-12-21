@@ -1,14 +1,7 @@
 :root {
-  --felt: #0e3b2c;
-  --cream: #f6f1e3;
-  --muted: #c3d4c9;
-  --ink: #1f2a24;
-  --panel: rgba(0, 0, 0, 0.24);
-  --gold: #ffd54f;
-  --neg: #ff8a80;
-  --font-head: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
-  --font-body: 'Inter Variable', Inter, system-ui, sans-serif;
-  color-scheme: dark;
+  /* App aliases on top of the kit tokens (styles/tokens.css). */
+  --gold: var(--chip-rest);
+  --font-head: var(--font-display);
 }
 
 *,
@@ -414,7 +407,7 @@ button:disabled {
 .jar-add {
   border: none;
   font-weight: 700;
-  color: var(--ink);
+  color: var(--chip-ink); /* --ink is 4.26:1 on the Debt lid; chip ink clears 4.5:1 on all eight */
 }
 
 .jar-undo {
@@ -552,7 +545,8 @@ button:disabled {
 }
 
 /* Chip-drop bounce: only for newly placed chips, only with motion allowed */
-@media (prefers-reduced-motion: no-preference) {
+/* Motion uses token durations; tokens.css zeroes them under reduced motion. */
+@media all {
   .chip-btn:not(:disabled):not(.is-overlay) {
     transition: transform 0.12s ease;
   }
@@ -575,18 +569,6 @@ button:disabled {
   }
   100% {
     transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-  .confetti {
-    display: none;
   }
 }
 
