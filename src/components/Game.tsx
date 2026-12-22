@@ -21,7 +21,7 @@ import {
   undoJar,
 } from '../logic/game';
 import { formatCents } from '../logic/money';
-import { react } from '../logic/reactions';
+import { react, standingAdvice } from '../logic/reactions';
 import type { DropEvent, Reaction } from '../logic/reactions';
 import { toTenths } from '../logic/share';
 import type { SharedSplit } from '../logic/share';
@@ -126,7 +126,6 @@ export function Game({ data, update, account, onEditSetup }: Props) {
   if (nextReaction !== reaction) {
     setReaction(nextReaction);
     if (nextReaction.advice) setAdvice(nextReaction.advice);
-    else if (nextReaction.trigger === 'smug') setAdvice(null);
   }
 
   useEffect(
@@ -149,6 +148,7 @@ export function Game({ data, update, account, onEditSetup }: Props) {
     if (next === game) return;
     const after = remaining(next, setup, pool);
     const target = jarTarget(jar, summary.total);
+    setAdvice(standingAdvice(advice, lastDrop));
     setLastDrop({
       id: game.nextId,
       jar,

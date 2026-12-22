@@ -278,6 +278,14 @@ export function chooseTrigger(input: ReactionInput): Trigger {
 }
 
 /**
+ * The advice still standing when a new chip drops. It is used up once a drop has followed it, not
+ * while that drop is still being reacted to, or the smug face would be replaced before it shows.
+ */
+export function standingAdvice(advice: JarId | null, lastDrop: DropEvent | null): JarId | null {
+  return lastDrop && lastDrop.jar === advice ? null : advice;
+}
+
+/**
  * Map game state to what the character shows. Keeps the previous line while the trigger, drop
  * and character are unchanged; otherwise picks a random line for the trigger, never the one just shown.
  */
