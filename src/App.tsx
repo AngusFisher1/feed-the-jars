@@ -2,13 +2,30 @@ import { useState } from 'react';
 import { Game } from './components/Game';
 import { SetupScreen } from './components/SetupScreen';
 import { ShareView } from './components/ShareView';
+import type { Update } from './hooks/useSavedState';
 import { useSavedState } from './hooks/useSavedState';
 import { logPay, stamp } from './logic/activity';
 import { readShareFromSearch } from './logic/share';
 import { useAccount } from './sync/useAccount';
+import { ThemeProvider } from './themes/ThemeProvider';
+import type { SavedData } from './logic/storage';
 
 export function App() {
   const [data, setData, latest] = useSavedState();
+  return (
+    <ThemeProvider id={data.theme}>
+      <Screens data={data} setData={setData} latest={latest} />
+    </ThemeProvider>
+  );
+}
+
+interface ScreensProps {
+  data: SavedData;
+  setData: Update;
+  latest: () => SavedData;
+}
+
+function Screens({ data, setData, latest }: ScreensProps) {
   // Optional account sync; does nothing (and loads nothing) for players who never sign in.
   const account = useAccount(data, setData, latest);
   const [shared, setShared] = useState(() => readShareFromSearch(window.location.search));

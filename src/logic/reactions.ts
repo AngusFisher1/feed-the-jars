@@ -61,9 +61,11 @@ export interface Reaction {
   eventId: number | null;
   /** A jar the line suggests feeding next. */
   advice: JarId | null;
+  /** Whose line this is, so switching character earns a fresh one. */
+  voice: string;
 }
 
-interface LineCtx {
+export interface LineCtx {
   left: string;
   over: string;
   jar: string;
@@ -82,6 +84,14 @@ const NOUNS: Record<JarId, string> = {
   cats: 'cat tax',
 };
 
+export type VoiceLines = Record<Trigger, readonly ((c: LineCtx) => string)[]>;
+
+/** A character's lines. Moods, bubbles and advice are the same for everyone (see TRIGGERS). */
+export interface Voice {
+  id: string;
+  lines: VoiceLines;
+}
+
 interface TriggerDef {
   mood: GoblinMood;
   bubble: BubbleStyle;
@@ -90,7 +100,7 @@ interface TriggerDef {
   advice?: JarId;
 }
 
-/** Moods and triggers from kit row 04; bubble styles from the same row. */
+/** Moods, triggers and the goblin's lines from kit row 04; bubble styles from the same row. */
 export const TRIGGERS: Record<Trigger, TriggerDef> = {
   asleep: {
     mood: 'asleep',
@@ -239,6 +249,12 @@ export const TRIGGERS: Record<Trigger, TriggerDef> = {
   },
 };
 
+export const GOBLIN_LINES = Object.fromEntries(
+  Object.entries(TRIGGERS).map(([trigger, def]) => [trigger, def.lines]),
+) as VoiceLines;
+
+const GOBLIN_VOICE: Voice = { id: 'goblin', lines: GOBLIN_LINES };
+
 /** Which trigger applies, in priority order. Pure; uses integer math for thresholds. */
 export function chooseTrigger(input: ReactionInput): Trigger {
   const { summary: s, idleMs, nudging, lastDrop, advice, finishedWithRest } = input;
@@ -262,17 +278,28 @@ export function chooseTrigger(input: ReactionInput): Trigger {
 }
 
 /**
- * Map game state to what the goblin shows. Keeps the previous line while the trigger and
- * drop are unchanged; otherwise picks a random line for the trigger, never the one just shown.
+ * The advice still standing when a new chip drops. It is used up once a drop has followed it, not
+ * while that drop is still being reacted to, or the smug face would be replaced before it shows.
+ */
+export function standingAdvice(advice: JarId | null, lastDrop: DropEvent | null): JarId | null {
+  return lastDrop && lastDrop.jar === advice ? null : advice;
+}
+
+/**
+ * Map game state to what the character shows. Keeps the previous line while the trigger, drop
+ * and character are unchanged; otherwise picks a random line for the trigger, never the one just shown.
  */
 export function react(
   input: ReactionInput,
   prev: Reaction | null,
   rng: () => number = Math.random,
+  voice: Voice = GOBLIN_VOICE,
 ): Reaction {
   const trigger = chooseTrigger(input);
   const eventId = input.lastDrop?.id ?? null;
-  if (prev && prev.trigger === trigger && prev.eventId === eventId) return prev;
+  if (prev && prev.trigger === trigger && prev.eventId === eventId && prev.voice === voice.id) {
+    return prev;
+  }
 
   const def = TRIGGERS[trigger];
   const { summary: s, lastDrop } = input;
@@ -290,11 +317,20 @@ export function react(
       line: `Household chips pushed this tab ${ctx.over} into the red. Somebody is covering more than half.`,
       eventId,
       advice: null,
+      voice: voice.id,
     };
   }
-  const lines = def.lines.map((l) => l(ctx));
+  const lines = voice.lines[trigger].map((l) => l(ctx));
   const fresh = lines.filter((l) => l !== prev?.line);
   const pool = fresh.length > 0 ? fresh : lines;
   const line = pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))]!;
-  return { trigger, mood: def.mood, bubble: def.bubble, line, eventId, advice: def.advice ?? null };
+  return {
+    trigger,
+    mood: def.mood,
+    bubble: def.bubble,
+    line,
+    eventId,
+    advice: def.advice ?? null,
+    voice: voice.id,
+  };
 }

@@ -5,6 +5,7 @@ import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/inter';
 import './styles/tokens.css';
 import './styles.css';
+import './themes/themes.css';
 import { App } from './App';
 
 const root = createRoot(document.getElementById('root')!);

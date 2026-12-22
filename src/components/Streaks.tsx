@@ -1,14 +1,16 @@
 import type { CSSProperties } from 'react';
 import { CHIPS } from '../logic/config';
+import type { ChipKind } from '../logic/config';
 import { paydayOf } from '../logic/streaks';
 import type { StackChip, StreakState } from '../logic/streaks';
 
-const SIDES: Record<string, string> = {
-  '#6b4de6': '#4b33b0',
-  '#f39a3a': '#b86a1c',
-  '#2f6fd6': '#1f4f9e',
-  '#c2306e': '#8d1e4f',
-  '#f2c94c': '#b8932a',
+/** The darker edge under each chip. Themes set --chip-side-*; the hex values are the goblin's. */
+const SIDES: Record<ChipKind, string> = {
+  '1k': 'var(--chip-side-1k, #4b33b0)',
+  '500': 'var(--chip-side-500, #b86a1c)',
+  '100': 'var(--chip-side-100, #1f4f9e)',
+  '25': 'var(--chip-side-25, #8d1e4f)',
+  rest: 'var(--chip-side-rest, #b8932a)',
 };
 const ORDER = [0, 2, 1, 3, 2, 4]; // $1K, $100, $500, $25, $100, Rest: the kit's stack
 
@@ -21,8 +23,11 @@ export function StreakStack({ stack, max = 12 }: { stack: readonly StackChip[]; 
         const def = CHIPS[ORDER[i % ORDER.length]!]!;
         const style =
           c === 'miss'
-            ? ({ '--top': '#3d5a4d', '--side': '#2a4136' } as CSSProperties)
-            : ({ '--top': def.bg, '--side': SIDES[def.bg] } as CSSProperties);
+            ? ({
+                '--top': 'var(--chip-miss, #3d5a4d)',
+                '--side': 'var(--chip-miss-side, #2a4136)',
+              } as CSSProperties)
+            : ({ '--top': def.bg, '--side': SIDES[def.kind] } as CSSProperties);
         return (
           <span key={i} className={`stack-chip${c === 'miss' ? ' is-miss' : ''}`} style={style} />
         );

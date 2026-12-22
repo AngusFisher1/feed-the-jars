@@ -108,13 +108,25 @@ export const motion = {
   landOvershoot: 0.08,
 } as const;
 
-/** The CSS custom properties tokens.css must define, derived from the objects above. */
-export function cssVars(): Record<string, string> {
+/** The colors a theme replaces. Everything else in this file is the same for every theme. */
+export interface Palette {
+  surface: Record<keyof typeof color, string>;
+  chip: Record<keyof typeof chipColor, string>;
+  jar: Record<keyof typeof jarColor, string>;
+}
+
+export function paletteVars(p: Palette): Record<string, string> {
   const kebab = (s: string) => s.replace(/[A-Z0-9]+/g, (m) => `-${m.toLowerCase()}`);
   const out: Record<string, string> = {};
-  for (const [k, v] of Object.entries(color)) out[`--${kebab(k)}`] = v;
-  for (const [k, v] of Object.entries(chipColor)) out[`--chip-${k}`] = v;
-  for (const [k, v] of Object.entries(jarColor)) out[`--jar-${k}`] = v;
+  for (const [k, v] of Object.entries(p.surface)) out[`--${kebab(k)}`] = v;
+  for (const [k, v] of Object.entries(p.chip)) out[`--chip-${k}`] = v;
+  for (const [k, v] of Object.entries(p.jar)) out[`--jar-${k}`] = v;
+  return out;
+}
+
+/** The CSS custom properties tokens.css must define, derived from the objects above. */
+export function cssVars(): Record<string, string> {
+  const out = paletteVars({ surface: color, chip: chipColor, jar: jarColor });
   for (const k of ['body', 'belly', 'ears', 'brows', 'tears', 'blush'] as const) {
     out[`--goblin-${k}`] = goblinColor[k];
   }

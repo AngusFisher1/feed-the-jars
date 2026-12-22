@@ -1,5 +1,7 @@
 import { parseActivity } from './activity';
 import type { Activity } from './activity';
+import { isThemeId } from '../themes/ids';
+import type { ThemeId } from '../themes/ids';
 import { BADGE_IDS, savingsToBills } from './badges';
 import type { BadgeId, BadgeRecord, CheckIn, EarnedBadges } from './badges';
 import { DEFAULT_SETUP, POOL_IDS } from './config';
@@ -49,6 +51,8 @@ export interface SavedData {
   game: GameState;
   activePool: PoolId;
   sound: boolean;
+  /** The chosen character. Stays on this device; a household doesn't share it. */
+  theme: ThemeId;
   /** False until the player has seen (or skipped) the setup screen. */
   setupDone: boolean;
   /** The first-play tour was finished or skipped. Settings can replay it. */
@@ -73,6 +77,7 @@ export function defaultSaved(): SavedData {
     game: emptyGame(),
     activePool: 'household',
     sound: false,
+    theme: 'goblin',
     setupDone: false,
     onboardingSeen: false,
     paydayAnchor: null,
@@ -187,6 +192,7 @@ export function parseSaved(raw: string | null): SavedData {
         ? (d.activePool as PoolId)
         : 'household',
       sound: d.sound === true,
+      theme: isThemeId(d.theme) ? d.theme : fallback.theme,
       setupDone: d.setupDone === true,
       onboardingSeen: d.onboardingSeen === true,
       paydayAnchor: isDay(d.paydayAnchor) ? d.paydayAnchor : null,

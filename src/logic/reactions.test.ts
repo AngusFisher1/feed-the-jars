@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { summary } from '../test/fixtures';
-import { TRIGGERS, chooseTrigger, react } from './reactions';
+import { TRIGGERS, chooseTrigger, react, standingAdvice } from './reactions';
 import type { DropEvent, ReactionInput } from './reactions';
 
 const TOTAL = 100_000;
@@ -134,5 +134,23 @@ describe('react', () => {
       null,
     );
     expect(r.line).toContain('Household chips pushed this tab $500.00');
+  });
+});
+
+describe('following advice', () => {
+  it('stays smug for the drop that followed it, then moves on', () => {
+    const s = summary(TOTAL, { debt: 5_000, savings: 5_000 });
+    const followed = drop({ id: 2, jar: 'savings' });
+    const advice = standingAdvice('savings', drop({ id: 1, jar: 'debt' }));
+    expect(advice).toBe('savings');
+
+    const smug = react(input({ summary: s, lastDrop: followed, advice }), null);
+    expect(smug.trigger).toBe('smug');
+    expect(react(input({ summary: s, lastDrop: followed, advice }), smug)).toBe(smug);
+
+    const next = standingAdvice(advice, followed);
+    expect(next).toBeNull();
+    const again = drop({ id: 3, jar: 'savings' });
+    expect(chooseTrigger(input({ summary: s, lastDrop: again, advice: next }))).toBe('neutral');
   });
 });

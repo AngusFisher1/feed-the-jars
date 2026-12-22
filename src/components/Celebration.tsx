@@ -2,6 +2,7 @@ import { badgeDef } from '../logic/badges';
 import type { BadgeId } from '../logic/badges';
 import { gradeSplit, resultGroups } from '../logic/results';
 import type { SharedSplit } from '../logic/share';
+import { useTheme } from '../themes/useTheme';
 import { Confetti } from './Confetti';
 import { Dialog } from './Dialog';
 import { Goblin } from './Goblin';
@@ -26,7 +27,7 @@ export function ResultsCard({
   onDone,
   autoFocus = false,
 }: ResultsCardProps) {
-  const grade = gradeSplit(split);
+  const grade = gradeSplit(split, useTheme().noun);
   return (
     <section className="results-card" aria-labelledby="results-title">
       <div className="results-eyebrow">Results · {poolName}</div>

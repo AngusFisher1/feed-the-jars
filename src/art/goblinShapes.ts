@@ -208,8 +208,8 @@ export function goblinLabel(mood: GoblinMood): string {
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
 /** Standalone SVG markup, for canvas rendering (share card) where React isn't available. */
-export function goblinSvg(mood: GoblinMood, size: number): string {
-  const parts = goblinShapes(mood).map((s) => {
+export function shapesSvg(shapes: Shape[], size: number): string {
+  const parts = shapes.map((s) => {
     switch (s.kind) {
       case 'path':
         return `<path d="${s.d}" fill="${s.fill ?? 'none'}"${
@@ -229,3 +229,6 @@ export function goblinSvg(mood: GoblinMood, size: number): string {
   });
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="${size}" height="${size}">${parts.join('')}</svg>`;
 }
+
+export const goblinSvg = (mood: GoblinMood, size: number): string =>
+  shapesSvg(goblinShapes(mood), size);
