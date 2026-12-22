@@ -4,7 +4,7 @@ import type { JarId } from './config';
 import { addChip, emptyGame } from './game';
 import { formatCents, parseDollars } from './money';
 import { decodeShare, encodeShare, readShareFromSearch, shareUrl, toTenths } from './share';
-import { STORAGE_KEY, defaultSaved, loadSaved, parseSaved, save } from './storage';
+import { OLD_SYNC_KEY, STORAGE_KEY, defaultSaved, loadSaved, parseSaved, save } from './storage';
 
 function jars(v: Partial<Record<JarId, number>>): Record<JarId, number> {
   return Object.fromEntries(JAR_IDS.map((j) => [j, v[j] ?? 0])) as Record<JarId, number>;
@@ -70,7 +70,11 @@ describe('storage', () => {
     data.activePool = 'partnerB';
     save(data, store);
     expect(mem.has(STORAGE_KEY)).toBe(true);
-    expect(loadSaved(store)).toEqual(data);
+    const loaded = loadSaved(store);
+    // nextId moves to a fresh lane on every load; everything else comes back as it was.
+    expect({ ...loaded, game: { ...loaded.game, nextId: data.game.nextId } }).toEqual(data);
+    store.setItem(OLD_SYNC_KEY, '{not json');
+    expect(loadSaved(store).setup).toEqual(data.setup);
   });
 
   it('falls back to defaults on garbage', () => {

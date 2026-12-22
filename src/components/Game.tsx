@@ -2,6 +2,7 @@ import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors } from '@
 import type { DragEndEvent, DragStartEvent } from '@dnd-kit/core';
 import { useEffect, useRef, useState } from 'react';
 import { playClink, playUndo, playWin } from '../audio';
+import type { Update } from '../hooks/useSavedState';
 import { useIdle } from '../hooks/useIdle';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { crossedTarget, jarStage, jarTarget, meterState } from '../logic/progress';
@@ -49,7 +50,7 @@ const BADGE_TITLES = Object.fromEntries(BADGES.map((b) => [b.id, b.title])) as R
 
 interface Props {
   data: SavedData;
-  update: (fn: (d: SavedData) => SavedData) => void;
+  update: Update;
   account: Account;
   onEditSetup: () => void;
 }
@@ -185,7 +186,8 @@ export function Game({ data, update, account, onEditSetup }: Props) {
     );
     update((d) => ({
       ...d,
-      game: next,
+      // Someone else's chip may have synced in since this render; place on top of it.
+      game: d.game === game ? next : addChip(d.game, d.setup, pool, jar, kind),
       checkIns,
       badges: earned,
       paydayAnchor: d.paydayAnchor ?? (finished ? today : null),
@@ -226,7 +228,7 @@ export function Game({ data, update, account, onEditSetup }: Props) {
     if (next === game) return;
     setBounceFrom(null);
     setLastDrop(null);
-    update((d) => ({ ...d, game: next }));
+    update((d) => ({ ...d, game: undoJar(d.game, pool, jar) }));
     if (sound) playUndo();
   }
 

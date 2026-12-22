@@ -2,12 +2,40 @@ import { BADGE_IDS, savingsToBills } from './badges';
 import type { BadgeId, BadgeRecord, CheckIn, EarnedBadges } from './badges';
 import { DEFAULT_SETUP, POOL_IDS } from './config';
 import type { PoolId, Setup } from './config';
-import { emptyGame, isGameState } from './game';
+import { emptyGame, isGameState, newLane, nextIdAfter } from './game';
 import type { GameState } from './game';
 import { isCents } from './money';
 import { isDay } from './streaks';
 
 export const STORAGE_KEY = 'feed-the-jars:v1';
+/** Where the sync base lived before it moved into the save. Read once, then removed. */
+export const OLD_SYNC_KEY = 'feed-the-jars:sync:v1';
+
+/**
+ * What a household shares: the whole budget (pay amounts, partner names, every chip in every
+ * jar) plus progress. What stays on each device: the tab you're looking at, sound, and whether
+ * you've seen the tour.
+ */
+export interface Shared {
+  version: 1;
+  setup: Setup;
+  game: GameState;
+  paydayAnchor: string | null;
+  checkIns: CheckIn[];
+  badges: EarnedBadges;
+}
+
+/**
+ * The household version this device's numbers are based on, so the next sync can tell who
+ * changed what. Saved in the same write as the numbers: the two must never disagree, or an
+ * old copy would look like someone taking chips back out.
+ */
+export interface SyncBase {
+  userId: string;
+  householdId: string;
+  revision: number;
+  base: Shared;
+}
 
 export interface SavedData {
   version: 1;
@@ -24,6 +52,8 @@ export interface SavedData {
   /** One entry per finished payday. Holds a savings-to-bills ratio, not dollar amounts. */
   checkIns: CheckIn[];
   badges: EarnedBadges;
+  /** Null until this device first syncs with a household. */
+  sync: SyncBase | null;
 }
 
 export function defaultSaved(): SavedData {
@@ -38,6 +68,7 @@ export function defaultSaved(): SavedData {
     paydayAnchor: null,
     checkIns: [],
     badges: {},
+    sync: null,
   };
 }
 
@@ -95,6 +126,38 @@ export function isSetup(x: unknown): x is Setup {
   );
 }
 
+/**
+ * Validate a household's data from the server. A brand-new household is `{}` and gives null,
+ * as does anything malformed: never trusted, never applied.
+ */
+export function parseShared(x: unknown): Shared | null {
+  if (!x || typeof x !== 'object') return null;
+  const s = x as Partial<Shared>;
+  if (s.version !== 1 || !isSetup(s.setup) || !isGameState(s.game)) return null;
+  return {
+    version: 1,
+    setup: s.setup,
+    game: s.game,
+    paydayAnchor: isDay(s.paydayAnchor) ? s.paydayAnchor : null,
+    checkIns: parseCheckIns(s.checkIns),
+    badges: parseBadges(s.badges),
+  };
+}
+
+export function parseSyncBase(x: unknown): SyncBase | null {
+  if (!x || typeof x !== 'object') return null;
+  const s = x as Partial<SyncBase>;
+  const base = parseShared(s.base);
+  if (!base || typeof s.userId !== 'string' || typeof s.householdId !== 'string') return null;
+  if (!Number.isSafeInteger(s.revision)) return null;
+  return {
+    userId: s.userId,
+    householdId: s.householdId,
+    revision: s.revision as number,
+    base,
+  };
+}
+
 /** Parse saved JSON defensively; anything malformed falls back to defaults. */
 export function parseSaved(raw: string | null): SavedData {
   const fallback = defaultSaved();
@@ -115,9 +178,18 @@ export function parseSaved(raw: string | null): SavedData {
       paydayAnchor: isDay(d.paydayAnchor) ? d.paydayAnchor : null,
       checkIns: parseCheckIns(d.checkIns),
       badges: parseBadges(d.badges),
+      sync: parseSyncBase(d.sync),
     };
   } catch {
     return fallback;
+  }
+}
+
+function readOldSync(storage: Pick<Storage, 'getItem'> | undefined): SyncBase | null {
+  try {
+    return parseSyncBase(JSON.parse(storage?.getItem(OLD_SYNC_KEY) ?? 'null'));
+  } catch {
+    return null; // Unreadable: sync starts over, and the save itself is untouched.
   }
 }
 
@@ -125,7 +197,10 @@ export function loadSaved(
   storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage,
 ): SavedData {
   try {
-    return parseSaved(storage?.getItem(STORAGE_KEY) ?? null);
+    const d = parseSaved(storage?.getItem(STORAGE_KEY) ?? null);
+    d.sync ??= readOldSync(storage);
+    // A fresh lane each time the game opens, so two tabs never hand out the same chip id.
+    return { ...d, game: { ...d.game, nextId: nextIdAfter(d.game.pools, newLane()) } };
   } catch {
     return defaultSaved();
   }

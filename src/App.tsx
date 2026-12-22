@@ -7,9 +7,9 @@ import { readShareFromSearch } from './logic/share';
 import { useAccount } from './sync/useAccount';
 
 export function App() {
-  const [data, setData] = useSavedState();
+  const [data, setData, latest] = useSavedState();
   // Optional account sync; does nothing (and loads nothing) for players who never sign in.
-  const account = useAccount(data, setData);
+  const account = useAccount(data, setData, latest);
   const [shared, setShared] = useState(() => readShareFromSearch(window.location.search));
   const [editingSetup, setEditingSetup] = useState(false);
 

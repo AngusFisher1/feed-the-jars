@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
+import type { Update } from '../hooks/useSavedState';
+import { parseShared } from '../logic/storage';
 import type { SavedData } from '../logic/storage';
 import {
   authRedirectError,
@@ -10,15 +12,7 @@ import {
   pendingEmail,
   setPendingEmail,
 } from './client';
-import {
-  applyShared,
-  loadSyncBase,
-  mergeShared,
-  parseShared,
-  sameShared,
-  saveSyncBase,
-  sharedOf,
-} from './shared';
+import { applyShared, mergeShared, sameShared, sharedOf } from './shared';
 
 export type AccountPhase = 'checking' | 'signedOut' | 'linkSent' | 'signedIn';
 export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'error';
@@ -78,10 +72,7 @@ interface HouseholdRow {
  * for the game, which never waits on the network; sync merges with the household moments
  * after each change, and live updates bring in the other person's edits.
  */
-export function useAccount(
-  data: SavedData,
-  update: (fn: (d: SavedData) => SavedData) => void,
-): Account {
+export function useAccount(data: SavedData, update: Update, latest: () => SavedData): Account {
   const [phase, setPhase] = useState<AccountPhase>(() =>
     hasStoredSession() || isAuthRedirect() ? 'checking' : pendingEmail() ? 'linkSent' : 'signedOut',
   );
@@ -92,23 +83,18 @@ export function useAccount(
   const [message, setMessage] = useState<string | null>(null);
   const [household, setHousehold] = useState<Household | null>(null);
 
-  const dataRef = useRef(data);
   const householdIdRef = useRef<string | null>(null);
-  /** The shared data as of the last sync, to skip syncing when nothing changed. */
-  const agreedRef = useRef<string | null>(null);
+  /** False until the first sync after signing in, which shouldn't wait. */
+  const syncedRef = useRef(false);
   const chainRef = useRef<Promise<unknown>>(Promise.resolve());
   const connectedRef = useRef(false);
 
-  useEffect(() => {
-    dataRef.current = data;
-  }, [data]);
-
   const forgetHousehold = useCallback(() => {
     householdIdRef.current = null;
-    agreedRef.current = null;
-    saveSyncBase(null);
+    syncedRef.current = false;
+    update((d) => ({ ...d, sync: null }));
     setHousehold(null);
-  }, []);
+  }, [update]);
 
   /** Load the SDK once and follow the session. */
   const connect = useCallback(async () => {
@@ -187,37 +173,34 @@ export function useAccount(
                   : null,
             });
 
+            // From here to the save there's no waiting, so nothing can change in between.
             const remote = parseShared(row.data);
-            const synced = loadSyncBase(uid, hid);
-            const local = sharedOf(dataRef.current);
-            const merged = !remote
-              ? local // a brand-new household starts from this device's numbers
-              : synced && synced.revision === row.revision
-                ? local // nobody else saved since our last sync
-                : mergeShared(local, remote, synced?.base ?? null);
-
-            if (!sameShared(merged, local)) {
-              // Changes made here while we were waiting win over what we just merged.
-              update((d) => applyShared(d, mergeShared(sharedOf(d), merged, local)));
+            const { sync: last } = latest();
+            const known = last?.userId === uid && last.householdId === hid ? last : null;
+            if (remote && known?.revision !== row.revision) {
+              // Someone else saved since our last sync: bring their changes in.
+              update((d) => ({
+                ...applyShared(d, mergeShared(sharedOf(d), remote, known?.base ?? null)),
+                sync: { userId: uid, householdId: hid!, revision: row.revision, base: remote },
+              }));
             }
 
-            let revision = row.revision;
-            if (!remote || !sameShared(merged, remote)) {
-              const { data: next, error: saveError } = await sb.rpc('save_household', {
-                expected_revision: row.revision,
-                new_data: merged,
-              });
-              if (saveError) throw saveError;
-              if (next == null) {
-                if (attempt >= MAX_ATTEMPTS) throw new Error('Too many edits at once. Try again.');
-                continue; // someone saved first: merge with theirs and try again
-              }
-              revision = next as number;
+            const mine = sharedOf(latest());
+            if (remote && sameShared(mine, remote)) break;
+            const { data: next, error: saveError } = await sb.rpc('save_household', {
+              expected_revision: row.revision,
+              new_data: mine,
+            });
+            if (saveError) throw saveError;
+            if (next != null) {
+              update((d) => ({
+                ...d,
+                sync: { userId: uid, householdId: hid!, revision: next as number, base: mine },
+              }));
+              break;
             }
-
-            saveSyncBase({ userId: uid, householdId: hid, revision, base: merged });
-            agreedRef.current = JSON.stringify(merged);
-            break;
+            // Someone saved first: merge with theirs and try again.
+            if (attempt >= MAX_ATTEMPTS) throw new Error('Too many edits at once. Try again.');
           }
           setLastSynced(new Date());
           setSync('synced');
@@ -232,27 +215,36 @@ export function useAccount(
       chainRef.current = run;
       return run;
     },
-    [update, forgetHousehold],
+    [update, latest, forgetHousehold],
   );
 
   // Sync on sign-in, then shortly after any change to the shared numbers.
   const sharedKey = useMemo(() => JSON.stringify(sharedOf(data)), [data]);
   useEffect(() => {
     if (!userId) return;
-    const agreed = agreedRef.current;
-    if (agreed === sharedKey) return;
-    const t = setTimeout(() => void runSync(userId), agreed ? SYNC_DELAY_MS : 0);
+    const { sync: last } = latest();
+    if (syncedRef.current && last && sameShared(sharedOf(latest()), last.base)) return;
+    const wait = syncedRef.current ? SYNC_DELAY_MS : 0;
+    const t = setTimeout(() => {
+      syncedRef.current = true;
+      void runSync(userId);
+    }, wait);
     return () => clearTimeout(t);
-  }, [userId, sharedKey, runSync]);
+  }, [userId, sharedKey, runSync, latest]);
 
-  // Coming back to the tab picks up anything changed elsewhere.
+  // Coming back to the tab, or back online, picks up anything changed elsewhere.
   useEffect(() => {
     if (!userId) return;
     const onVisible = () => {
       if (document.visibilityState === 'visible') void runSync(userId);
     };
+    const onOnline = () => void runSync(userId);
     document.addEventListener('visibilitychange', onVisible);
-    return () => document.removeEventListener('visibilitychange', onVisible);
+    window.addEventListener('online', onOnline);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('online', onOnline);
+    };
   }, [userId, runSync]);
 
   // Live: when someone else in the household saves, pull it in.
@@ -337,13 +329,16 @@ export function useAccount(
       const sb = await getClient();
       await sb.auth.signOut({ scope: 'local' });
     } finally {
-      forgetHousehold();
+      // Keep the sync base: signing back in then merges anything changed in the meantime.
+      householdIdRef.current = null;
+      syncedRef.current = false;
+      setHousehold(null);
       setUserId(null);
       setSync('idle');
       setLastSynced(null);
       setPhase('signedOut');
     }
-  }, [forgetHousehold]);
+  }, []);
 
   const deleteAccount = useCallback(async () => {
     try {
@@ -392,9 +387,8 @@ export function useAccount(
         const { data: id, error } = await sb.rpc('join_household', { invite: code });
         if (error) throw error;
         // A household this device has never synced with: its numbers win over this device's.
-        saveSyncBase(null);
+        update((d) => ({ ...d, sync: null }));
         householdIdRef.current = id as string;
-        agreedRef.current = null;
         if (await runSync(userId)) {
           setMessage("You're in. You now see the same numbers as the rest of your household.");
         }
@@ -404,7 +398,7 @@ export function useAccount(
         return false;
       }
     },
-    [userId, runSync],
+    [userId, runSync, update],
   );
 
   const leaveHousehold = useCallback(async () => {

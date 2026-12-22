@@ -1,18 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { addChip, emptyGame } from '../logic/game';
-import { defaultSaved } from '../logic/storage';
-import type { SavedData } from '../logic/storage';
+import type { ChipKind, JarId } from '../logic/config';
+import { addChip, emptyGame, nextIdAfter, undoJar } from '../logic/game';
 import {
-  SYNC_KEY,
-  applyShared,
-  loadSyncBase,
-  mergeShared,
+  OLD_SYNC_KEY,
+  STORAGE_KEY,
+  defaultSaved,
+  loadSaved,
+  parseSaved,
   parseShared,
-  saveSyncBase,
-  sameShared,
-  sharedOf,
-} from './shared';
-import type { Shared } from './shared';
+} from '../logic/storage';
+import type { SavedData, Shared } from '../logic/storage';
+import { applyShared, mergeShared, sameShared, sharedOf } from './shared';
 
 const saved = (over: Partial<SavedData> = {}): SavedData => ({
   ...defaultSaved(),
@@ -29,15 +27,6 @@ const withChip = (s: Shared): Shared => ({
   ...s,
   game: addChip(s.game, s.setup, 'household', 'housing', '100'),
 });
-
-function memoryStorage() {
-  const m = new Map<string, string>();
-  return {
-    getItem: (k: string) => m.get(k) ?? null,
-    setItem: (k: string, v: string) => void m.set(k, v),
-    removeItem: (k: string) => void m.delete(k),
-  };
-}
 
 describe('what a household shares', () => {
   it('shares the budget and progress, but not the tab, sound or tour', () => {
@@ -123,21 +112,80 @@ describe('merging with the household', () => {
   });
 });
 
-describe('the last agreed version', () => {
-  it('round-trips for the same person and household only', () => {
-    const storage = memoryStorage();
-    const base = sharedOf(saved());
-    saveSyncBase({ userId: 'u1', householdId: 'h1', revision: 4, base }, storage);
-    expect(loadSyncBase('u1', 'h1', storage)?.revision).toBe(4);
-    expect(loadSyncBase('u2', 'h1', storage)).toBeNull();
-    expect(loadSyncBase('u1', 'h2', storage)).toBeNull();
-    saveSyncBase(null, storage);
-    expect(storage.getItem(SYNC_KEY)).toBeNull();
+describe('two people moving chips at once', () => {
+  const lane = (s: Shared, n: number): Shared => ({
+    ...s,
+    game: { ...s.game, nextId: nextIdAfter(s.game.pools, n) },
+  });
+  const drop = (s: Shared, jar: JarId, kind: ChipKind = '100'): Shared => ({
+    ...s,
+    game: addChip(s.game, s.setup, 'household', jar, kind),
+  });
+  const jars = (s: Shared) => s.game.pools.household.map((c) => c.jar);
+  const base = drop(lane(sharedOf(saved()), 0), 'housing');
+
+  it('keeps chips both people added, with their mirrored halves', () => {
+    const me = drop(lane(base, 1), 'savings');
+    const them = drop(drop(lane(base, 2), 'groceries'), 'savings');
+    const m = mergeShared(me, them, base);
+    expect(jars(m).sort()).toEqual(['groceries', 'housing', 'savings', 'savings']);
+    expect(m.game.pools.partnerA).toHaveLength(4);
+    expect(m.game.pools.partnerB).toHaveLength(4);
   });
 
-  it('ignores a corrupted record', () => {
-    const storage = memoryStorage();
-    storage.setItem(SYNC_KEY, '{not json');
-    expect(loadSyncBase('u1', 'h1', storage)).toBeNull();
+  it('gives both people the same result', () => {
+    const me = drop(lane(base, 1), 'savings');
+    const them = drop(lane(base, 2), 'fun');
+    expect(sameShared(mergeShared(me, them, base), mergeShared(them, me, base))).toBe(true);
+  });
+
+  it('keeps an undo on one side and an add on the other', () => {
+    const me = { ...base, game: undoJar(base.game, 'household', 'housing') };
+    const them = drop(lane(base, 2), 'fun');
+    const m = mergeShared(me, them, base);
+    expect(jars(m)).toEqual(['fun']);
+    expect(m.game.pools.partnerA).toHaveLength(1);
+  });
+
+  it('never doubles a chip when a save went through but its reply was lost', () => {
+    const me = drop(lane(base, 1), 'savings');
+    expect(sameShared(mergeShared(me, me, base), me)).toBe(true);
+  });
+
+  it('gives new chips after a merge an unused id', () => {
+    const m = mergeShared(drop(lane(base, 1), 'savings'), drop(lane(base, 2), 'fun'), base);
+    const ids = drop(m, 'cats').game.pools;
+    const all = [...ids.household, ...ids.partnerA, ...ids.partnerB].map((c) => c.id);
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  it('merges households saved before ids had lanes', () => {
+    const old = { ...base, game: { ...base.game, nextId: 4 } };
+    old.game.pools = structuredClone(old.game.pools);
+    old.game.pools.household[0]!.id = 1;
+    old.game.pools.partnerA[0]!.id = 2;
+    old.game.pools.partnerB[0]!.id = 3;
+    for (const p of ['partnerA', 'partnerB'] as const) old.game.pools[p][0]!.parentId = 1;
+    const m = mergeShared(drop(lane(old, 1), 'savings'), drop(lane(old, 2), 'fun'), old);
+    expect(jars(m)).toEqual(expect.arrayContaining(['housing', 'savings', 'fun']));
+    expect(m.game.pools.partnerA).toHaveLength(3);
+  });
+});
+
+describe('the version this device is based on', () => {
+  const base = parseShared(sharedOf(saved()))!;
+  const sync = { userId: 'u1', householdId: 'h1', revision: 4, base };
+
+  it('is saved together with the numbers', () => {
+    expect(parseSaved(JSON.stringify(saved({ sync }))).sync).toEqual(sync);
+    expect(parseSaved(JSON.stringify({ ...saved(), sync: { ...sync, base: {} } })).sync).toBeNull();
+  });
+
+  it('is picked up from where it used to be stored', () => {
+    const old: Record<string, string> = {
+      [STORAGE_KEY]: JSON.stringify({ ...saved(), sync: undefined }),
+      [OLD_SYNC_KEY]: JSON.stringify(sync),
+    };
+    expect(loadSaved({ getItem: (k) => old[k] ?? null }).sync?.revision).toBe(4);
   });
 });

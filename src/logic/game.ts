@@ -18,6 +18,48 @@ export interface GameState {
   nextId: number;
 }
 
+/*
+ * Chip ids have to be unique across everyone sharing a household, and still sort in the order
+ * chips were placed. So an id is a counter in the high part plus a random "lane" per open game
+ * in the low part: counters keep the order, lanes keep two people's chips apart.
+ */
+export const ID_STEP = 2 ** 20;
+
+export function newLane(): number {
+  return Math.floor(Math.random() * ID_STEP);
+}
+
+/** The first free id after every chip in the game, in this lane. */
+export function nextIdAfter(pools: GameState['pools'], lane: number): number {
+  let max = 0;
+  for (const p of POOL_IDS) for (const c of pools[p]) max = Math.max(max, c.id);
+  return (Math.floor(max / ID_STEP) + 1) * ID_STEP + lane;
+}
+
+/**
+ * Combine two people's jars chip by chip. `base` is the last version both had seen: a chip in
+ * it that's gone from either side was taken out, and a chip that isn't in it is new. Both
+ * people's moves survive, even in the same jar.
+ */
+export function mergeGame(local: GameState, remote: GameState, base: GameState): GameState {
+  const pools = {} as GameState['pools'];
+  for (const p of POOL_IDS) {
+    const before = new Set(base.pools[p].map((c) => c.id));
+    const mine = new Set(local.pools[p].map((c) => c.id));
+    const theirs = new Set(remote.pools[p].map((c) => c.id));
+    pools[p] = [
+      ...remote.pools[p].filter((c) => mine.has(c.id) || !before.has(c.id)),
+      ...local.pools[p].filter((c) => !theirs.has(c.id) && !before.has(c.id)),
+    ].sort((a, b) => a.id - b.id);
+  }
+  // A mirrored half never outlives its Household chip.
+  const parents = new Set(pools.household.map((c) => c.id));
+  for (const t of MIRROR_TARGETS) {
+    pools[t] = pools[t].filter((c) => c.source !== 'mirror' || parents.has(c.parentId ?? -1));
+  }
+  return { pools, nextId: nextIdAfter(pools, local.nextId % ID_STEP) };
+}
+
 export const MIRROR_TARGETS = ['partnerA', 'partnerB'] as const;
 
 export function emptyGame(): GameState {
@@ -74,7 +116,7 @@ export function addChip(
   const id = state.nextId;
   const pools = { ...state.pools };
   pools[pool] = [...pools[pool], { id, jar, value, kind, source: 'direct' }];
-  let nextId = id + 1;
+  let nextId = id + ID_STEP;
 
   if (pool === 'household') {
     const { a, b } = splitHalf(value);
@@ -84,8 +126,9 @@ export function addChip(
       if (half <= 0) continue; // a 1-cent Rest chip gives B nothing
       pools[target] = [
         ...pools[target],
-        { id: nextId++, jar, value: half, kind, source: 'mirror', parentId: id },
+        { id: nextId, jar, value: half, kind, source: 'mirror', parentId: id },
       ];
+      nextId += ID_STEP;
     }
   }
   return { pools, nextId };
