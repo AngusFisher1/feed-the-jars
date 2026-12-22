@@ -14,7 +14,7 @@ function syncLine(a: Account): string {
 function sharedWith(h: Household | null): string {
   if (!h) return 'Setting up your household…';
   if (h.others.length === 0) return 'Your household is just you so far.';
-  return `Shared with ${h.others.join(', ')}.`;
+  return `Shared with ${h.others.map((o) => o.email ?? 'someone').join(', ')}.`;
 }
 
 type Confirm = null | 'leave' | 'delete';

@@ -219,6 +219,18 @@ export function summarize(state: GameState, setup: Setup, pool: PoolId): PoolSum
   };
 }
 
+export function isChipEntry(x: unknown): x is ChipEntry {
+  if (!x || typeof x !== 'object') return false;
+  const c = x as Partial<ChipEntry>;
+  return (
+    Number.isSafeInteger(c.id) &&
+    Number.isSafeInteger(c.value) &&
+    (JAR_IDS as readonly string[]).includes(c.jar as string) &&
+    CHIPS.some((d) => d.kind === c.kind) &&
+    (c.source === 'direct' || c.source === 'mirror')
+  );
+}
+
 /** Light structural validation for data coming back out of storage. */
 export function isGameState(x: unknown): x is GameState {
   if (!x || typeof x !== 'object') return false;
@@ -226,16 +238,6 @@ export function isGameState(x: unknown): x is GameState {
   if (typeof s.nextId !== 'number' || !s.pools || typeof s.pools !== 'object') return false;
   return POOL_IDS.every((p) => {
     const list = (s.pools as Record<string, unknown>)[p];
-    return (
-      Array.isArray(list) &&
-      list.every(
-        (c: Partial<ChipEntry>) =>
-          c &&
-          typeof c.id === 'number' &&
-          Number.isSafeInteger(c.value) &&
-          (JAR_IDS as readonly string[]).includes(c.jar as string) &&
-          (c.source === 'direct' || c.source === 'mirror'),
-      )
-    );
+    return Array.isArray(list) && list.every(isChipEntry);
   });
 }

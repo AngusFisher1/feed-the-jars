@@ -1,4 +1,6 @@
+import { mergeActivity } from '../logic/activity';
 import { ID_STEP, mergeGame, nextIdAfter } from '../logic/game';
+import { mergePaydays } from '../logic/paydays';
 import type { SavedData, Shared } from '../logic/storage';
 import { mergeProgress, sameProgress } from './progress';
 import type { Progress } from './progress';
@@ -13,6 +15,8 @@ export function sharedOf(d: SavedData): Shared {
     paydayAnchor: d.paydayAnchor,
     checkIns: d.checkIns,
     badges: d.badges,
+    activity: d.activity,
+    paydays: d.paydays,
   };
 }
 
@@ -28,6 +32,8 @@ export function applyShared(d: SavedData, s: Shared): SavedData {
     paydayAnchor: s.paydayAnchor,
     checkIns: s.checkIns,
     badges: s.badges,
+    activity: s.activity,
+    paydays: s.paydays,
     setupDone: true,
   };
 }
@@ -53,6 +59,8 @@ export function sameShared(a: Shared, b: Shared): boolean {
   return (
     canon(a.setup) === canon(b.setup) &&
     canon(a.game.pools) === canon(b.game.pools) &&
+    canon(a.activity) === canon(b.activity) &&
+    canon(a.paydays) === canon(b.paydays) &&
     sameProgress(progressPart(a), progressPart(b))
   );
 }
@@ -81,5 +89,8 @@ export function mergeShared(local: Shared, remote: Shared, base: Shared | null):
     paydayAnchor: p.paydayAnchor,
     checkIns: p.checkIns,
     badges: p.badges,
+    // Like the budget, a device joining for the first time takes the household's.
+    activity: base ? mergeActivity(local.activity, remote.activity) : remote.activity,
+    paydays: base ? mergePaydays(local.paydays, remote.paydays, p.paydayAnchor) : remote.paydays,
   };
 }

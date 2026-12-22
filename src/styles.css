@@ -2215,3 +2215,105 @@ legend {
   border: 3px dashed rgba(255, 255, 255, 0.6);
   box-shadow: 0 6px 8px rgba(0, 0, 0, 0.4);
 }
+
+/* ---------- History: past paydays and recent changes ---------- */
+.history {
+  width: min(680px, calc(100vw - 32px));
+}
+
+.history section + section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(246, 241, 227, 0.14);
+}
+
+.history h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-head);
+  font-size: 18px;
+}
+
+.history p {
+  margin: 0;
+}
+
+.payday-list,
+.change-list,
+.payday-jars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.payday-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.payday-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--r-button);
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.payday-card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.payday-card summary {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 14px;
+  text-decoration: underline;
+}
+
+.payday-jars li {
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.payday-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.change-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 0;
+}
+
+.change-list li + li {
+  border-top: 1px solid rgba(246, 241, 227, 0.1);
+}
+
+.change-list li > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.change-list li[data-undone] p:first-child {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.change-list .btn {
+  flex: none;
+}

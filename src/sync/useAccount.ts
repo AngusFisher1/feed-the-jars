@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
+import type { Activity } from '../logic/activity';
 import type { Update } from '../hooks/useSavedState';
 import { parseShared } from '../logic/storage';
 import type { SavedData } from '../logic/storage';
@@ -19,8 +20,7 @@ export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'error';
 
 export interface Household {
   id: string;
-  /** Emails of everyone else in the household. */
-  others: string[];
+  others: { id: string; email: string | null }[];
   invite: { code: string; expires: Date } | null;
 }
 
@@ -31,6 +31,8 @@ export interface Account {
   lastSynced: Date | null;
   message: string | null;
   household: Household | null;
+  /** Changes other people just made, for a brief notice. Cleared after a few seconds. */
+  incoming: Activity[];
   sendLink: (email: string) => Promise<void>;
   /** Finish signing in with the code from the email. Works in any browser or installed app. */
   verifyCode: (code: string) => Promise<void>;
@@ -82,6 +84,9 @@ export function useAccount(data: SavedData, update: Update, latest: () => SavedD
   const [lastSynced, setLastSynced] = useState<Date | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [household, setHousehold] = useState<Household | null>(null);
+
+  const [incoming, setIncoming] = useState<Activity[]>([]);
+  const incomingTimer = useRef<number | undefined>(undefined);
 
   const householdIdRef = useRef<string | null>(null);
   /** False until the first sync after signing in, which shouldn't wait. */
@@ -166,7 +171,7 @@ export function useAccount(data: SavedData, update: Update, latest: () => SavedD
               id: row.id,
               others: row.household_members
                 .filter((m) => m.user_id !== uid)
-                .map((m) => m.email ?? 'someone'),
+                .map((m) => ({ id: m.user_id, email: m.email })),
               invite:
                 row.invite_code && row.invite_expires_at
                   ? { code: row.invite_code, expires: new Date(row.invite_expires_at) }
@@ -179,12 +184,28 @@ export function useAccount(data: SavedData, update: Update, latest: () => SavedD
             const known = last?.userId === uid && last.householdId === hid ? last : null;
             if (remote && known?.revision !== row.revision) {
               // Someone else saved since our last sync: bring their changes in.
+              const seen = new Set(latest().activity.map((a) => a.id));
+              const fresh = remote.activity.filter(
+                (a) => a.by !== null && a.by !== uid && !a.undone && !seen.has(a.id),
+              );
+              if (known && fresh.length > 0) {
+                setIncoming(fresh);
+                window.clearTimeout(incomingTimer.current);
+                incomingTimer.current = window.setTimeout(() => setIncoming([]), 5000);
+              }
               update((d) => ({
                 ...applyShared(d, mergeShared(sharedOf(d), remote, known?.base ?? null)),
                 sync: { userId: uid, householdId: hid!, revision: row.revision, base: remote },
               }));
             }
 
+            // Changes made before signing in are yours too.
+            if (latest().activity.some((a) => a.by === null)) {
+              update((d) => ({
+                ...d,
+                activity: d.activity.map((a) => (a.by === null ? { ...a, by: uid } : a)),
+              }));
+            }
             const mine = sharedOf(latest());
             if (remote && sameShared(mine, remote)) break;
             const { data: next, error: saveError } = await sb.rpc('save_household', {
@@ -426,6 +447,7 @@ export function useAccount(data: SavedData, update: Update, latest: () => SavedD
     lastSynced,
     message,
     household,
+    incoming,
     sendLink,
     verifyCode,
     resetLink,

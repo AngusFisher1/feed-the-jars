@@ -3,6 +3,7 @@ import { Game } from './components/Game';
 import { SetupScreen } from './components/SetupScreen';
 import { ShareView } from './components/ShareView';
 import { useSavedState } from './hooks/useSavedState';
+import { logPay, stamp } from './logic/activity';
 import { readShareFromSearch } from './logic/share';
 import { useAccount } from './sync/useAccount';
 
@@ -33,7 +34,15 @@ export function App() {
         hasChips={hasChips}
         onCancel={data.setupDone ? () => setEditingSetup(false) : undefined}
         onSave={(setup) => {
-          setData((d) => ({ ...d, setup, setupDone: true }));
+          setData((d) => ({
+            ...d,
+            setup,
+            setupDone: true,
+            // The first setup isn't a change to anything.
+            activity: d.setupDone
+              ? logPay(d.activity, d.setup, setup, stamp(d.sync?.userId ?? null))
+              : d.activity,
+          }));
           setEditingSetup(false);
         }}
       />

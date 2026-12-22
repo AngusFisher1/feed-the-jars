@@ -31,9 +31,16 @@ const withChip = (s: Shared): Shared => ({
 describe('what a household shares', () => {
   it('shares the budget and progress, but not the tab, sound or tour', () => {
     const s = sharedOf(saved({ activePool: 'bonus', sound: true, onboardingSeen: true }));
-    expect(Object.keys(s).sort()).toEqual(
-      ['badges', 'checkIns', 'game', 'paydayAnchor', 'setup', 'version'].sort(),
-    );
+    expect(Object.keys(s).sort()).toEqual([
+      'activity',
+      'badges',
+      'checkIns',
+      'game',
+      'paydayAnchor',
+      'paydays',
+      'setup',
+      'version',
+    ]);
   });
 
   it('applies the household without touching device settings, and skips setup', () => {

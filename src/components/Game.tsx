@@ -21,6 +21,11 @@ import {
   summarize,
   undoJar,
 } from '../logic/game';
+import type { GameState } from '../logic/game';
+import { describeActivity, logChips, memberName, stamp, undoActivity } from '../logic/activity';
+import type { ChipActivity } from '../logic/activity';
+import { mergePaydays } from '../logic/paydays';
+import { HistoryDialog } from './History';
 import { formatCents } from '../logic/money';
 import { react } from '../logic/reactions';
 import type { DropEvent, Reaction } from '../logic/reactions';
@@ -67,7 +72,7 @@ export function Game({ data, update, account, onEditSetup }: Props) {
     newBadges: BadgeId[];
   } | null>(null);
   const [shareSplit, setShareSplit] = useState<SharedSplit | null>(null);
-  const [panel, setPanel] = useState<'settings' | 'progress' | null>(null);
+  const [panel, setPanel] = useState<'settings' | 'progress' | 'history' | null>(null);
   const [tour, setTour] = useState<TourStep | 0>(data.onboardingSeen ? 0 : 1);
   const [tourChip, setTourChip] = useState<ChipKind>('100');
   const [unseenBadges, setUnseenBadges] = useState<BadgeId[]>([]);
@@ -139,6 +144,22 @@ export function Game({ data, update, account, onEditSetup }: Props) {
     toastTimer.current = window.setTimeout(() => setToast(null), 2400);
   }
 
+  /** The new game plus a line in the activity log. */
+  function moved(d: SavedData, after: GameState, kind: ChipActivity['kind'], jar: JarId | null) {
+    const entry = stamp(d.sync?.userId ?? null);
+    return {
+      game: after,
+      activity: logChips(d.activity, d.game, after, { ...entry, kind, pool, jar }),
+    };
+  }
+
+  function undoEntry(id: string) {
+    setBounceFrom(null);
+    setLastDrop(null);
+    update((d) => undoActivity(d, id) ?? d);
+    if (sound) playUndo();
+  }
+
   function place(jar: JarId, kind: ChipKind) {
     const before = remaining(game, setup, pool);
     const next = addChip(game, setup, pool, jar, kind);
@@ -187,7 +208,22 @@ export function Game({ data, update, account, onEditSetup }: Props) {
     update((d) => ({
       ...d,
       // Someone else's chip may have synced in since this render; place on top of it.
-      game: d.game === game ? next : addChip(d.game, d.setup, pool, jar, kind),
+      ...moved(d, d.game === game ? next : addChip(d.game, d.setup, pool, jar, kind), 'add', jar),
+      paydays: finished
+        ? mergePaydays(
+            d.paydays,
+            [
+              {
+                day: today,
+                at: Date.now(),
+                pool,
+                total: nextSummary.total,
+                jars: nextSummary.jars,
+              },
+            ],
+            d.paydayAnchor ?? today,
+          )
+        : d.paydays,
       checkIns,
       badges: earned,
       paydayAnchor: d.paydayAnchor ?? (finished ? today : null),
@@ -228,7 +264,7 @@ export function Game({ data, update, account, onEditSetup }: Props) {
     if (next === game) return;
     setBounceFrom(null);
     setLastDrop(null);
-    update((d) => ({ ...d, game: undoJar(d.game, pool, jar) }));
+    update((d) => ({ ...d, ...moved(d, undoJar(d.game, pool, jar), 'take', jar) }));
     if (sound) playUndo();
   }
 
@@ -236,7 +272,7 @@ export function Game({ data, update, account, onEditSetup }: Props) {
     setBounceFrom(null);
     setLastDrop(null);
     setSelected(null);
-    update((d) => ({ ...d, game: resetPool(d.game, d.activePool) }));
+    update((d) => ({ ...d, ...moved(d, resetPool(d.game, pool), 'dump', null) }));
     if (sound) playUndo();
   }
 
@@ -263,6 +299,18 @@ export function Game({ data, update, account, onEditSetup }: Props) {
       place(e.over.id as JarId, kind);
     }
   }
+
+  const others = account.household?.others ?? [];
+  function nameOf(by: string | null): string {
+    if (by === null || by === data.sync?.userId) return 'You';
+    const them = others.find((o) => o.id === by);
+    return them ? memberName(them.email, setup) : 'Someone else';
+  }
+  const [firstIn] = account.incoming;
+  const incomingText =
+    firstIn &&
+    `${nameOf(firstIn.by)} ${describeActivity(firstIn, setup)}` +
+      (account.incoming.length > 1 ? `, and ${account.incoming.length - 1} more` : '');
 
   const selectedValue = selected ? chipValue(selected, rem) : 0;
   const canAdd = selected !== null && isChipEnabled(selected, rem) && selectedValue > 0;
@@ -382,6 +430,9 @@ export function Game({ data, update, account, onEditSetup }: Props) {
               Trophies
               {streak.count > 0 && <span className="btn-count">{streak.count}</span>}
             </button>
+            <button type="button" className="btn btn-quiet" onClick={() => setPanel('history')}>
+              History
+            </button>
             <button type="button" className="btn btn-quiet" onClick={() => setPanel('settings')}>
               Settings
             </button>
@@ -389,7 +440,7 @@ export function Game({ data, update, account, onEditSetup }: Props) {
         </footer>
 
         <div className="toast" role="status" aria-live="polite">
-          {toast}
+          {toast ?? incomingText}
         </div>
       </main>
 
@@ -427,6 +478,15 @@ export function Game({ data, update, account, onEditSetup }: Props) {
             setPanel(null);
             onEditSetup();
           }}
+          onClose={() => setPanel(null)}
+        />
+      )}
+      {panel === 'history' && (
+        <HistoryDialog
+          data={data}
+          pool={pool}
+          nameOf={nameOf}
+          onUndo={undoEntry}
           onClose={() => setPanel(null)}
         />
       )}

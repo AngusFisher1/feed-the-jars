@@ -1,3 +1,5 @@
+import { parseActivity } from './activity';
+import type { Activity } from './activity';
 import { BADGE_IDS, savingsToBills } from './badges';
 import type { BadgeId, BadgeRecord, CheckIn, EarnedBadges } from './badges';
 import { DEFAULT_SETUP, POOL_IDS } from './config';
@@ -5,6 +7,8 @@ import type { PoolId, Setup } from './config';
 import { emptyGame, isGameState, newLane, nextIdAfter } from './game';
 import type { GameState } from './game';
 import { isCents } from './money';
+import { parsePaydays } from './paydays';
+import type { Payday } from './paydays';
 import { isDay } from './streaks';
 
 export const STORAGE_KEY = 'feed-the-jars:v1';
@@ -23,6 +27,8 @@ export interface Shared {
   paydayAnchor: string | null;
   checkIns: CheckIn[];
   badges: EarnedBadges;
+  activity: Activity[];
+  paydays: Payday[];
 }
 
 /**
@@ -52,6 +58,10 @@ export interface SavedData {
   /** One entry per finished payday. Holds a savings-to-bills ratio, not dollar amounts. */
   checkIns: CheckIn[];
   badges: EarnedBadges;
+  /** Recent changes, newest first, each one undoable. */
+  activity: Activity[];
+  /** How each finished payday was split, oldest first. */
+  paydays: Payday[];
   /** Null until this device first syncs with a household. */
   sync: SyncBase | null;
 }
@@ -68,6 +78,8 @@ export function defaultSaved(): SavedData {
     paydayAnchor: null,
     checkIns: [],
     badges: {},
+    activity: [],
+    paydays: [],
     sync: null,
   };
 }
@@ -141,6 +153,8 @@ export function parseShared(x: unknown): Shared | null {
     paydayAnchor: isDay(s.paydayAnchor) ? s.paydayAnchor : null,
     checkIns: parseCheckIns(s.checkIns),
     badges: parseBadges(s.badges),
+    activity: parseActivity(s.activity, isSetup),
+    paydays: parsePaydays(s.paydays),
   };
 }
 
@@ -178,6 +192,8 @@ export function parseSaved(raw: string | null): SavedData {
       paydayAnchor: isDay(d.paydayAnchor) ? d.paydayAnchor : null,
       checkIns: parseCheckIns(d.checkIns),
       badges: parseBadges(d.badges),
+      activity: parseActivity(d.activity, isSetup),
+      paydays: parsePaydays(d.paydays),
       sync: parseSyncBase(d.sync),
     };
   } catch {
