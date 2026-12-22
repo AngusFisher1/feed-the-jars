@@ -41,6 +41,8 @@ import type { Account } from '../sync/useAccount';
 import { ProgressDialog, SettingsDialog } from './Panels';
 import { ShareSheet } from './ShareCard';
 import { SplitBar } from './SplitBar';
+import { ThemePicker } from './ThemePicker';
+import { useTheme } from '../themes/useTheme';
 
 const BADGE_TITLES = Object.fromEntries(BADGES.map((b) => [b.id, b.title])) as Record<
   BadgeId,
@@ -56,6 +58,7 @@ interface Props {
 
 export function Game({ data, update, account, onEditSetup }: Props) {
   const { setup, game, activePool: pool, sound } = data;
+  const theme = useTheme();
   const reducedMotion = useReducedMotion();
   const [selected, setSelected] = useState<ChipKind | null>(null);
   const [dragKind, setDragKind] = useState<ChipKind | null>(null);
@@ -66,7 +69,7 @@ export function Game({ data, update, account, onEditSetup }: Props) {
     newBadges: BadgeId[];
   } | null>(null);
   const [shareSplit, setShareSplit] = useState<SharedSplit | null>(null);
-  const [panel, setPanel] = useState<'settings' | 'progress' | null>(null);
+  const [panel, setPanel] = useState<'settings' | 'progress' | 'themes' | null>(null);
   const [tour, setTour] = useState<TourStep | 0>(data.onboardingSeen ? 0 : 1);
   const [tourChip, setTourChip] = useState<ChipKind>('100');
   const [unseenBadges, setUnseenBadges] = useState<BadgeId[]>([]);
@@ -104,8 +107,8 @@ export function Game({ data, update, account, onEditSetup }: Props) {
     (m, c) => (!m || c.id > m.id ? c : m),
     null,
   );
-  // Derive the goblin's reaction from state. react() returns the previous object when
-  // nothing relevant changed, so this only sets state when the goblin has something new.
+  // Derive the character's reaction from state. react() returns the previous object when
+  // nothing relevant changed, so this only sets state when there is something new to say.
   const nextReaction = react(
     {
       summary,
@@ -117,6 +120,8 @@ export function Game({ data, update, account, onEditSetup }: Props) {
       finishedWithRest: lastOwn?.kind === 'rest',
     },
     reaction,
+    Math.random,
+    theme,
   );
   if (nextReaction !== reaction) {
     setReaction(nextReaction);
@@ -283,8 +288,8 @@ export function Game({ data, update, account, onEditSetup }: Props) {
           <div className="brand">
             <h1 className="title">Feed the Jars</h1>
             <p className="lede">
-              Drag chips into jars (or tap a chip, then Add). Every dollar needs a job before the
-              goblin calms down.
+              Drag chips into jars (or tap a chip, then Add). Every dollar needs a job before{' '}
+              {theme.calm}.
             </p>
           </div>
           <nav className="pool-tabs" aria-label="Pools">
@@ -380,6 +385,9 @@ export function Game({ data, update, account, onEditSetup }: Props) {
               Trophies
               {streak.count > 0 && <span className="btn-count">{streak.count}</span>}
             </button>
+            <button type="button" className="btn btn-quiet" onClick={() => setPanel('themes')}>
+              Themes
+            </button>
             <button type="button" className="btn btn-quiet" onClick={() => setPanel('settings')}>
               Settings
             </button>
@@ -425,6 +433,13 @@ export function Game({ data, update, account, onEditSetup }: Props) {
             setPanel(null);
             onEditSetup();
           }}
+          onClose={() => setPanel(null)}
+        />
+      )}
+      {panel === 'themes' && (
+        <ThemePicker
+          value={data.theme}
+          onChange={(id) => update((d) => ({ ...d, theme: id }))}
           onClose={() => setPanel(null)}
         />
       )}

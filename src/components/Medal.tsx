@@ -27,8 +27,13 @@ export function Medal({
       <span className="medal medal-locked" style={{ '--size': `${size}px` } as CSSProperties}>
         <span className="medal-ring" aria-hidden="true" />
         <svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true">
-          <rect x="2" y="9" width="14" height="10" rx="2" fill="#a9bdb0" />
-          <path d="M5 9 V6 A4 4 0 0 1 13 6 V9" stroke="#a9bdb0" strokeWidth="2.5" fill="none" />
+          <rect x="2" y="9" width="14" height="10" rx="2" fill="var(--muted-2)" />
+          <path
+            d="M5 9 V6 A4 4 0 0 1 13 6 V9"
+            stroke="var(--muted-2)"
+            strokeWidth="2.5"
+            fill="none"
+          />
         </svg>
       </span>
     );

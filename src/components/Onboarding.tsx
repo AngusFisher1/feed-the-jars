@@ -110,7 +110,7 @@ export function Onboarding({ step, chip, line, onSkip, onDone }: OnboardingProps
           >
             <path
               d="M10 4 V26 L4 22 Q1 21 2 25 L12 40 H30 L34 22 Q34 18 30 18 H26 V14 Q26 11 23 11 Q20 11 20 14 V12 Q20 9 17 9 Q14 9 14 12 V4 Q14 1 12 1 Q10 1 10 4 Z"
-              fill="#f6f1e3"
+              fill="var(--cream)"
               stroke="#1d1d1d"
               strokeWidth="2"
               strokeLinejoin="round"

@@ -117,6 +117,13 @@ off, in priority order:
 | Less than $25 is left                        | points you to the Rest chip                     |
 | Anything else                                | reminds you what's still unemployed             |
 
+## Pick your character
+
+Not a goblin person? Open **Themes** and choose an astronaut, dragon, robot, yeti,
+bee or octopus. Each one has its own 12 expressions, its own lines, and its own
+colors, chips, jar lids and confetti. The rules, jars and badges stay the same. Your
+pick is saved on your device.
+
 ## Share your split, not your salary
 
 **Share my split** copies a link like:
@@ -223,6 +230,7 @@ src/
 │   ├── share.ts       percentage-only share links
 │   └── storage.ts     versioned, validated localStorage
 ├── sync/            Optional accounts: Supabase client, household merge, sync hook
+├── themes/          The other six characters: art, lines and colors, one folder each
 ├── components/      Game, Jar, Chip, Goblin, Meter, Celebration, TrophyCase, Onboarding, ...
 ├── styles/          design tokens (CSS + typed mirror)
 ├── kit/             dev-only /kit gallery of every component state

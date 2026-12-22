@@ -62,22 +62,22 @@ export function resultGroups(split: SharedSplit): ResultGroup[] {
       label: 'Savings + debt',
       note: 'goal 20%',
       pct: pct.saveDebt,
-      color: '#ffd54f',
+      color: 'var(--jar-savings)',
     },
     {
       id: 'needs',
       label: 'Needs',
       note: 'housing, bills, food, cars',
       pct: pct.needs,
-      color: '#ff8a65',
+      color: 'var(--jar-housing)',
     },
-    { id: 'fun', label: 'Fun money', note: funNote, pct: pct.fun, color: '#f48fb1' },
+    { id: 'fun', label: 'Fun money', note: funNote, pct: pct.fun, color: 'var(--jar-fun)' },
     {
       id: 'cats',
       label: 'Cat tax',
       note: t.cats <= 80 ? 'reasonable' : 'the cats are thriving',
       pct: pct.cats,
-      color: '#bcaaa4',
+      color: 'var(--jar-cats)',
     },
   ];
 }
@@ -96,7 +96,7 @@ const LETTERS = ['C', 'B-', 'B', 'B+', 'A-', 'A', 'A+'] as const;
  * A friendly grade. Points for savings + debt (up to 3), needs (up to 2) and fun in the
  * 5 to 10% sweet spot (1). The floor is a C: finishing at all is the hard part.
  */
-export function gradeSplit(split: SharedSplit): Grade {
+export function gradeSplit(split: SharedSplit, character = 'goblin'): Grade {
   const t = groupTenths(split);
   let score = 0;
   score += t.saveDebt >= 200 ? 3 : t.saveDebt >= 150 ? 2 : t.saveDebt >= 100 ? 1 : 0;
@@ -107,7 +107,7 @@ export function gradeSplit(split: SharedSplit): Grade {
     score >= 4
       ? 'So proud I could eat a receipt.'
       : score >= 2
-        ? 'Solid split. The goblin nods approvingly.'
+        ? `Solid split. The ${character} nods approvingly.`
         : 'Every dollar has a job. That is the hard part.';
   const reason =
     t.saveDebt >= 200
@@ -119,9 +119,7 @@ export function gradeSplit(split: SharedSplit): Grade {
 }
 
 /** Whole percents for each jar, in jar order, for the share card's list. */
-export function jarPercents(
-  split: SharedSplit,
-): { id: JarId; name: string; color: string; pct: number }[] {
+export function jarPercents(split: SharedSplit): { id: JarId; name: string; pct: number }[] {
   const pct = wholePercents(Object.fromEntries(JAR_IDS.map((j) => [j, split[j]])) as SharedSplit);
-  return JARS.map((j) => ({ id: j.id, name: j.name, color: j.color, pct: pct[j.id] }));
+  return JARS.map((j) => ({ id: j.id, name: j.name, pct: pct[j.id] }));
 }

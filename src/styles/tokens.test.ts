@@ -29,9 +29,16 @@ describe('tokens', () => {
     for (const k of timed) expect(block, k).toMatch(new RegExp(`${k}:\\s*0ms`));
   });
 
-  it('game config uses the token colors', () => {
-    for (const c of CHIPS) expect(c.bg).toBe(chipColor[c.kind]);
-    for (const j of JARS) expect(j.color).toBe(jarColor[j.id]);
+  it('game config points at the token colors, so themes can swap them', () => {
+    const vars = cssVars();
+    for (const c of CHIPS) {
+      expect(c.bg).toBe(`var(--chip-${c.kind})`);
+      expect(vars[`--chip-${c.kind}`]).toBe(chipColor[c.kind]);
+    }
+    for (const j of JARS) {
+      expect(j.color).toBe(`var(--jar-${j.id})`);
+      expect(vars[`--jar-${j.id}`]).toBe(jarColor[j.id]);
+    }
   });
 
   it.each(Object.entries(jarColor))(

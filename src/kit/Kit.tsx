@@ -146,7 +146,7 @@ function ChipsRow() {
             {CHIPS.map((c) => (
               <div key={c.kind} className="kit-swatch">
                 <ChipView def={c} size={64} />
-                <span className="kit-cap">{c.bg}</span>
+                <span className="kit-cap">{chipColor[c.kind]}</span>
               </div>
             ))}
           </div>

@@ -42,14 +42,17 @@ export const JarGlass = forwardRef<HTMLDivElement, JarGlassProps>(function JarGl
         )}
         {sparkle && (
           <svg className="jar-sparkle" viewBox="0 0 130 36">
-            <path d="M22 18 L25 10 L28 18 L36 21 L28 24 L25 32 L22 24 L14 21 Z" fill="#ffd54f" />
+            <path
+              d="M22 18 L25 10 L28 18 L36 21 L28 24 L25 32 L22 24 L14 21 Z"
+              fill="var(--jar-savings)"
+            />
             <path
               d="M100 8 L102 3 L104 8 L109 10 L104 12 L102 17 L100 12 L95 10 Z"
-              fill="#ffd54f"
+              fill="var(--jar-savings)"
             />
             <path
               d="M112 26 L113.5 22 L115 26 L119 27.5 L115 29 L113.5 33 L112 29 L108 27.5 Z"
-              fill="#f6f1e3"
+              fill="var(--cream)"
             />
           </svg>
         )}

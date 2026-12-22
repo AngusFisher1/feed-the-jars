@@ -1,7 +1,9 @@
 import { gradeSplit, jarPercents } from '../logic/results';
 import type { SharedSplit } from '../logic/share';
-import { chipColor, color, font } from '../styles/tokens';
-import { goblinSvg } from './goblinShapes';
+import { font } from '../styles/tokens';
+import { THEMES } from '../themes';
+import type { Theme } from '../themes';
+import { shapesSvg } from './goblinShapes';
 
 /** Where the card tells people to make their own (replaces the kit's [YOUR URL]). */
 export const SITE_LABEL = 'angusfisher1.github.io/feed-the-jars';
@@ -17,12 +19,12 @@ export interface ShareCardModel {
 }
 
 /** Everything the card shows. Percentages only: there is no field a dollar amount could ride in. */
-export function shareCardModel(split: SharedSplit): ShareCardModel {
+export function shareCardModel(split: SharedSplit, theme: Theme = THEMES.goblin): ShareCardModel {
   const g = gradeSplit(split);
   const tier = g.letter.startsWith('A');
   return {
     title: 'Our split this payday',
-    jars: jarPercents(split).map(({ name, color, pct }) => ({ name, color, pct })),
+    jars: jarPercents(split).map(({ id, name, pct }) => ({ name, color: theme.jar[id], pct })),
     grade: g.letter,
     line: tier
       ? `${g.saveDebtPct}% to savings plus debt. I could eat a receipt.`
@@ -92,10 +94,15 @@ export async function loadCardFonts(): Promise<void> {
 }
 
 /** Draw the 1200 x 630 card (kit row 08) into a 2D context. */
-export async function drawShareCard(ctx: CanvasRenderingContext2D, m: ShareCardModel) {
+export async function drawShareCard(
+  ctx: CanvasRenderingContext2D,
+  m: ShareCardModel,
+  theme: Theme = THEMES.goblin,
+) {
+  const { surface: color, chip: chipColor } = theme;
   await loadCardFonts();
-  const goblin = await loadImage(
-    `data:image/svg+xml;charset=utf-8,${encodeURIComponent(goblinSvg('proud', 150))}`,
+  const character = await loadImage(
+    `data:image/svg+xml;charset=utf-8,${encodeURIComponent(shapesSvg(theme.shapes('proud'), 150))}`,
   );
 
   ctx.save();
@@ -157,8 +164,9 @@ export async function drawShareCard(ctx: CanvasRenderingContext2D, m: ShareCardM
     ctx.textAlign = 'right';
     ctx.fillText(`${j.pct}%`, cx + colW, top + 21);
     ctx.textAlign = 'left';
-    ctx.fillStyle = 'rgba(246,241,227,0.16)';
+    ctx.globalAlpha = 0.16;
     ctx.fillRect(cx, top + 34, colW, 1);
+    ctx.globalAlpha = 1;
   });
 
   ctx.fillStyle = color.muted;
@@ -199,7 +207,7 @@ export async function drawShareCard(ctx: CanvasRenderingContext2D, m: ShareCardM
   ctx.restore();
   y += 128 + 16;
 
-  ctx.drawImage(goblin, RX - 75, y, 150, 150);
+  ctx.drawImage(character, RX - 75, y, 150, 150);
   y += 150 + 16;
 
   // Bubble: as wide as its longest line, tail at bottom-left.
@@ -217,13 +225,13 @@ export async function drawShareCard(ctx: CanvasRenderingContext2D, m: ShareCardM
 }
 
 /** Render the card to a PNG blob, entirely on this device. */
-export async function shareCardPng(m: ShareCardModel): Promise<Blob> {
+export async function shareCardPng(m: ShareCardModel, theme?: Theme): Promise<Blob> {
   const canvas = document.createElement('canvas');
   canvas.width = CARD_W;
   canvas.height = CARD_H;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas is not available');
-  await drawShareCard(ctx, m);
+  await drawShareCard(ctx, m, theme);
   return new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('PNG export failed'))), 'image/png'),
   );
