@@ -134,27 +134,37 @@ export function Jar({
         <h3 className="jar-name">{jar.name}</h3>
         <div className="jar-amount">{formatCentsShort(total)}</div>
         <div className="jar-pct">
-          {pctText} <span className="jar-aim">· aim {jar.target}%</span>
+          {pctText}
+          <span className="jar-aim">
+            <span className="jar-sep"> · </span>aim {jar.target}%
+          </span>
         </div>
       </header>
-      <JarGlass
-        ref={setNodeRef}
-        jar={jar}
-        stage={stage}
-        glow={isOver || guide}
-        receiving={receiving}
+      {/* Tapping the jar is a shortcut for the Add button below, which keyboards and screen readers use. */}
+      <div
+        className="jar-tap"
+        data-can-add={canAdd || undefined}
+        onClick={canAdd ? onAdd : undefined}
       >
-        {shown.map((c) => (
-          <MiniChip
-            key={c.id}
-            def={chipDef(c.kind)}
-            mirror={c.source === 'mirror'}
-            fresh={bounceFrom !== null && c.id >= bounceFrom}
-            title={`${formatCents(c.value)}${c.source === 'mirror' ? ' (half of a Household chip)' : ''}`}
-          />
-        ))}
-        {chips.length === 0 && <span className="jar-empty">drop chips here</span>}
-      </JarGlass>
+        <JarGlass
+          ref={setNodeRef}
+          jar={jar}
+          stage={stage}
+          glow={isOver || guide}
+          receiving={receiving}
+        >
+          {shown.map((c) => (
+            <MiniChip
+              key={c.id}
+              def={chipDef(c.kind)}
+              mirror={c.source === 'mirror'}
+              fresh={bounceFrom !== null && c.id >= bounceFrom}
+              title={`${formatCents(c.value)}${c.source === 'mirror' ? ' (half of a Household chip)' : ''}`}
+            />
+          ))}
+          {chips.length === 0 && <span className="jar-empty">drop chips here</span>}
+        </JarGlass>
+      </div>
       <div className="jar-extra">{hidden > 0 ? `+${hidden} more chips` : ''}</div>
       <div className="jar-actions">
         <button

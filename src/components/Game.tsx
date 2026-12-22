@@ -1,10 +1,17 @@
-import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
-import type { DragEndEvent, DragStartEvent } from '@dnd-kit/core';
+import {
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  rectIntersection,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
+import type { CollisionDetection, DragEndEvent, DragStartEvent } from '@dnd-kit/core';
 import { useEffect, useRef, useState } from 'react';
 import { playClink, playUndo, playWin } from '../audio';
 import type { Update } from '../hooks/useSavedState';
 import { useIdle } from '../hooks/useIdle';
-import { useReducedMotion } from '../hooks/useReducedMotion';
+import { usePhone, useReducedMotion } from '../hooks/useReducedMotion';
 import { crossedTarget, jarStage, jarTarget, meterState } from '../logic/progress';
 import { CHIPS, JARS, JAR_IDS, POOL_IDS, chipDef, poolLabel } from '../logic/config';
 import type { ChipKind, JarId, PoolId } from '../logic/config';
@@ -53,6 +60,20 @@ const BADGE_TITLES = Object.fromEntries(BADGES.map((b) => [b.id, b.title])) as R
   string
 >;
 
+/** On phones the chips sit over the page. Letting go there cancels, even with a jar underneath. */
+const overJars: CollisionDetection = (args) => {
+  const tray = document.querySelector('.chip-tray')?.getBoundingClientRect();
+  const at = args.pointerCoordinates;
+  return tray &&
+    at &&
+    at.y >= tray.top &&
+    at.y <= tray.bottom &&
+    at.x >= tray.left &&
+    at.x <= tray.right
+    ? []
+    : rectIntersection(args);
+};
+
 interface Props {
   data: SavedData;
   update: Update;
@@ -63,6 +84,7 @@ interface Props {
 export function Game({ data, update, account, onEditSetup }: Props) {
   const { setup, game, activePool: pool, sound } = data;
   const reducedMotion = useReducedMotion();
+  const phone = usePhone();
   const [selected, setSelected] = useState<ChipKind | null>(null);
   const [dragKind, setDragKind] = useState<ChipKind | null>(null);
   const [bounceFrom, setBounceFrom] = useState<number | null>(null);
@@ -318,6 +340,9 @@ export function Game({ data, update, account, onEditSetup }: Props) {
   return (
     <DndContext
       sensors={sensors}
+      collisionDetection={overJars}
+      // Pinned chips start at the screen edge, which would scroll the page on every drag.
+      autoScroll={!phone}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
       onDragCancel={() => setDragKind(null)}
@@ -333,7 +358,7 @@ export function Game({ data, update, account, onEditSetup }: Props) {
           <div className="brand">
             <h1 className="title">Feed the Jars</h1>
             <p className="lede">
-              Drag chips into jars (or tap a chip, then Add). Every dollar needs a job before the
+              Drag chips into jars, or tap a chip, then a jar. Every dollar needs a job before the
               goblin calms down.
             </p>
           </div>

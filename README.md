@@ -48,6 +48,9 @@ means for each partner, down to the cent.
 | **The Budget Goblin**       | Live commentary on your choices: proud, grudging, or deeply concerned about the cat budget.                       |
 | **Share without exposing**  | One click copies a link with only _percentages_. Compare splits with friends, never income.                       |
 | **Private by design**       | No account needed: pay amounts stay in your browser. No analytics. Sign in to share one budget with your partner. |
+| **Undo anything**           | History shows who changed what, and each change can be undone on its own.                                         |
+| **Payday history**          | Every finished payday keeps its split, so you can see whether savings is growing.                                 |
+| **Works like an app**       | Add it to your home screen. It opens offline and syncs when you're back online.                                   |
 | **Feels good**              | Chips bounce into jars, confetti fires at $0.00, optional sound. All motion turns off under _reduce motion_.      |
 | **Accessible**              | Fully keyboard playable, screen-reader labels throughout, 44px touch targets, live goblin updates.                |
 
@@ -145,8 +148,8 @@ amounts, no names. Whoever opens it gets a read-only view of your split and a
   on and the tour stay on each device.
 - **You can delete it.** Settings → Delete my account removes your account. The last person to
   leave a household takes its data with them. Numbers on your device stay.
-- **No analytics, no trackers.** Fonts are self-hosted. The sign-in code only loads if you
-  open the account section or are already signed in.
+- **No analytics, no trackers.** Fonts are self-hosted. The sign-in code only runs if you
+  sign in.
 - **Share links carry percentages only.**
 - The built-in amounts are samples. Please don't commit real salary data.
 

@@ -74,6 +74,7 @@ button:disabled {
 /* ---------- Game layout ---------- */
 
 .game {
+  overflow-x: clip; /* an overflowing jar's shine slides past the edge and would widen the page */
   max-width: 1400px;
   margin: 0 auto;
   padding: 32px 40px 40px;
@@ -659,6 +660,14 @@ button:disabled {
   color: var(--muted-2);
 }
 
+.jar-tap {
+  width: 100%;
+}
+
+.jar-tap[data-can-add] {
+  cursor: pointer;
+}
+
 .jar-glass {
   --lid: var(--jar-savings);
   position: relative;
@@ -1134,6 +1143,7 @@ legend {
 .dialog {
   width: min(1180px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
   padding: 24px 28px 28px;
   border: none;
   border-radius: var(--r-panel);
@@ -2124,15 +2134,86 @@ legend {
 
 @media (max-width: 640px) {
   .game {
-    padding: 20px 14px 32px;
-    gap: 16px;
+    padding: calc(16px + env(safe-area-inset-top)) 14px calc(112px + env(safe-area-inset-bottom));
+    gap: 14px;
   }
+  .title {
+    font-size: 28px;
+  }
+  .topbar {
+    gap: 12px;
+  }
+  .topbar .lede {
+    display: none; /* the tour and the goblin cover it, and the jars need the room */
+  }
+  .pool-tabs {
+    width: 100%;
+    gap: 2px;
+    padding: 4px;
+  }
+  .pool-tab {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 5px;
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* Two rows of four, with the chips always in reach at the bottom. */
   .jars {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px 12px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px 8px;
+  }
+  .jar-name {
+    font-size: 12px;
+  }
+  .jar-amount {
+    font-size: clamp(12px, 3.8vw, 15px);
+    letter-spacing: -0.02em;
+  }
+  .jar-aim {
+    display: block;
+  }
+  .jar-sep {
+    display: none;
+  }
+  .jar-top {
+    height: 16px;
+  }
+  .jar-lid {
+    height: 10px;
   }
   .jar-body {
-    height: 150px;
+    height: 96px;
+    padding: 4px;
+    border-radius: 6px 6px 18px 18px;
+  }
+  .jar-extra {
+    margin: 2px 0 4px;
+    white-space: nowrap;
+  }
+  .jar-actions {
+    flex-direction: column;
+  }
+  .jar-add,
+  .jar-undo {
+    flex: none;
+    width: 100%;
+  }
+  .goblin {
+    padding: 10px 14px;
+    gap: 12px;
+  }
+  .toast {
+    bottom: calc(100px + env(safe-area-inset-bottom));
+    width: max-content;
+  }
+  /* Below 16px, iPhones zoom the page when a field is tapped. */
+  input {
+    font-size: 16px !important;
+  }
+  .celebration {
+    overflow: hidden auto;
   }
   .meter-number,
   .meter[data-stage] .meter-number {
@@ -2147,9 +2228,18 @@ legend {
     width: 100%;
   }
   .chip-tray {
+    position: fixed;
+    z-index: 10;
+    left: 0;
+    right: 0;
+    bottom: 0;
     gap: 6px;
+    flex-wrap: nowrap;
     justify-content: space-between;
-    width: 100%;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: var(--felt-deep);
+    border-top: 1px solid rgba(246, 241, 227, 0.18);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
   }
   .chip-btn {
     --size: 54px;

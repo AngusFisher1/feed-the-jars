@@ -119,7 +119,12 @@ export function Onboarding({ step, chip, line, onSkip, onDone }: OnboardingProps
           <div
             className="tour-label"
             aria-hidden="true"
-            style={{ left: px(c.x + c.w + 30), top: px(c.y + c.h * 0.85) }}
+            style={
+              // Chips pinned to the bottom of a phone leave no room below, so go above.
+              c.y > window.innerHeight * 0.7
+                ? { left: px(Math.min(c.x, window.innerWidth - 180)), top: px(c.y - 64) }
+                : { left: px(c.x + c.w + 30), top: px(c.y + c.h * 0.85) }
+            }
           >
             Grab a chip
           </div>
@@ -131,7 +136,7 @@ export function Onboarding({ step, chip, line, onSkip, onDone }: OnboardingProps
           <svg className="tour-path" aria-hidden="true">
             {(() => {
               const sx = c.x + c.w / 2;
-              const sy = c.y + c.h;
+              const sy = c.y > j.y + j.h ? c.y : c.y + c.h;
               const ex = j.x + j.w / 2;
               const ey = j.y + 10;
               const d = `M${sx} ${sy} Q${sx - 4} ${(sy + ey) / 2 + 40} ${ex} ${ey}`;
@@ -149,7 +154,10 @@ export function Onboarding({ step, chip, line, onSkip, onDone }: OnboardingProps
           <div
             className="tour-label"
             aria-hidden="true"
-            style={{ left: px(j.x + j.w / 2 + 24), top: px(j.y - 58) }}
+            style={{
+              left: px(Math.min(j.x + j.w / 2 + 24, window.innerWidth - 200)),
+              top: px(j.y - 58),
+            }}
           >
             Drop it in a jar
           </div>

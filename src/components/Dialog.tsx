@@ -26,6 +26,7 @@ export function Dialog({ title, hideTitle = false, onClose, className, children 
     const el = ref.current;
     if (!el) return;
     if (!el.open) el.showModal();
+    el.scrollTop = 0; // focusing a button further down shouldn't hide the top on a phone
     const onCancel = (e: Event) => {
       e.preventDefault();
       closeRef.current();

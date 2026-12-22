@@ -17,3 +17,10 @@ if (import.meta.env.DEV && window.location.pathname.replace(/\/$/, '') === '/kit
 } else {
   render(<App />);
 }
+
+// Offline support for the built site. Without it (old browser, private window) the game still runs.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => undefined);
+  });
+}
