@@ -7,6 +7,8 @@ import {
   getClient,
   hasStoredSession,
   isAuthRedirect,
+  pendingEmail,
+  setPendingEmail,
 } from './client';
 import {
   applyShared,
@@ -36,6 +38,8 @@ export interface Account {
   message: string | null;
   household: Household | null;
   sendLink: (email: string) => Promise<void>;
+  /** Finish signing in with the code from the email. Works in any browser or installed app. */
+  verifyCode: (code: string) => Promise<void>;
   resetLink: () => void;
   signOut: () => Promise<void>;
   deleteAccount: () => Promise<void>;
@@ -52,6 +56,8 @@ function friendly(e: unknown): string {
   const msg = e instanceof Error ? e.message : String((e as { message?: unknown })?.message ?? e);
   if (/rate limit/i.test(msg))
     return 'Too many sign-in emails just now. Try again in a little while.';
+  if (/token has expired or is invalid/i.test(msg))
+    return "That code didn't work. Check it, or send a new one.";
   if (/fetch|network|offline/i.test(msg))
     return "Couldn't reach the server. Your numbers are safe on this device.";
   return msg || 'Something went wrong.';
@@ -77,10 +83,10 @@ export function useAccount(
   update: (fn: (d: SavedData) => SavedData) => void,
 ): Account {
   const [phase, setPhase] = useState<AccountPhase>(() =>
-    hasStoredSession() || isAuthRedirect() ? 'checking' : 'signedOut',
+    hasStoredSession() || isAuthRedirect() ? 'checking' : pendingEmail() ? 'linkSent' : 'signedOut',
   );
   const [userId, setUserId] = useState<string | null>(null);
-  const [email, setEmail] = useState<string | null>(null);
+  const [email, setEmail] = useState<string | null>(pendingEmail);
   const [sync, setSync] = useState<SyncStatus>('idle');
   const [lastSynced, setLastSynced] = useState<Date | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -111,6 +117,7 @@ export function useAccount(
     connectedRef.current = true;
     sb.auth.onAuthStateChange((_event, session) => {
       // No awaiting Supabase calls in here: the SDK holds a lock during this callback.
+      if (session) setPendingEmail(null);
       setUserId(session?.user.id ?? null);
       setEmail((prev) => session?.user.email ?? prev);
       setPhase((prev) => (session ? 'signedIn' : prev === 'linkSent' ? prev : 'signedOut'));
@@ -290,6 +297,7 @@ export function useAccount(
           },
         });
         if (error) throw error;
+        setPendingEmail(address);
         setEmail(address);
         setPhase('linkSent');
       } catch (e) {
@@ -299,7 +307,27 @@ export function useAccount(
     [connect],
   );
 
+  const verifyCode = useCallback(
+    async (code: string) => {
+      if (!email) return;
+      setMessage(null);
+      try {
+        const sb = await connect();
+        const { error } = await sb.auth.verifyOtp({
+          email,
+          token: code.replace(/\D/g, ''),
+          type: 'email',
+        });
+        if (error) throw error;
+      } catch (e) {
+        setMessage(friendly(e));
+      }
+    },
+    [connect, email],
+  );
+
   const resetLink = useCallback(() => {
+    setPendingEmail(null);
     setMessage(null);
     setPhase('signedOut');
   }, []);
@@ -405,6 +433,7 @@ export function useAccount(
     message,
     household,
     sendLink,
+    verifyCode,
     resetLink,
     signOut,
     deleteAccount,

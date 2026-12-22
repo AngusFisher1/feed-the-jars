@@ -26,7 +26,38 @@ export function getClient(): Promise<SupabaseClient> {
       },
     }),
   );
+  // A failed download (offline, say) shouldn't stick: the next call tries again.
+  client.catch(() => (client = null));
   return client;
+}
+
+/*
+ * The address a sign-in code was sent to. On a phone, switching to the mail app can reload
+ * this page, so the "enter your code" step has to survive that.
+ */
+const PENDING_KEY = 'feed-the-jars:pending-sign-in';
+const PENDING_MS = 60 * 60 * 1000;
+
+export function pendingEmail(now = Date.now()): string | null {
+  try {
+    const p = JSON.parse(localStorage.getItem(PENDING_KEY) ?? 'null') as {
+      email?: unknown;
+      at?: unknown;
+    } | null;
+    if (typeof p?.email !== 'string' || typeof p.at !== 'number') return null;
+    return now - p.at < PENDING_MS ? p.email : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setPendingEmail(email: string | null): void {
+  try {
+    if (email) localStorage.setItem(PENDING_KEY, JSON.stringify({ email, at: Date.now() }));
+    else localStorage.removeItem(PENDING_KEY);
+  } catch {
+    // Storage blocked: the code step still works until the page reloads.
+  }
 }
 
 export function hasStoredSession(): boolean {

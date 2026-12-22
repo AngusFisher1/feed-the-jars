@@ -137,7 +137,7 @@ amounts, no names. Whoever opens it gets a read-only view of your split and a
 
 - **Without an account, your pay stays on your device.** Pay amounts, partner names and jar
   contents are saved in your browser's `localStorage` and are never sent anywhere.
-- **Accounts are optional, and they're for sharing.** Sign in (email link, no password) and you
+- **Accounts are optional, and they're for sharing.** Sign in (emailed code, no password) and you
   get a household: one shared budget. Invite your partner with a one-time code; they sign in
   with their own email and you both see and edit the same numbers. A household's pay amounts,
   partner names, jars, badges and check-ins are stored in the project's Supabase database, and
@@ -161,7 +161,10 @@ To point a fork at your own project:
    through a few database functions, which also handle invite codes and live updates.
 2. In **Authentication → URL Configuration**, set the Site URL to your Pages URL and add it plus
    `http://localhost:5173/**` to the redirect URLs.
-3. Put your project URL and **publishable** key in [`src/sync/client.ts`](src/sync/client.ts).
+3. In **Authentication → Emails**, add `Your code is {{ .Token }}` to both the **Magic Link** and
+   **Confirm signup** templates. Codes work in installed apps and any browser; the link only
+   works in the browser that asked for it.
+4. Put your project URL and **publishable** key in [`src/sync/client.ts`](src/sync/client.ts).
    That key is public by design. Never ship a secret or `service_role` key.
 
 Supabase's built-in email sender is rate-limited to a few emails an hour, which suits a hobby

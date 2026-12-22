@@ -25,6 +25,8 @@ export function AccountSection({ account: a }: { account: Account }) {
   const codeId = useId();
   const [address, setAddress] = useState('');
   const [code, setCode] = useState('');
+  const [otp, setOtp] = useState('');
+  const otpId = useId();
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [copied, setCopied] = useState(false);
@@ -70,7 +72,7 @@ export function AccountSection({ account: a }: { account: Account }) {
               onChange={(e) => setAddress(e.target.value)}
             />
             <button type="submit" className="btn btn-ghost" disabled={busy}>
-              {busy ? 'Sending…' : 'Email me a sign-in link'}
+              {busy ? 'Sending…' : 'Email me a sign-in code'}
             </button>
           </form>
         </>
@@ -79,12 +81,47 @@ export function AccountSection({ account: a }: { account: Account }) {
       {a.phase === 'linkSent' && (
         <>
           <p className="note">
-            Check <strong>{a.email}</strong> for a sign-in link and open it in this browser. No
-            password needed.
+            We emailed <strong>{a.email}</strong>. Type the code from that email here. If it only
+            has a link, open the link in this same browser.
           </p>
-          <button type="button" className="btn btn-quiet" onClick={a.resetLink}>
-            Use a different email
-          </button>
+          <form
+            className="account-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              run(a.verifyCode(otp).then(() => setOtp('')));
+            }}
+          >
+            <label htmlFor={otpId} className="visually-hidden">
+              Sign-in code
+            </label>
+            <input
+              id={otpId}
+              required
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9 ]{6,12}"
+              title="The numbers from the email"
+              placeholder="123456"
+              value={otp}
+              onChange={(e) => setOtp(e.target.value)}
+            />
+            <button type="submit" className="btn btn-ghost" disabled={busy}>
+              {busy ? 'Checking…' : 'Sign in'}
+            </button>
+          </form>
+          <div className="settings-actions">
+            <button
+              type="button"
+              className="btn btn-quiet"
+              disabled={busy}
+              onClick={() => a.email && run(a.sendLink(a.email))}
+            >
+              Send a new code
+            </button>
+            <button type="button" className="btn btn-quiet" onClick={a.resetLink}>
+              Use a different email
+            </button>
+          </div>
         </>
       )}
 
