@@ -35,6 +35,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
+    // The marketing site is a separate page; never answer for it with the game.
+    if (new URL(request.url).pathname.includes('/welcome')) return;
     // Newest page when online; the saved one when offline or the connection is crawling.
     const saved = () => caches.match('./', { cacheName: CACHE });
     const slow = new Promise((resolve) => setTimeout(resolve, 4000)).then(saved);

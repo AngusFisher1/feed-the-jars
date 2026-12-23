@@ -13,9 +13,11 @@ function serviceWorker(): Plugin {
     generateBundle: {
       order: 'post',
       handler(_options, bundle) {
+        // The marketing page's own files. The installed game doesn't need them offline.
+        const siteOnly = (f: string) => /^assets\/welcome-/.test(f);
         const built = Object.keys(bundle).filter(
           // Other alphabets' fonts load on demand; the game is in English.
-          (f) => /\.(js|css)$/.test(f) || /-latin-wght-.*\.woff2$/.test(f),
+          (f) => !siteOnly(f) && (/\.(js|css)$/.test(f) || /-latin-wght-.*\.woff2$/.test(f)),
         );
         const files = [
           './',
@@ -46,6 +48,8 @@ function serviceWorker(): Plugin {
 export default defineConfig(({ command, isPreview }) => ({
   base: command === 'build' || isPreview ? '/feed-the-jars/' : '/',
   plugins: [react(), serviceWorker()],
+  // Two pages: the game at the root, and the marketing site at /welcome/.
+  build: { rolldownOptions: { input: { index: 'index.html', welcome: 'welcome/index.html' } } },
   test: {
     include: ['src/**/*.test.ts'],
   },

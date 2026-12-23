@@ -14,6 +14,8 @@
 
 <h3 align="center">
   <a href="https://angusfisher1.github.io/feed-the-jars/">Play it in your browser</a>
+  ·
+  <a href="https://angusfisher1.github.io/feed-the-jars/welcome/">Take the tour</a>
 </h3>
 
 <p align="center">
@@ -377,6 +379,7 @@ src/
 ├── themes/          The other six characters: art, lines and colors, one folder each
 ├── components/      Game, Couples, Jar, Chip, Goblin, Meter, Celebration, TrophyCase, Onboarding, ...
 ├── styles/          design tokens (CSS + typed mirror)
+├── site/            The marketing page at /welcome/, with a small playable demo
 ├── kit/             dev-only /kit gallery of every component state
 └── audio.ts         tiny synthesized sound effects (off by default)
 ```
