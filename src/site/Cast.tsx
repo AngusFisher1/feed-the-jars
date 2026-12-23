@@ -6,6 +6,7 @@ import type { LineCtx, Trigger } from '../logic/reactions';
 import { THEMES, themeVars } from '../themes';
 import { THEME_IDS } from '../themes/ids';
 import type { ThemeId } from '../themes/ids';
+import { Stage } from './Stage';
 
 const MOMENTS: { trigger: Trigger; label: string }[] = [
   { trigger: 'scandalized', label: 'Cats beat groceries' },
@@ -21,12 +22,13 @@ export function Cast() {
   const [id, setId] = useState<ThemeId>('goblin');
   const [moment, setMoment] = useState<Trigger>('scandalized');
   const theme = THEMES[id];
-  const { mood, bubble } = TRIGGERS[moment];
+  const { bubble } = TRIGGERS[moment];
+  const chosen = THEME_IDS.indexOf(id);
   return (
     <div className="cast" style={themeVars(theme) as CSSProperties}>
       <div className="wrap">
         <div className="cast-stage">
-          <Goblin mood={mood} size={340} theme={theme} decorative />
+          <Stage theme={theme} moment={moment} />
           <div className="cast-words">
             <h2>Someone's always watching your chips</h2>
             <div className="cast-line">
@@ -49,8 +51,14 @@ export function Cast() {
           </div>
         </div>
         <div className="cast-row" role="group" aria-label="Choose a character">
-          {THEME_IDS.map((t) => (
-            <button key={t} type="button" aria-pressed={t === id} onClick={() => setId(t)}>
+          {THEME_IDS.map((t, i) => (
+            <button
+              key={t}
+              type="button"
+              aria-pressed={t === id}
+              style={{ '--look-x': `${Math.sign(chosen - i) * 2.5}px` } as CSSProperties}
+              onClick={() => setId(t)}
+            >
               <Goblin mood="neutral" size={84} theme={THEMES[t]} decorative />
               {THEMES[t].name}
             </button>

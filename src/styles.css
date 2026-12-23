@@ -156,6 +156,7 @@ button:disabled {
 .chip-tray {
   display: flex;
   gap: 14px;
+  padding-bottom: 26px; /* the Rest chip's amount */
   align-items: center;
   flex-wrap: wrap;
 }
@@ -203,30 +204,56 @@ button:disabled {
 }
 
 .chip-disc {
+  --chip-side: color-mix(in srgb, var(--chip-bg) 68%, #10243a);
   position: absolute;
   inset: 0;
   border-radius: var(--r-chip);
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
   background: var(--chip-bg);
   color: var(--chip-fg);
-  box-shadow:
-    inset 0 0 0 calc(var(--size) * 0.042) rgba(0, 0, 0, 0.12),
-    var(--shadow-chip);
+  box-shadow: 0 calc(var(--size) * 0.08) 0 var(--chip-side);
   transition:
     transform var(--dur-hover) var(--ease-out),
-    box-shadow var(--dur-hover) var(--ease-out),
     opacity var(--dur-hover) var(--ease-out);
+}
+
+/* The shadow stays on the table and shrinks as the chip lifts. */
+.chip::before {
+  content: '';
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  bottom: -15%;
+  height: 40%;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--felt-deep) 72%, #000510);
+  opacity: 0.75;
+  transition:
+    transform var(--dur-hover) var(--ease-out),
+    opacity var(--dur-hover) var(--ease-out);
+}
+
+.chip[data-state='hover']::before,
+.chip-btn:not(:disabled):hover .chip::before {
+  transform: translateY(8%) scale(0.84);
+  opacity: 0.6;
+}
+
+.chip[data-state='grabbed']::before {
+  transform: translateY(40%) scale(0.66);
+  opacity: 0.4;
+}
+
+.chip[data-state='disabled']::before {
+  opacity: 0.2;
 }
 
 .chip-ring {
   position: absolute;
   inset: calc(var(--size) * 0.083);
   border-radius: var(--r-chip);
-  border: 3px dashed rgba(255, 255, 255, 0.55);
 }
 
 /* The goblin's chips have solid edge blocks. The other themes draw their own edge. */
@@ -234,37 +261,81 @@ button:disabled {
   inset: 0;
   border: 0;
   background: repeating-conic-gradient(from -12deg, #fbf6e8 0 24deg, transparent 24deg 60deg);
-  -webkit-mask: radial-gradient(circle closest-side, transparent 76%, #000 77%);
-  mask: radial-gradient(circle closest-side, transparent 76%, #000 77%);
+  -webkit-mask: radial-gradient(circle closest-side, transparent 79%, #000 80%);
+  mask: radial-gradient(circle closest-side, transparent 79%, #000 80%);
+}
+
+.chip-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.chip-dip {
+  fill: color-mix(in srgb, var(--chip-bg) 88%, #10243a);
+}
+
+/* On light chips the pressed middle goes lighter instead, so the dark label stays easy to read. */
+:is([data-kind='500'], [data-kind='rest']) .chip-dip {
+  fill: color-mix(in srgb, var(--chip-bg) 84%, #fff3c4);
+}
+
+.chip-dip-light {
+  fill: color-mix(in srgb, var(--chip-bg) 72%, #10243a);
+}
+
+.chip-shine {
+  fill: none;
+  stroke: #fffbe0;
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+
+.chip-bite {
+  fill: color-mix(in srgb, var(--chip-bg) 55%, #4a2a10);
 }
 
 .chip-label {
+  position: relative;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: calc(var(--size) * 0.23);
   line-height: 1;
 }
 
+/* What the Rest chip is worth right now, written on the table under it. */
 .chip-sub {
-  font-size: max(8px, calc(var(--size) * 0.12));
-  font-weight: 600;
+  position: absolute;
+  left: 50%;
+  top: calc(100% + var(--size) * 0.08 + 4px);
+  transform: translateX(-50%);
+  color: var(--cream);
+  font-size: 12px;
+  font-weight: 700;
   line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* On a phone the last chip sits at the screen's edge, so its amount lines up with it instead. */
+@media (max-width: 640px) {
+  .chip-sub {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
 }
 
 .chip[data-state='hover'] .chip-disc,
 .chip-btn:not(:disabled):hover .chip[data-state='idle'] .chip-disc,
 .chip-btn:not(:disabled):hover .chip[data-state='selected'] .chip-disc {
   transform: translateY(-6px) rotate(-6deg);
-  box-shadow:
-    inset 0 0 0 calc(var(--size) * 0.042) rgba(0, 0, 0, 0.12),
-    var(--shadow-hover);
 }
 
 .chip[data-state='grabbed'] .chip-disc {
   transform: translateY(-16px) scale(1.12) rotate(-10deg);
-  box-shadow:
-    inset 0 0 0 calc(var(--size) * 0.042) rgba(0, 0, 0, 0.12),
-    var(--shadow-grabbed);
   transition-duration: var(--dur-grab);
 }
 
@@ -275,15 +346,11 @@ button:disabled {
 @keyframes chip-grab {
   from {
     transform: none;
-    box-shadow: var(--shadow-chip);
   }
 }
 
 .chip[data-state='dropping'] .chip-disc {
   transform: translateY(8%) scale(0.92);
-  box-shadow:
-    inset 0 0 0 calc(var(--size) * 0.042) rgba(0, 0, 0, 0.12),
-    0 10px 14px rgba(0, 0, 0, 0.4);
   transition-timing-function: var(--ease-in);
   transition-duration: var(--dur-drop);
 }
@@ -314,9 +381,6 @@ button:disabled {
 .chip[data-state='landed'] .chip-disc {
   transform-origin: bottom;
   transform: scale(1.15, 0.85);
-  box-shadow:
-    inset 0 0 0 calc(var(--size) * 0.042) rgba(0, 0, 0, 0.12),
-    0 4px 0 rgba(0, 0, 0, 0.35);
 }
 
 .chip-burst {
@@ -346,17 +410,8 @@ button:disabled {
 }
 
 @keyframes rest-pulse {
-  0%,
-  100% {
-    box-shadow:
-      inset 0 0 0 calc(var(--size) * 0.042) rgba(0, 0, 0, 0.12),
-      var(--shadow-chip);
-  }
   50% {
-    box-shadow:
-      inset 0 0 0 calc(var(--size) * 0.042) rgba(0, 0, 0, 0.12),
-      var(--shadow-chip),
-      var(--shadow-glow);
+    transform: translateY(-5px) rotate(-5deg);
   }
 }
 
@@ -594,7 +649,7 @@ button:disabled {
 }
 
 .bubble-whisper {
-  border: 2px dashed color-mix(in srgb, var(--cream) 70%, transparent);
+  border: 2px solid color-mix(in srgb, var(--cream) 45%, transparent);
   color: var(--cream);
   border-radius: var(--r-bubble);
   padding: 11px 15px;
@@ -604,20 +659,98 @@ button:disabled {
 .goblin-svg {
   display: block;
   flex: none;
-  animation: goblin-hop var(--dur-goblin) var(--ease-out) both;
+  transform-origin: 50% 96%;
+  animation: goblin-squash var(--dur-goblin) var(--ease-out) both;
 }
 
-@keyframes goblin-hop {
-  0% {
-    transform: translateY(0) scale(0.96);
-    opacity: 0.6;
+/* A new mood lands with a quick squash. The face never fades out. */
+@keyframes goblin-squash {
+  from {
+    transform: scale(1.07, 0.9);
   }
-  50% {
-    transform: translateY(-4px);
-    opacity: 1;
+  55% {
+    transform: scale(0.97, 1.04);
   }
+}
+
+/*
+ * Idle life. Blinks, a double blink and one ear twitch share a single long loop, so only one
+ * happens at a time. `--offset` starts each character somewhere else in the loop.
+ */
+.part-eyes,
+.part-ears {
+  transform-box: fill-box;
+  transform-origin: 50% 55%;
+}
+
+.part-ears {
+  transform-origin: 50% 80%;
+}
+
+.part-pupils {
+  transform: translate(var(--look-x, 0), var(--look-y, 0));
+  transition: transform var(--dur-hover) var(--ease-out);
+}
+
+.goblin-svg[data-idle] .part-eyes {
+  animation: blink var(--dur-idle) linear calc(var(--dur-idle) * var(--offset, 0) / -7) infinite;
+}
+
+.goblin-svg[data-idle] .part-ears {
+  animation: ear-twitch var(--dur-idle) linear calc(var(--dur-idle) * var(--offset, 0) / -7)
+    infinite;
+}
+
+.goblin-svg[data-idle][data-mood='asleep'] {
+  animation: breathe var(--dur-breath) ease-in-out infinite alternate;
+}
+
+@keyframes blink {
+  0%,
+  18%,
+  19%,
+  41%,
+  42%,
+  42.8%,
+  43.6%,
+  66%,
+  67%,
+  94%,
+  95%,
   100% {
     transform: none;
+  }
+  18.4%,
+  41.4%,
+  43.2%,
+  66.4%,
+  94.4% {
+    transform: scaleY(0.06);
+  }
+}
+
+@keyframes ear-twitch {
+  0%,
+  30%,
+  32%,
+  80%,
+  81.6%,
+  100% {
+    transform: none;
+  }
+  30.5%,
+  80.4% {
+    transform: rotate(3.5deg) scaleY(1.05);
+  }
+  31.2%,
+  81% {
+    transform: rotate(-2.5deg);
+  }
+}
+
+@keyframes breathe {
+  to {
+    transform: scale(1.015, 0.965);
   }
 }
 
@@ -687,6 +820,7 @@ button:disabled {
   position: relative;
   width: 100%;
   max-width: 156px;
+  container-type: inline-size;
   aspect-ratio: 140 / 208;
   margin: 0 auto;
   transition: transform var(--dur-land) var(--ease-spring);
@@ -821,13 +955,43 @@ button:disabled {
     linear-gradient(90deg, transparent 72%, color-mix(in srgb, var(--lid) 78%, #3b2a4a) 72%),
     var(--lid);
   transform: rotate(-1.5deg);
-  animation: lid-on var(--dur-wiggle) var(--ease-spring) var(--delay-beat) both;
+  animation: lid-on var(--dur-wiggle) var(--ease-spring)
+    calc(var(--delay-beat) + var(--dur-hover) * var(--turn, 0)) both;
 }
 
 .jar-glass[data-stage='overflow'] .jar-lid {
   left: 28%;
   top: 3%;
   transform: rotate(9deg);
+}
+
+/* One after another, left to right */
+.jar:nth-child(2) {
+  --turn: 1;
+}
+
+.jar:nth-child(3) {
+  --turn: 2;
+}
+
+.jar:nth-child(4) {
+  --turn: 3;
+}
+
+.jar:nth-child(5) {
+  --turn: 4;
+}
+
+.jar:nth-child(6) {
+  --turn: 5;
+}
+
+.jar:nth-child(7) {
+  --turn: 6;
+}
+
+.jar:nth-child(8) {
+  --turn: 7;
 }
 
 @keyframes lid-on {
@@ -896,17 +1060,6 @@ button:disabled {
   100% {
     transform: none;
   }
-}
-
-.jar-empty {
-  position: absolute;
-  left: 22%;
-  right: 22%;
-  top: 40%;
-  font-size: 12px;
-  line-height: 1.3;
-  color: var(--muted-2);
-  text-align: center;
 }
 
 .jar-extra {
@@ -1183,7 +1336,7 @@ legend {
 }
 
 .swatch-empty {
-  border: 2px dashed color-mix(in srgb, var(--cream) 50%, transparent);
+  border: 2px solid color-mix(in srgb, var(--cream) 50%, transparent);
 }
 
 /* ---------- Dialogs ---------- */
@@ -1273,13 +1426,15 @@ legend {
   position: relative;
   overflow: hidden;
   border-radius: var(--r-panel);
-  background: var(--felt-deep);
+  background:
+    radial-gradient(ellipse 80% 75% at 40% 28%, rgba(255, 205, 110, 0.24), transparent 100%),
+    var(--felt-deep);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 32px 16px;
+  padding: 32px 16px 64px;
   min-height: 420px;
   animation: stage-in var(--dur-glow) var(--ease-out) var(--delay-beat) both;
 }
@@ -1323,32 +1478,68 @@ legend {
   text-align: center;
 }
 
+/* Chips burst up from the table and fall behind the words. The last few stay where they land. */
 .confetti {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
   pointer-events: none;
 }
 
 .confetti span {
   position: absolute;
-  top: -30px;
+  bottom: 0;
   border-radius: 50%;
-  border: 2px dashed rgba(255, 255, 255, 0.55);
-  opacity: 0;
-  animation: confetti-fall var(--dur-confetti) var(--ease-out) both;
+  background: var(--piece);
+  animation: chip-burst var(--dur-confetti) linear both;
 }
 
-@keyframes confetti-fall {
+:root:is(:not([data-theme]), [data-theme='goblin']) .confetti span {
+  border-radius: 0;
+  background: none;
+}
+
+:root[data-theme]:not([data-theme='goblin']) .confetti svg {
+  display: none;
+}
+
+.confetti svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+@keyframes chip-burst {
   0% {
-    opacity: 1;
-    transform: translate(0, 0) rotate(0deg);
+    transform: translate(0, 60px);
+    animation-timing-function: cubic-bezier(0.15, 0.75, 0.4, 1);
   }
-  80% {
-    opacity: 0.95;
+  42% {
+    transform: translate(calc(var(--drift) * 0.6), calc(var(--rise) * -1)) rotate(var(--rot));
+    animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5);
   }
   100% {
-    opacity: 0;
-    transform: translate(var(--drift), var(--fall)) rotate(var(--rot));
+    transform: translate(var(--drift), 90px) rotate(calc(var(--rot) * 1.7));
+  }
+}
+
+.confetti span[data-stays] {
+  bottom: var(--rest);
+  animation-name: chip-settle;
+}
+
+@keyframes chip-settle {
+  0% {
+    transform: translate(calc(var(--drift) * -1), 90px);
+    animation-timing-function: cubic-bezier(0.15, 0.75, 0.4, 1);
+  }
+  42% {
+    transform: translate(calc(var(--drift) * -0.4), calc(var(--rise) * -1)) rotate(var(--rot));
+    animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5);
+  }
+  100% {
+    transform: none;
   }
 }
 
@@ -1399,16 +1590,16 @@ legend {
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 46px;
-  box-shadow:
-    inset 0 0 0 5px rgba(0, 0, 0, 0.1),
-    0 6px 0 rgba(0, 0, 0, 0.25);
+  box-shadow: 0 7px 0 color-mix(in srgb, var(--chip-rest) 68%, #10243a);
 }
 
 .grade-ring {
   position: absolute;
-  inset: 9px;
+  inset: 0;
   border-radius: 50%;
-  border: 3px dashed rgba(255, 255, 255, 0.7);
+  background: repeating-conic-gradient(from -12deg, #fbf6e8 0 24deg, transparent 24deg 60deg);
+  -webkit-mask: radial-gradient(circle closest-side, transparent 80%, #000 81%);
+  mask: radial-gradient(circle closest-side, transparent 80%, #000 81%);
 }
 
 .results-words {
@@ -1527,94 +1718,98 @@ legend {
   outline-color: var(--felt);
 }
 
-/* ---------- Medals (kit rows 06, 07) ---------- */
+/* ---------- Badges: enamel pins (kit rows 06, 07) ---------- */
 .medal {
   --size: 84px;
-  position: relative;
+  display: block;
   flex: none;
   width: var(--size);
   height: var(--size);
-  border-radius: 50%;
-  background: var(--medal-bg);
-  color: var(--medal-fg);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow:
-    inset 0 0 0 calc(var(--size) * 0.048) rgba(0, 0, 0, 0.12),
-    0 calc(var(--size) * 0.07) 0 rgba(0, 0, 0, 0.35);
+  overflow: visible;
 }
 
-.medal-ring {
-  position: absolute;
-  inset: calc(var(--size) * 0.083);
-  border-radius: 50%;
-  border: max(1px, calc(var(--size) * 0.036)) dashed rgba(255, 255, 255, 0.6);
+.medal :is(.pin-edge, .pin-edge-dark, .pin-shadow, .pin-dent, .pin-dent-light) {
+  fill: var(--pin);
+  stroke: var(--pin);
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.medal-glyph {
-  position: relative;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: var(--glyph);
-  line-height: 1;
+.medal [data-line] {
+  fill: none;
+}
+
+.pin-edge {
+  --pin: #f0c850;
+}
+
+.pin-edge-dark {
+  --pin: #a87a22;
+}
+
+.pin-shadow {
+  --pin: color-mix(in srgb, var(--felt-deep) 70%, #000510);
+  opacity: 0.55;
+}
+
+.pin-dent {
+  --pin: color-mix(in srgb, var(--felt-deep) 78%, var(--muted));
+}
+
+.pin-dent-light {
+  --pin: color-mix(in srgb, var(--felt-deep) 52%, var(--muted));
+}
+
+.trophy-detail .pin-shadow {
+  --pin: #c9bfa4;
+}
+
+.trophy-detail .pin-dent {
+  --pin: #d3c9ae;
+}
+
+.trophy-detail .pin-dent-light {
+  --pin: #fffdf5;
 }
 
 .medal.is-faded {
   opacity: 0.85;
 }
 
-.medal-locked {
-  background: var(--medal-locked, #2c4a3e);
-  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3);
+.pin-glint {
+  fill: #ffffff;
+  opacity: 0.55;
+  transform: translateX(150px);
 }
 
-.medal-locked .medal-ring {
-  border-color: color-mix(in srgb, var(--cream) 25%, transparent);
-}
-
-.medal-mystery {
-  background: var(--locked);
-  border: 2px dashed color-mix(in srgb, var(--cream) 30%, transparent);
-  box-shadow: none;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: calc(var(--size) * 0.36);
-  color: var(--mystery, #8fa89a);
-}
-
-/* Unlock: 600ms flip, then a shine pass. */
+/* Unlock: the pin drops, lands, and the light crosses it once. */
 .medal.is-unlocking {
-  overflow: hidden;
-  animation: medal-flip var(--dur-badge) var(--ease-out) var(--delay-card) both;
+  transform-origin: 50% 100%;
+  animation: pin-drop var(--dur-badge) var(--ease-in) var(--delay-card) both;
 }
 
-.medal.is-unlocking::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(
-      115deg,
-      transparent 45%,
-      rgba(255, 255, 255, 0.6) 50%,
-      transparent 55%
-    )
-    0 0 / 400% 100% no-repeat;
-  animation: medal-shine var(--dur-badge) var(--ease-out) calc(var(--delay-card) + var(--dur-badge))
+.medal.is-unlocking .pin-glint {
+  animation: pin-glint var(--dur-badge) var(--ease-out) calc(var(--delay-card) + var(--dur-badge))
     both;
 }
 
-/* The light moves inside its box and ends out of sight. */
-@keyframes medal-shine {
+@keyframes pin-drop {
   from {
-    background-position: 100% 0;
+    transform: translateY(-46px) rotate(-14deg);
+    opacity: 0;
+  }
+  62% {
+    transform: none;
+    opacity: 1;
+  }
+  76% {
+    transform: scale(1.1, 0.88);
   }
 }
 
-@keyframes medal-flip {
+@keyframes pin-glint {
   from {
-    transform: rotateY(180deg) scale(0.7);
+    transform: translateX(-40px);
   }
 }
 
@@ -1678,14 +1873,8 @@ legend {
   padding: 0 12px;
 }
 
-.shelf-board {
-  height: 12px;
-  border-radius: 4px;
-  background: var(--shelf);
-  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.3);
-}
-
 .shelf-slot {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1696,6 +1885,25 @@ legend {
   background: transparent;
   color: var(--cream);
   text-align: center;
+}
+
+/* A plank with a front edge. Each slot draws its stretch, so the shelf also works two across. */
+.shelf-slot::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  top: 70px;
+  height: 20px;
+  background:
+    linear-gradient(#a8703f 7px, transparent 7px),
+    repeating-linear-gradient(91deg, #6d4022 0 46px, #774828 46px 49px, #6d4022 49px 118px), #6d4022;
+  box-shadow: 0 6px 0 var(--shelf);
+}
+
+.shelf-slot .medal {
+  position: relative;
+  margin-bottom: 24px;
 }
 
 .shelf-slot[aria-pressed='true'] {
@@ -1829,17 +2037,12 @@ legend {
 .stack-chip {
   display: block;
   width: 96px;
-  height: 26px;
-  margin-top: -12px;
-  border-radius: 50%;
-  background: var(--top);
-  border-bottom: 7px solid var(--side);
-  outline: 2px dashed rgba(255, 255, 255, 0.45);
-  outline-offset: -8px;
+  margin-top: -52px;
+  overflow: visible;
 }
 
-.stack-chip.is-miss {
-  outline-color: color-mix(in srgb, var(--cream) 30%, transparent);
+.stack-chip:last-child {
+  margin-top: 0;
 }
 
 .streak-words {
@@ -1909,7 +2112,7 @@ legend {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px dashed color-mix(in srgb, var(--cream) 40%, transparent);
+  border: 2px solid color-mix(in srgb, var(--cream) 40%, transparent);
 }
 
 .payday-cell[data-status='done'] .payday-dot {
@@ -2071,7 +2274,7 @@ legend {
   padding: 8px 14px;
   border-radius: var(--r-button);
   background: rgba(0, 0, 0, 0.25);
-  border: 2px dashed color-mix(in srgb, var(--cream) 35%, transparent);
+  border: 2px solid color-mix(in srgb, var(--cream) 35%, transparent);
   color: var(--cream);
   font-family: var(--font-head);
   font-size: 18px;
@@ -2269,7 +2472,7 @@ legend {
 
 @media (max-width: 640px) {
   .game {
-    padding: calc(16px + env(safe-area-inset-top)) 14px calc(112px + env(safe-area-inset-bottom));
+    padding: calc(16px + env(safe-area-inset-top)) 14px calc(128px + env(safe-area-inset-bottom));
     gap: 14px;
   }
   .title {
@@ -2360,16 +2563,13 @@ legend {
     gap: 6px;
     flex-wrap: nowrap;
     justify-content: space-between;
-    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    padding: 12px 16px calc(28px + env(safe-area-inset-bottom));
     background: var(--felt-deep);
     border-top: 1px solid rgba(246, 241, 227, 0.18);
     box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
   }
   .chip-btn {
     --size: 54px;
-  }
-  .chip-btn .chip-ring {
-    border-width: 2px;
   }
   .goblin-face {
     width: 72px;
@@ -2694,11 +2894,10 @@ legend {
 }
 
 .pip-chip {
-  border: 3px dashed var(--felt-deep);
   border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 0 2px currentColor;
-  transform: scale(0.85);
+  background:
+    radial-gradient(circle closest-side, currentColor 68%, transparent 70%),
+    repeating-conic-gradient(from -12deg, var(--felt-deep) 0 24deg, currentColor 24deg 60deg);
 }
 
 .pip[data-used] {

@@ -85,7 +85,7 @@ export function ResultsCard({
 export function VictoryStage({ confetti }: { confetti: boolean }) {
   return (
     <div className="victory-stage">
-      {confetti && <Confetti />}
+      <Confetti still={!confetti} />
       <Goblin mood="victory" size={200} className="victory-goblin" />
       <div className="victory-label">Unemployed dollars</div>
       <div className="victory-number">$0.00</div>
@@ -99,7 +99,7 @@ interface CelebrationProps extends ResultsCardProps {
 }
 
 /**
- * Hitting $0.00: a 300ms beat, then chip confetti and the victory goblin, and the
+ * Hitting $0.00: a 300ms beat, then a burst of chips and the victory goblin, and the
  * results card rises at 900ms. Timings are tokens, so reduced motion shows the end state.
  */
 export function Celebration({ reducedMotion, ...card }: CelebrationProps) {

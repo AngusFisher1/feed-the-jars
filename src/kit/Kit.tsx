@@ -114,9 +114,9 @@ function Caption({ title, children }: { title: string; children?: ReactNode }) {
 /* ---------- 01 Chips ---------- */
 
 const CHIP_STATES: [ChipState, string, string][] = [
-  ['idle', 'Idle', 'Rests on the felt. 6px hard shadow.'],
+  ['idle', 'Idle', 'Rests on the felt, its shadow right under it.'],
   ['hover', 'Hover lift', '-6px, -6deg, 120ms ease-out.'],
-  ['grabbed', 'Grabbed', 'Scale 1.12, soft 22px shadow, 90ms.'],
+  ['grabbed', 'Grabbed', 'Lifts 16px, scale 1.12, -10deg, 90ms. Its shadow shrinks.'],
   ['dropping', 'Dropping', 'Scale 0.92, 2 ghost trails, 220ms ease-in.'],
   ['landed', 'Landed bounce', 'Squash 1.15 x 0.85, burst, 180ms, 8% overshoot.'],
 ];
@@ -166,7 +166,7 @@ function ChipsRow() {
                 <MiniChip def={chipDef('25')} mirror />
               </div>
               <span className="kit-cap">
-                In-jar 18px
+                In a couples jar
                 <br />
                 own · mirrored
               </span>
@@ -198,7 +198,12 @@ const JAR_STATES: {
   glow?: boolean;
   receiving?: boolean;
 }[] = [
-  { title: 'Empty', desc: 'Quiet glass. Label inside: drop chips here.', stage: 'empty', n: 0 },
+  {
+    title: 'Empty',
+    desc: 'Quiet glass, with only the label and its trinket.',
+    stage: 'empty',
+    n: 0,
+  },
   {
     title: 'Hover glow',
     desc: 'Cream rim + gold halo while a chip is over it.',
@@ -444,7 +449,7 @@ function BadgesRow() {
           className="btn btn-quiet kit-replay"
           onClick={() => setRun((r) => r + 1)}
         >
-          Play unlock (600ms flip + shine)
+          Play unlock (600ms drop + glint)
         </button>
         <div className="kit-grid kit-cols-6">
           {BADGES.map((b) => (

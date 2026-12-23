@@ -25,7 +25,7 @@
     />
     <meta
       property="og:image:alt"
-      content="Feed the Jars: three glass jars filling with casino chips while a green goblin watches."
+      content="Feed the Jars: a green goblin holding a gold chip over three full jars on a lamplit card table."
     />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
@@ -33,7 +33,7 @@
     <a class="skip" href="#main">Skip to content</a>
     <header class="nav">
       <a class="wordmark" href="#top">
-        <span data-face="neutral" data-size="40"></span>
+        <span id="mark"></span>
         Feed the Jars
       </a>
       <nav aria-label="Sections">
@@ -64,6 +64,7 @@
       </section>
 
       <section class="goal" id="goal">
+        <span id="stray" class="join-chip"></span>
         <div class="wrap">
           <div class="goal-top">
             <h2>The goal is <span class="zero">$0.00</span></h2>
@@ -75,21 +76,21 @@
           <div id="split"></div>
           <ul class="steps">
             <li>
-              <span data-chip="1k"></span>
+              <span data-step="pay"></span>
               <div>
                 <h3>Bring your take-home pay</h3>
                 <p>Type in what lands on payday. It becomes a pile of chips.</p>
               </div>
             </li>
             <li>
-              <span data-chip="100"></span>
+              <span data-step="feed"></span>
               <div>
                 <h3>Feed the jars</h3>
                 <p>Drag chips into rent, groceries, savings, fun. Changed your mind? Undo it.</p>
               </div>
             </li>
             <li>
-              <span data-chip="rest"></span>
+              <span data-step="finish"></span>
               <div>
                 <h3>Finish with the gold chip</h3>
                 <p>Rest is worth exactly what's left, to the cent. Drop it, and you're done.</p>
@@ -116,47 +117,56 @@
               both see every change.
             </p>
             <a class="cta cta-cream" href="../">Start a game together</a>
+            <div id="couch" class="couch-slot"></div>
           </div>
           <div id="guess"></div>
         </div>
       </section>
 
       <section class="shots" aria-labelledby="shots-title">
+        <span id="tail" class="join-tail"></span>
         <div class="wrap">
           <h2 id="shots-title">Made for the couch on payday</h2>
           <div class="phones">
+            <span class="phones-peek" data-face="hungry" data-size="240"></span>
             <figure>
-              <img
-                src="/site/play.webp"
-                width="390"
-                height="780"
-                loading="lazy"
-                alt="The game on a phone: a sample $9,800 pile, half assigned, with chips in Housing, Groceries and Bills."
-              />
+              <div class="phone">
+                <img
+                  src="/site/play.webp"
+                  width="390"
+                  height="780"
+                  loading="lazy"
+                  alt="The game on a phone: a sample $9,800 pile, mostly assigned, with a $500 chip on its way into the empty Cars + gas jar."
+                />
+              </div>
               <figcaption>
                 <b>Tap or drag</b> Chips stay under your thumb while the jars fill up.
               </figcaption>
             </figure>
             <figure>
-              <img
-                src="/site/finish.webp"
-                width="390"
-                height="780"
-                loading="lazy"
-                alt="The finish screen at $0.00: a celebrating goblin and a results card showing how the paycheck was split."
-              />
+              <div class="phone">
+                <img
+                  src="/site/finish.webp"
+                  width="390"
+                  height="780"
+                  loading="lazy"
+                  alt="The finish screen at $0.00: the goblin holding a gold chip over his head, and an A- on the results card."
+                />
+              </div>
               <figcaption>
                 <b>See how you did</b> Hit zero and get your split at a glance, plus any new badges.
               </figcaption>
             </figure>
             <figure>
-              <img
-                src="/site/trophies.webp"
-                width="390"
-                height="780"
-                loading="lazy"
-                alt="The trophy case on a phone: five paydays in a row and a shelf of badges."
-              />
+              <div class="phone">
+                <img
+                  src="/site/trophies.webp"
+                  width="390"
+                  height="780"
+                  loading="lazy"
+                  alt="The trophy case on a phone: a shelf of enamel pins, with the ones still to earn pressed into the wood."
+                />
+              </div>
               <figcaption>
                 <b>Come back next payday</b> Streaks count paydays, not days. Miss one and nothing
                 is lost.
@@ -169,8 +179,12 @@
       <section id="cast" aria-label="Characters"></section>
 
       <section class="private" id="private">
+        <span id="receipt" class="join-receipt"></span>
         <div class="wrap private-grid">
-          <h2>Your salary is none of our business</h2>
+          <div>
+            <h2>Your salary is none of our business</h2>
+            <div id="drawer" class="drawer"></div>
+          </div>
           <ul>
             <li>
               <h3>It stays on your device</h3>
@@ -241,6 +255,7 @@
               <summary>What if I don't have cats?</summary>
               <p>Leave the Cat tax jar empty. The goblin will be suspicious, but supportive.</p>
             </details>
+            <span id="cat" class="cat"></span>
           </div>
         </div>
       </section>
@@ -250,7 +265,7 @@
           <h2>That money isn't going to sort itself</h2>
           <a class="cta cta-dark" href="../">Feed the jars</a>
         </div>
-        <span class="last-face" data-face="hungry" data-size="420"></span>
+        <div id="ending"></div>
       </section>
     </main>
 

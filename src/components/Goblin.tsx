@@ -1,7 +1,10 @@
-import type { ReactNode } from 'react';
+import { useRef } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { MOOD_TITLES } from '../art/goblinShapes';
 import type { GoblinMood, Shape } from '../art/goblinShapes';
+import { useOnScreen } from '../hooks/useOnScreen';
 import type { Theme } from '../themes';
+import { THEME_IDS } from '../themes/ids';
 import { useTheme } from '../themes/useTheme';
 
 export type { GoblinMood } from '../art/goblinShapes';
@@ -54,6 +57,54 @@ function renderShape(s: Shape, i: number) {
   }
 }
 
+/** Wrap each run of shapes that moves together. Pupils sit inside the eyes, so a blink takes both. */
+function renderParts(shapes: Shape[]): ReactNode[] {
+  const out: ReactNode[] = [];
+  let i = 0;
+  const run = (match: (s: Shape) => boolean) => {
+    const from = i;
+    while (i < shapes.length && match(shapes[i]!)) i++;
+    return shapes.slice(from, i);
+  };
+  while (i < shapes.length) {
+    const key = i;
+    const name = shapes[i]!.part;
+    if (name === 'ears') {
+      out.push(
+        <g key={key} className="part-ears">
+          {run((s) => s.part === 'ears').map(renderShape)}
+        </g>,
+      );
+    } else if (name) {
+      const eyes = run((s) => s.part === 'eyes' || s.part === 'pupils');
+      const inside: ReactNode[] = [];
+      for (let k = 0; k < eyes.length;) {
+        const same = eyes[k]!.part;
+        const from = k;
+        while (k < eyes.length && eyes[k]!.part === same) k++;
+        const drawn = eyes.slice(from, k).map(renderShape);
+        inside.push(
+          same === 'pupils' ? (
+            <g key={from} className="part-pupils">
+              {drawn}
+            </g>
+          ) : (
+            <g key={from}>{drawn}</g>
+          ),
+        );
+      }
+      out.push(
+        <g key={key} className="part-eyes">
+          {inside}
+        </g>,
+      );
+    } else {
+      out.push(<g key={key}>{run((s) => !s.part).map(renderShape)}</g>);
+    }
+  }
+  return out;
+}
+
 interface GoblinProps {
   mood: GoblinMood;
   size?: number;
@@ -65,14 +116,21 @@ interface GoblinProps {
 }
 
 /**
- * The Budget Goblin, or the active theme's character, drawn inline. Changing `mood` remounts the face, which plays the
- * 160ms swap with a 4px hop (zero under reduced motion).
+ * The Budget Goblin, or the active theme's character, drawn inline. Changing `mood` remounts the face, which plays a
+ * quick squash. It blinks and twitches now and then while it's on screen, and its pupils follow a
+ * dragged chip (see useWatchChip).
  */
 export function Goblin({ mood, size = 120, decorative = false, className, theme }: GoblinProps) {
   const active = useTheme();
   const character = theme ?? active;
+  const ref = useRef<SVGSVGElement>(null);
+  const onScreen = useOnScreen(ref, `${character.id}-${mood}`);
   return (
     <svg
+      ref={ref}
+      data-mood={mood}
+      data-idle={(onScreen && size >= 60) || undefined}
+      style={{ '--offset': THEME_IDS.indexOf(character.id) } as CSSProperties}
       key={`${character.id}-${mood}`}
       className={`goblin-svg${className ? ` ${className}` : ''}`}
       viewBox="0 0 120 120"
@@ -85,8 +143,30 @@ export function Goblin({ mood, size = 120, decorative = false, className, theme 
       aria-hidden={decorative ? true : undefined}
       overflow="visible"
     >
-      {character.shapes(mood).map(renderShape)}
+      {renderParts(character.shapes(mood))}
     </svg>
+  );
+}
+
+/** A character inside a bigger drawing, standing with its feet at `y` and centered on `x`. */
+export function Character({
+  shapes,
+  x,
+  y,
+  size,
+  flip = false,
+}: {
+  shapes: Shape[];
+  x: number;
+  y: number;
+  size: number;
+  flip?: boolean;
+}) {
+  const k = size / 120;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${flip ? -k : k} ${k}) translate(-60 -118)`}>
+      <g className="character">{renderParts(shapes)}</g>
+    </g>
   );
 }
 

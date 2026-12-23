@@ -1,9 +1,15 @@
 import { useState } from 'react';
-import { MiniChip } from '../components/Chip';
 import { HeartIcon } from '../components/CouplesTable';
+import { JarGlass } from '../components/Jar';
 import { chipDef, JARS } from '../logic/config';
 import type { ChipKind, JarId } from '../logic/config';
 import { formatCentsShort } from '../logic/money';
+import { layOut } from '../logic/pile';
+
+/** Tells the couch scene how the guess went: how many were right, or null for a new game. */
+export const GUESSED = 'feed-the-jars:guessed';
+const tell = (found: number | null) =>
+  window.dispatchEvent(new CustomEvent(GUESSED, { detail: found }));
 
 /** What the made-up partner did with their turns, and the two jars they secretly picked. */
 const CLUES: { jar: JarId; chips: ChipKind[] }[] = [
@@ -46,17 +52,21 @@ export function Guess() {
               disabled={open || (!on && hearts.length === HEARTS)}
               onClick={() => setHearts((h) => (on ? h.filter((x) => x !== jar) : [...h, jar]))}
             >
-              <span className="guess-lid" style={{ background: def.color }} />
               <span className="guess-name">{def.name}</span>
-              <span className="guess-chips" aria-hidden="true">
-                {chips.map((c, i) => (
-                  <MiniChip key={i} def={chipDef(c)} />
-                ))}
+              <span className="guess-glass">
+                <JarGlass
+                  jar={def}
+                  stage="q2"
+                  glow={open && SECRET.includes(jar)}
+                  pieces={layOut(chips.map((kind, id) => ({ id, kind }))).pieces}
+                />
+                {on && (
+                  <span className="guess-sticker">
+                    <HeartIcon />
+                  </span>
+                )}
               </span>
-              <span className="guess-foot">
-                {formatCentsShort(total)}
-                {on && <HeartIcon />}
-              </span>
+              <span className="guess-foot">{formatCentsShort(total)}</span>
               {open && SECRET.includes(jar) && <span className="guess-tag">Their pick</span>}
             </button>
           );
@@ -80,6 +90,7 @@ export function Guess() {
             onClick={() => {
               setHearts([]);
               setOpen(false);
+              tell(null);
             }}
           >
             Guess again
@@ -89,7 +100,10 @@ export function Guess() {
             type="button"
             className="cta"
             disabled={hearts.length !== HEARTS}
-            onClick={() => setOpen(true)}
+            onClick={() => {
+              setOpen(true);
+              tell(found);
+            }}
           >
             Reveal their picks
           </button>

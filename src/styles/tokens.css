@@ -84,7 +84,9 @@
   --dur-drop: 220ms;
   --dur-land: 180ms;
   --dur-glow: 150ms;
-  --dur-goblin: 160ms;
+  --dur-goblin: 260ms;
+  --dur-idle: 23000ms;
+  --dur-breath: 3600ms;
   --dur-meter: 400ms;
   --dur-badge: 600ms;
   --dur-confetti: 1400ms;
@@ -106,6 +108,8 @@
     --dur-land: 0ms;
     --dur-glow: 0ms;
     --dur-goblin: 0ms;
+    --dur-idle: 0ms;
+    --dur-breath: 0ms;
     --dur-meter: 0ms;
     --dur-badge: 0ms;
     --dur-confetti: 0ms;

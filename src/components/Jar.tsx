@@ -1,6 +1,7 @@
 import { useDroppable } from '@dnd-kit/core';
 import { useId } from 'react';
 import type { CSSProperties, Ref } from 'react';
+import { JarBehind, JarFront } from '../art/JarPicture';
 import { chipDef } from '../logic/config';
 import type { ChipKind, JarDef } from '../logic/config';
 import type { ChipEntry } from '../logic/game';
@@ -10,7 +11,7 @@ import type { Piece } from '../logic/pile';
 import type { JarStage } from '../logic/progress';
 import { ClayChip } from './ClayChip';
 
-const GLASS =
+export const GLASS =
   'M38 34V47C38 55 17 56 17 72V168C17 180 24 185 34 185H106C116 185 123 180 123 168V72C123 56 102 55 102 47V34';
 
 /** How one chip looks in the pile. */
@@ -74,14 +75,16 @@ export function JarGlass<T extends ChipLike>({
               <circle className="lid-top" cx={-1} cy={0.5} r={17.6} />
             </g>
           )}
+          <JarBehind jar={jar.id} />
           <path className="jar-halo" d={`${GLASS}Z`} />
           <path className="jar-inside" d={`${GLASS}Z`} />
-          {pieces.map(({ chip, slot, key }) => {
+          {pieces.map(({ chip, slot, key }, n) => {
             const l = look?.(chip) ?? {};
             return (
               <g key={key} transform={`translate(${slot.x} ${slot.y}) rotate(${slot.rot})`}>
                 <g
                   className={l.fresh ? 'pile-new' : undefined}
+                  style={l.fresh ? ({ '--n': n } as CSSProperties) : undefined}
                   opacity={l.mirror ? 0.55 : undefined}
                 >
                   {l.title && <title>{l.title}</title>}
@@ -106,9 +109,9 @@ export function JarGlass<T extends ChipLike>({
           <path className="jar-light" d="M27 80C26 100 26 130 27 150" />
           <path className="jar-light jar-light-small" d="M113 78V108" />
           <path className="jar-edge jar-rim" d="M38 34H102" />
+          <JarFront jar={jar.id} />
         </svg>
         {closed && <span className="jar-lid" aria-hidden="true" />}
-        {pieces.length === 0 && !closed && <span className="jar-empty">drop chips here</span>}
       </div>
     </div>
   );

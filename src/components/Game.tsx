@@ -5,6 +5,7 @@ import { playClink, playUndo, playWin } from '../audio';
 import type { Update } from '../hooks/useSavedState';
 import { useIdle } from '../hooks/useIdle';
 import { usePhone, useReducedMotion } from '../hooks/useReducedMotion';
+import { useWatchChip } from '../hooks/useWatchChip';
 import { crossedTarget, jarStage, jarTarget, meterState } from '../logic/progress';
 import { CHIPS, JARS, JAR_IDS, POOL_IDS, chipDef, poolLabel } from '../logic/config';
 import type { ChipKind, JarId, PoolId } from '../logic/config';
@@ -71,6 +72,7 @@ export function Game({ data, update, account, onEditSetup, onCouples }: Props) {
   const phone = usePhone();
   const [selected, setSelected] = useState<ChipKind | null>(null);
   const [dragKind, setDragKind] = useState<ChipKind | null>(null);
+  useWatchChip(dragKind !== null);
   const [bounceFrom, setBounceFrom] = useState<number | null>(null);
   const [celebrate, setCelebrate] = useState<{
     poolName: string;

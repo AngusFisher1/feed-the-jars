@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { playClink, playUndo } from '../audio';
 import type { GoblinMood } from '../art/goblinShapes';
 import { usePhone, useReducedMotion } from '../hooks/useReducedMotion';
+import { useWatchChip } from '../hooks/useWatchChip';
 import { CHIPS, JARS, JAR_IDS, chipDef } from '../logic/config';
 import type { ChipKind, JarDef, JarId } from '../logic/config';
 import {
@@ -133,6 +134,7 @@ export function CouplesTable({ match: m, names, sound, onChange, heading }: Tabl
   const phone = usePhone();
   const [selected, setSelected] = useState<ChipKind | null>(null);
   const [dragKind, setDragKind] = useState<ChipKind | null>(null);
+  useWatchChip(dragKind !== null);
   const [moving, setMoving] = useState<JarId | null>(null);
   const [freshFrom, setFreshFrom] = useState<number | null>(null);
   const [peek, setPeek] = useState(false);

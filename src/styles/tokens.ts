@@ -100,7 +100,9 @@ export const duration = {
   drop: 220,
   land: 180,
   glow: 150,
-  goblin: 160,
+  goblin: 260,
+  idle: 23000,
+  breath: 3600,
   meter: 400,
   badge: 600,
   confetti: 1400,
@@ -113,7 +115,6 @@ export const duration = {
 export const motion = {
   pulseCount: 3,
   confettiMax: 60,
-  goblinHopPx: 4,
   landOvershoot: 0.08,
 } as const;
 

@@ -1,5 +1,5 @@
 import { goblinColor, goblinTones } from '../styles/tokens';
-import type { GoblinMood, Shape } from './goblinShapes';
+import type { GoblinMood, Shape, ShapePart } from './goblinShapes';
 
 /*
  * The Budget Goblin: one big lump with floppy ears and an underbite. The light comes from the
@@ -33,6 +33,9 @@ const dot = (cx: number, cy: number, r: number, color: string, opacity?: number)
   fill: color,
   opacity,
 });
+
+const part = (name: ShapePart, shapes: Shape[]): Shape[] =>
+  shapes.map((s) => ({ ...s, part: name }));
 
 /* ---------- Ears ---------- */
 
@@ -121,15 +124,16 @@ const R = { x: 74, y: 40, rx: 9.5, ry: 10 };
 
 /** Open eyes. `dx`, `dy` aim the pupils; `size` scales them. */
 function eyes(dx = 0, dy = 0, size = 1, grow = 0): Shape[] {
-  return [L, R].flatMap((e, i) => {
+  const whites = [L, R].map((e) => oval(e.x, e.y, e.rx + grow, e.ry + grow, g.eye));
+  const pupils = [L, R].flatMap((e, i) => {
     const r = (i ? 4.8 : 6.2) * size;
     const [x, y] = [e.x + dx * (i ? 0.8 : 1), e.y + dy];
     return [
-      oval(e.x, e.y, e.rx + grow, e.ry + grow, g.eye),
       oval(x, y, r, r * 1.08, INK),
       ...(size > 0.6 ? [dot(x - r * 0.35, y - r * 0.4, r * 0.3, g.eye)] : []),
     ];
   });
+  return [...part('eyes', whites), ...part('pupils', pupils)];
 }
 const LIDS: Shape[] = [
   fill('M32.5 39C35 25 57 25 59 40C51 35 41 35 32.5 39Z', g.shade),
@@ -273,7 +277,7 @@ const HOLD_CHIP: Shape[] = [
 
 /* ---------- Moods ---------- */
 
-const head = (left: Shape[], right: Shape[]) => [...left, ...right, ...BODY];
+const head = (left: Shape[], right: Shape[]) => [...part('ears', [...left, ...right]), ...BODY];
 const FLOP = head(leftEar.flop, rightEar.flop);
 
 export const DRAWINGS: Record<GoblinMood, Shape[]> = {
@@ -402,3 +406,34 @@ export const DRAWINGS: Record<GoblinMood, Shape[]> = {
     ...HOLD_CHIP,
   ],
 };
+
+/** Wide awake and pointing at the jars, for the end of the welcome page. */
+export const POINTING: Shape[] = [
+  ...head(leftEar.up, rightEar.up),
+  ...eyes(5, 1, 1.05, 1),
+  line('M35 23Q45 15.6 55 21', g.deep, 3.6),
+  line('M66 21Q75 15.6 83 23', g.deep, 3.6),
+  ...NOSE,
+  ...GRIN,
+  ...LEFT_REST,
+  line('M94 84Q108 86 122 72', g.shade, 10),
+  line('M101 80.6C101.6 83.6 102.4 87 104 89.6', g.garterShade, 4),
+  line('M124 70L138 61', g.shade, 5.6),
+  line('M124 73L130 76', g.deep, 5.6),
+  oval(123, 71.6, 7, 6, g.shade),
+];
+
+/** Pushing something shut with both hands. */
+export const PUSHING: Shape[] = [
+  ...head(leftEar.flop, rightEar.back),
+  ...eyes(-5, 1, 0.9),
+  ...LIDS_LOW,
+  line('M34 31L57 36', g.deep, 4),
+  line('M64.6 34L84 27', g.deep, 4),
+  ...NOSE,
+  ...SMILE,
+  line('M94 86Q70 104 20 98', g.shade, 10),
+  line('M28 82Q14 82 4 84', g.body, 10),
+  oval(0, 84, 6.4, 7.4, g.body),
+  oval(14, 98, 6.4, 7.4, g.shade),
+];

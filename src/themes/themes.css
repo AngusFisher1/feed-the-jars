@@ -3,8 +3,8 @@
  * Colors come from index.ts. The goblin has no block here: styles.css is its look.
  */
 
-/* On phones the Rest chip's amount reaches the edge pattern, so the text sits on top of it. */
-:root[data-theme]:not([data-theme='goblin']) :is(.chip-label, .chip-sub) {
+/* The value sits on top of the edge pattern. */
+:root[data-theme]:not([data-theme='goblin']) .chip-label {
   position: relative;
 }
 

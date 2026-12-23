@@ -32,7 +32,10 @@ export const MOOD_TITLES: Record<GoblinMood, string> = {
   victory: 'Victory',
 };
 
-export type Shape =
+/** A piece that moves on its own: blinking eyes, pupils that follow a chip, twitching ears. */
+export type ShapePart = 'eyes' | 'pupils' | 'ears';
+
+export type Shape = { part?: ShapePart } & (
   | {
       kind: 'path';
       d: string;
@@ -55,7 +58,8 @@ export type Shape =
       opacity?: number;
     }
   | { kind: 'ellipse'; cx: number; cy: number; rx: number; ry: number; fill: string }
-  | { kind: 'text'; x: number; y: number; size: number; text: string; fill: string };
+  | { kind: 'text'; x: number; y: number; size: number; text: string; fill: string }
+);
 
 /** Every shape for a mood, back to front, in a 120 x 120 space. */
 export const goblinShapes = (mood: GoblinMood): Shape[] => DRAWINGS[mood];

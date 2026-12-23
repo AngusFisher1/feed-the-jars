@@ -3,6 +3,7 @@ import type { SharedSplit } from '../logic/share';
 import { font } from '../styles/tokens';
 import { THEMES } from '../themes';
 import type { Theme } from '../themes';
+import { shade } from '../themes/shapeKit';
 import { shapesSvg } from './goblinShapes';
 
 /** Where the card tells people to make their own (replaces the kit's [YOUR URL]). */
@@ -47,15 +48,16 @@ function roundRect(
   ctx.roundRect(x, y, w, h, r);
 }
 
-function dashedRing(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, w: number) {
-  ctx.save();
-  ctx.strokeStyle = 'rgba(255,255,255,0.7)';
-  ctx.lineWidth = w;
-  ctx.setLineDash([w * 2, w * 1.6]);
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.restore();
+/** The edge blocks of a clay chip, as on the chips in the game. */
+function edgeBlocks(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
+  ctx.fillStyle = '#fbf6e8';
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3 - 0.2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, a, a + 0.42);
+    ctx.arc(cx, cy, r * 0.78, a + 0.42, a, true);
+    ctx.fill();
+  }
 }
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
@@ -119,7 +121,7 @@ export async function drawShareCard(
   ctx.beginPath();
   ctx.arc(L + 13, 52 + 13, 13, 0, Math.PI * 2);
   ctx.fill();
-  dashedRing(ctx, L + 13, 65, 9.5, 3);
+  edgeBlocks(ctx, L + 13, 65, 13);
   ctx.fillStyle = color.cream;
   ctx.font = DISPLAY(800, 18);
   ctx.letterSpacing = '0.72px';
@@ -185,20 +187,15 @@ export async function drawShareCard(
   ctx.save();
   ctx.translate(RX, y + 64);
   ctx.rotate((-8 * Math.PI) / 180);
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.fillStyle = shade(chipColor.rest);
   ctx.beginPath();
-  ctx.arc(0, 8, 64, 0, Math.PI * 2);
+  ctx.arc(0, 9, 64, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = chipColor.rest;
   ctx.beginPath();
   ctx.arc(0, 0, 64, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(0,0,0,0.1)';
-  ctx.lineWidth = 5;
-  ctx.beginPath();
-  ctx.arc(0, 0, 61.5, 0, Math.PI * 2);
-  ctx.stroke();
-  dashedRing(ctx, 0, 0, 52.5, 3);
+  edgeBlocks(ctx, 0, 0, 64);
   ctx.fillStyle = color.chipInk;
   ctx.font = DISPLAY(800, 52);
   ctx.textAlign = 'center';
@@ -207,6 +204,11 @@ export async function drawShareCard(
   ctx.restore();
   y += 128 + 16;
 
+  // Their shadow on the table
+  ctx.fillStyle = color.feltDeep;
+  ctx.beginPath();
+  ctx.ellipse(RX, y + 147, 62, 8, 0, 0, Math.PI * 2);
+  ctx.fill();
   ctx.drawImage(character, RX - 75, y, 150, 150);
   y += 150 + 16;
 
