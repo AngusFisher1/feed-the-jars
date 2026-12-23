@@ -22,6 +22,7 @@ import {
   takeOver,
   toggleHeart,
   undoMove,
+  visibleHearts,
 } from './couples';
 import type { Match } from './couples';
 import { addChip, jarTotals, remaining } from './game';
@@ -139,6 +140,23 @@ describe('couples mode turns', () => {
 });
 
 describe('couples mode ending', () => {
+  it('keeps hearts secret until the reveal', () => {
+    let m = endTurn(put(toggleHeart(started(), 'debt'), ['housing', '1k']));
+    expect(m.recap).toEqual([{ type: 'place', jar: 'housing', value: 100_000 }]);
+    expect(visibleHearts(m, 'debt')).toEqual([]);
+    m = toggleHeart(takeOver(m), 'savings');
+    expect(visibleHearts(m, 'debt')).toEqual([]);
+    expect(visibleHearts(m, 'savings')).toEqual([1]);
+    const after = { ...m, phase: 'adjust' as const };
+    expect(visibleHearts(after, 'debt')).toEqual([0]);
+  });
+
+  it('loads a game saved when recaps still listed hearts', () => {
+    const chip = { type: 'place', jar: 'cars', value: 2_500 };
+    const old = { ...started(), heartsAtStart: [], recap: [chip, { type: 'heart', jar: 'cats' }] };
+    expect(parseMatch(old)?.recap).toEqual([chip]);
+  });
+
   it('scores hearts on picks, whatever the dollar amounts', () => {
     const r = results(finished());
     expect([r.found, r.of]).toEqual([2, 4]);

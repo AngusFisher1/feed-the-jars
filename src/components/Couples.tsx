@@ -213,17 +213,20 @@ function Intro({
   const empty = setup.amounts[pool] <= 0;
   return (
     <Card title="Couples mode">
-      <p className="lede">One pile, two of you, one phone going back and forth.</p>
+      <p className="lede couples-goal">
+        Split the paycheck together, and work out which two jars matter most to each other.
+      </p>
       <ol className="rules">
         <li>
           <b>Pick {WISHES} secret jars</b> that matter most to you this payday.
         </li>
         <li>
-          <b>Take turns</b> placing up to {CHIPS_PER_TURN} chips. You also get {SWAPS} swaps a game,
-          to move one of your partner’s chips to another jar.
+          <b>Take turns</b> placing up to {CHIPS_PER_TURN} chips, then pass the phone. You also get{' '}
+          {SWAPS} swaps a game, to move one of your partner’s chips to another jar.
         </li>
         <li>
-          <b>Read their chips.</b> Put your {WISHES} hearts on the jars you think they picked.
+          <b>Read their chips.</b> Put your {WISHES} hearts on the jars you think they picked. Your
+          guesses stay secret until the end.
         </li>
         <li>
           <b>Win together</b> when the pile hits $0.00 and you both sign it.
@@ -322,22 +325,22 @@ function WishScreen({
 }
 
 function recapText(x: RecapItem): string {
-  if (x.type === 'heart') return `put a heart on ${jarName(x.jar)}`;
   const money = formatCentsShort(x.value);
   return x.type === 'place'
-    ? `put ${money} in ${jarName(x.jar)}`
-    : `swapped ${money} from ${jarName(x.from)} to ${jarName(x.to)}`;
+    ? `Put ${money} in ${jarName(x.jar)}`
+    : `Moved ${money} from ${jarName(x.from)} to ${jarName(x.to)}`;
 }
 
 function Recap({ name, items }: { name: string; items: readonly RecapItem[] }) {
   return (
     <div className="recap">
-      <p className="eyebrow">{name} just</p>
+      <p className="eyebrow">Clues from {name}</p>
       <ul>
         {items.map((x, i) => (
           <li key={i}>{recapText(x)}</li>
         ))}
       </ul>
+      <p className="recap-ask">Which {WISHES} secret jars do you think they picked?</p>
     </div>
   );
 }

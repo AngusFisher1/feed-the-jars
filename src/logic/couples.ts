@@ -44,8 +44,7 @@ export type Move =
 
 export type RecapItem =
   | { type: 'place'; jar: JarId; value: Cents }
-  | { type: 'swap'; from: JarId; to: JarId; value: Cents }
-  | { type: 'heart'; jar: JarId };
+  | { type: 'swap'; from: JarId; to: JarId; value: Cents };
 
 /**
  * wish: `turn` is picking their secret jars. pass: hand the device to `turn`. play: `turn` is
@@ -68,8 +67,7 @@ export interface Match {
   nextId: number;
   /** What `turn` has done so far this turn, so it can be undone. */
   moves: Move[];
-  heartsAtStart: JarId[];
-  /** What the last player did, shown when the device is handed over. */
+  /** What the last player did with chips. Their hearts stay secret until the reveal. */
   recap: RecapItem[];
   /** The pile is empty and the other player is having the final turn. */
   lastTurn: boolean;
@@ -95,7 +93,6 @@ export function newMatch(setup: Setup, pool: CouplesPool, first: Seat): Match {
     chips: [],
     nextId: 1,
     moves: [],
-    heartsAtStart: [],
     recap: [],
     lastTurn: false,
     signed: [false, false],
@@ -134,7 +131,6 @@ export function takeOver(m: Match): Match {
     ...m,
     phase: picked ? 'play' : 'wish',
     moves: [],
-    heartsAtStart: m.hearts[m.turn],
   };
 }
 
@@ -224,13 +220,16 @@ export function endTurn(m: Match): Match {
       ? [{ type: 'place', jar: chip.jar, value: chip.value }]
       : [{ type: 'swap', from: x.from, to: x.to, value: chip.value }];
   });
-  for (const jar of m.hearts[m.turn]) {
-    if (!m.heartsAtStart.includes(jar)) recap.push({ type: 'heart', jar });
-  }
-  const next = { ...m, recap, moves: [], heartsAtStart: [] };
+  const next = { ...m, recap, moves: [] };
   if (m.lastTurn) return { ...next, phase: 'reveal' };
   // Whoever empties the pile doesn't get the last word: their partner has one more turn.
   return { ...next, phase: 'pass', turn: other(m.turn), lastTurn: left(m) === 0 };
+}
+
+/** Whose hearts show on a jar: only your own during a turn, everyone's after the reveal. */
+export function visibleHearts(m: Match, jar: JarId): Seat[] {
+  const seats: Seat[] = m.phase === 'play' ? [m.turn] : m.phase === 'adjust' ? [0, 1] : [];
+  return seats.filter((s) => m.hearts[s].includes(jar));
 }
 
 /* ---------- The ending ---------- */
@@ -297,14 +296,17 @@ const isMove = (x: unknown): boolean =>
 
 const isRecap = (x: unknown): boolean =>
   isObject(x) &&
-  ((x.type === 'heart' && isJar(x.jar)) ||
-    (x.type === 'place' && isJar(x.jar) && isCents(x.value)) ||
+  ((x.type === 'place' && isJar(x.jar) && isCents(x.value)) ||
     (x.type === 'swap' && isJar(x.from) && isJar(x.to) && isCents(x.value)));
 
 /** A saved game, or null when there isn't one or it doesn't add up. */
 export function parseMatch(x: unknown): Match | null {
   if (!isObject(x)) return null;
-  const m = x as unknown as Match;
+  // Games saved before hearts were kept secret listed them in the recap.
+  const recap = Array.isArray(x.recap)
+    ? x.recap.filter((r) => !(isObject(r) && r.type === 'heart'))
+    : x.recap;
+  const m = { ...x, recap } as unknown as Match;
   const ok =
     m.version === 1 &&
     COUPLES_POOLS.includes(m.pool) &&
@@ -322,7 +324,6 @@ export function parseMatch(x: unknown): Match | null {
     m.chips.every((c) => c.id < m.nextId) &&
     Array.isArray(m.moves) &&
     m.moves.every(isMove) &&
-    isPicks(m.heartsAtStart) &&
     Array.isArray(m.recap) &&
     m.recap.every(isRecap) &&
     typeof m.lastTurn === 'boolean' &&

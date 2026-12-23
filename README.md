@@ -102,23 +102,23 @@ which two jars matter most to each other. Open **Couples mode** from the main sc
   </tr>
   <tr>
     <td align="center"><a href="https://angusfisher1.github.io/feed-the-jars/"><img src="docs/media/couples-secrets.gif" alt="Partner A secretly picks Savings and Fun money, passes the phone, and Partner B picks Debt smash and Cat tax." width="240"></a></td>
-    <td align="center"><a href="https://angusfisher1.github.io/feed-the-jars/"><img src="docs/media/couples-turn.gif" alt="Partner A places three chips and puts a heart on Debt smash, then passes. Partner B sees a recap and swaps one of the chips into another jar." width="240"></a></td>
+    <td align="center"><a href="https://angusfisher1.github.io/feed-the-jars/"><img src="docs/media/couples-turn.gif" alt="Partner A places three chips and puts a heart on Debt smash, then passes. Partner B sees the chips as clues and swaps one of the chips into another jar." width="240"></a></td>
     <td align="center"><a href="https://angusfisher1.github.io/feed-the-jars/"><img src="docs/media/couples-reveal.gif" alt="The last heart is placed, the reveal shows three of four secret jars found, both partners sign, and confetti falls." width="240"></a></td>
   </tr>
   <tr>
     <td valign="top">Each of you privately chooses the <b>two jars</b> that matter most to you this payday.</td>
-    <td valign="top">Place up to <b>three chips</b>, then pass the phone. Your partner sees what you did, and that's their clue.</td>
+    <td valign="top">Place up to <b>three chips</b>, then pass the phone. Your partner sees where your chips went, and those are their clues.</td>
     <td valign="top">When the pile hits $0.00, the other player gets one last turn. Then the picks come out.</td>
   </tr>
 </table>
 
 What you have to work with:
 
-| You get            | What it's for                                                                                               |
-| ------------------ | ----------------------------------------------------------------------------------------------------------- |
-| **3 chips a turn** | Place one to three in any jars. Where you put them hints at your secret picks.                              |
-| **2 hearts**       | Your guesses. Put them on the jars you think your partner picked, and move them any time before the reveal. |
-| **2 swaps a game** | Move one of your partner's chips into a different jar.                                                      |
+| You get            | What it's for                                                                                                                       |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **3 chips a turn** | Place one to three in any jars. Where you put them hints at your secret picks.                                                      |
+| **2 hearts**       | Your secret guesses. Put them on the jars you think your partner picked. Only you see them, and you can move them until the reveal. |
+| **2 swaps a game** | Move one of your partner's chips into a different jar.                                                                              |
 
 **You win together when you both sign.** Not happy yet? Change it together first, with no turns.
 

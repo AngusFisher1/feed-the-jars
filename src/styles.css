@@ -2583,6 +2583,17 @@ legend {
   margin: 0 0 6px;
 }
 
+.recap .recap-ask {
+  margin: 10px 0 0;
+  font-weight: 700;
+}
+
+.couples-goal {
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--cream);
+}
+
 .recap ul {
   text-align: left;
   margin: 0;

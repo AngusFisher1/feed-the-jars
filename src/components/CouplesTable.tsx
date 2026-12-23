@@ -28,8 +28,9 @@ import {
   takeBack,
   toggleHeart,
   undoMove,
+  visibleHearts,
 } from '../logic/couples';
-import type { Match, Seat } from '../logic/couples';
+import type { Match } from '../logic/couples';
 import { formatTenths, percentTenths } from '../logic/game';
 import { formatCents, formatCentsShort } from '../logic/money';
 import { jarStage, jarTarget } from '../logic/progress';
@@ -87,7 +88,7 @@ function TurnBudget({ match: m, them }: { match: Match; them: string }) {
       left: WISHES - m.hearts[m.turn].length,
       of: WISHES,
       icon: <HeartIcon />,
-      about: `Your guesses. Tap the heart under a jar you think ${them} picked.`,
+      about: `Your secret guesses. Tap the heart under a jar you think ${them} picked.`,
     },
     {
       one: 'swap',
@@ -394,7 +395,7 @@ function CouplesJar({
   const hidden = Math.max(0, chips.length - MAX_VISIBLE_CHIPS);
   const together = m.phase === 'adjust';
   const them = names[other(m.turn)];
-  const hearts = ([0, 1] as Seat[]).filter((s) => m.hearts[s].includes(jar.id));
+  const hearts = visibleHearts(m, jar.id);
   const mine = m.hearts[m.turn].includes(jar.id);
   const pct = formatTenths(percentTenths(total, m.total));
   const source = moving === jar.id;
@@ -441,8 +442,7 @@ function CouplesJar({
         {hearts.map((s) => (
           <span key={s} className="heart-tag">
             <HeartIcon />
-            <span className="visually-hidden">Heart from </span>
-            <span className="heart-name">{names[s]}</span>
+            <span className="heart-name">{together ? names[s] : 'Your guess'}</span>
           </span>
         ))}
         {hidden > 0 && <span className="jar-more">+{hidden}</span>}
