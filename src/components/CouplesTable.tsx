@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { playClink, playUndo } from '../audio';
 import type { GoblinMood } from '../art/goblinShapes';
 import { usePhone, useReducedMotion } from '../hooks/useReducedMotion';
+import { useWatchChip } from '../hooks/useWatchChip';
 import { CHIPS, JARS, JAR_IDS, chipDef } from '../logic/config';
 import type { ChipKind, JarDef, JarId } from '../logic/config';
 import {
@@ -33,10 +34,12 @@ import {
 import type { Match } from '../logic/couples';
 import { formatTenths, percentTenths } from '../logic/game';
 import { formatCents, formatCentsShort } from '../logic/money';
+import { layOut } from '../logic/pile';
 import { jarStage, jarTarget } from '../logic/progress';
 import { ChipView, MiniChip, TrayChip } from './Chip';
 import { GoblinPanel } from './Goblin';
-import { JarGlass, MAX_VISIBLE_CHIPS } from './Jar';
+import { JarGlass } from './Jar';
+import type { ChipLook } from './Jar';
 import { Meter } from './Meter';
 import { overJars } from './overJars';
 
@@ -131,6 +134,7 @@ export function CouplesTable({ match: m, names, sound, onChange, heading }: Tabl
   const phone = usePhone();
   const [selected, setSelected] = useState<ChipKind | null>(null);
   const [dragKind, setDragKind] = useState<ChipKind | null>(null);
+  useWatchChip(dragKind !== null);
   const [moving, setMoving] = useState<JarId | null>(null);
   const [freshFrom, setFreshFrom] = useState<number | null>(null);
   const [peek, setPeek] = useState(false);
@@ -307,10 +311,10 @@ export function CouplesTable({ match: m, names, sound, onChange, heading }: Tabl
         {!together && (
           <p className="note chip-key">
             <span>
-              <span className="mini-chip" aria-hidden="true" /> {names[0]}: dashed edge
+              <MiniChip def={chipDef('1k')} /> {names[0]}: striped edge
             </span>
             <span>
-              <span className="mini-chip is-solid" aria-hidden="true" /> {names[1]}: solid edge
+              <MiniChip def={chipDef('1k')} solid /> {names[1]}: plain white edge
             </span>
           </p>
         )}
@@ -392,7 +396,12 @@ function CouplesJar({
 }: CouplesJarProps) {
   const { setNodeRef, isOver } = useDroppable({ id: jar.id });
   const chips = m.chips.filter((c) => c.jar === jar.id);
-  const hidden = Math.max(0, chips.length - MAX_VISIBLE_CHIPS);
+  const { pieces, hidden } = layOut(chips);
+  const look = (c: (typeof chips)[number]): ChipLook => ({
+    plain: c.by === 1,
+    fresh: freshFrom !== null && c.id >= freshFrom,
+    title: `${formatCents(c.value)}${c.by === null ? '' : `, from ${names[c.by]}`}`,
+  });
   const together = m.phase === 'adjust';
   const them = names[other(m.turn)];
   const hearts = visibleHearts(m, jar.id);
@@ -421,22 +430,14 @@ function CouplesJar({
         onClick={canAdd ? onAdd : undefined}
       >
         <JarGlass
-          ref={setNodeRef}
+          dropRef={setNodeRef}
           jar={jar}
           stage={jarStage(total, jarTarget(jar.id, m.total))}
+          pieces={pieces}
+          look={look}
+          closed={left(m) === 0}
           glow={isOver || source}
-        >
-          {chips.slice(0, MAX_VISIBLE_CHIPS).map((c) => (
-            <MiniChip
-              key={c.id}
-              def={chipDef(c.kind)}
-              solid={c.by === 1}
-              fresh={freshFrom !== null && c.id >= freshFrom}
-              title={`${formatCents(c.value)}${c.by === null ? '' : `, from ${names[c.by]}`}`}
-            />
-          ))}
-          {chips.length === 0 && <span className="jar-empty">drop chips here</span>}
-        </JarGlass>
+        />
       </div>
       <div className="jar-hearts">
         {hearts.map((s) => (

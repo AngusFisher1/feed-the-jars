@@ -8,6 +8,8 @@ html {
 }
 
 .site {
+  position: relative;
+  isolation: isolate;
   background: var(--felt);
   font-size: 17px;
   line-height: 1.55;
@@ -67,11 +69,6 @@ html {
 
 .skip:focus {
   top: 12px;
-}
-
-/* An overflowing jar's shine slides past the edge and would widen the page */
-.site main {
-  overflow-x: clip;
 }
 
 /* Buttons that lead into the game */
@@ -159,8 +156,15 @@ html {
 }
 
 .wordmark span {
+  flex: none;
   width: 40px;
   height: 40px;
+}
+
+.wordmark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .nav nav,
@@ -214,33 +218,101 @@ html {
 }
 
 .demo-slot {
-  min-height: 640px;
+  min-height: 760px;
+}
+
+/* One lamp, up and to the left. Its light reaches the page behind the table. */
+.site::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 1100px;
+  background: radial-gradient(
+    ellipse 720px 620px at 58% 260px,
+    rgba(255, 214, 122, 0.2),
+    rgba(255, 214, 122, 0.07) 55%,
+    transparent 78%
+  );
 }
 
 .demo {
   position: relative;
-  display: grid;
-  gap: 22px;
-  padding: clamp(16px, 2.2vw, 30px);
-  border-radius: 34px;
-  background: var(--felt-deep);
-  box-shadow:
-    0 0 0 10px #5a3a22,
-    0 0 0 12px #3b2414,
-    0 30px 60px rgba(0, 0, 0, 0.35);
 }
 
-.demo-top {
+.demo-goblin {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 0 0 -34px clamp(8px, 5%, 44px);
+}
+
+.demo-goblin .bubble {
+  margin-top: 34px;
+}
+
+/* A table with a wooden rail and lamplight on the felt */
+.demo-table {
+  position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 20px;
-  align-items: center;
-  min-height: 116px;
+  gap: 14px;
+  padding: clamp(14px, 1.8vw, 24px) clamp(12px, 1.8vw, 26px) 20px;
+  border: 20px solid #6d4022;
+  border-radius: 46px;
+  background:
+    radial-gradient(ellipse 75% 70% at 26% 14%, rgba(255, 219, 130, 0.24), transparent 100%),
+    repeating-linear-gradient(48deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(-42deg, rgba(0, 12, 16, 0.12) 0 1px, transparent 1px 5px), #14503b;
+  box-shadow:
+    inset 0 0 0 4px #0a2f23,
+    0 14px 0 #43281c,
+    0 26px 0 var(--shelf);
+}
+
+/* Winning warms the lamp up */
+.demo-table[data-won] {
+  background:
+    radial-gradient(ellipse 95% 90% at 30% 18%, rgba(255, 205, 100, 0.4), transparent 100%), #14503b;
+}
+
+.demo-table > :not(.confetti, .demo-props) {
+  position: relative;
+}
+
+/* Light along the top of the rail */
+.demo-table::before {
+  content: '';
+  position: absolute;
+  inset: -16px 30% auto 24px;
+  height: 5px;
+  border-radius: 5px;
+  background: #b98049;
+}
+
+/* Someone put a mug down */
+.demo-table::after {
+  content: '';
+  position: absolute;
+  right: clamp(150px, 17vw, 226px);
+  top: 18px;
+  width: 66px;
+  height: 50px;
+  border: 5px solid #11412f;
+  border-right-color: transparent;
+  border-radius: 50%;
+  transform: rotate(-24deg);
+}
+
+.demo-props {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: clamp(110px, 13vw, 170px);
 }
 
 .demo-pile span {
   display: block;
-  color: var(--muted);
+  color: var(--cream);
   font-size: 15px;
 }
 
@@ -256,27 +328,33 @@ html {
   color: var(--gold);
 }
 
-.demo-goblin {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
-}
-
 .demo-chips,
 .demo-done {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 14px;
-  min-height: 92px;
+  min-height: 110px;
 }
 
+/* The chips' own tray, along the front edge */
 .demo-chips {
   justify-content: space-between;
+  margin: 4px clamp(-14px, -1vw, -6px) -8px;
+  padding: 12px clamp(8px, 1.4vw, 18px) 34px;
+  border-radius: 18px;
+  background: #4f2f1f;
+  box-shadow:
+    inset 0 6px 0 #331d16,
+    inset 0 -5px 0 #7d4d2c;
 }
 
 .demo-chips .chip-btn {
-  --size: clamp(54px, 6vw, 84px);
+  --size: clamp(48px, 5.4vw, 74px);
+}
+
+.demo-chips .chip::before {
+  background: #2a1712;
 }
 
 .demo-done {
@@ -294,29 +372,80 @@ html {
   gap: clamp(8px, 1.2vw, 16px);
 }
 
-.demo-jars .jar-body {
-  height: clamp(110px, 13vw, 170px);
-}
-
 .demo-jars .jar-name {
   font-size: clamp(13px, 1.2vw, 16px);
 }
 
+.demo-jars .jar-pct,
+.demo-jars .jar-aim {
+  color: var(--cream);
+}
+
+.demo-jars .jar-body {
+  max-width: 124px;
+}
+
+/* Add and Undo are there for keyboards and thumbs, but the jars matter more. */
+.demo-jars .jar-actions button {
+  background: rgba(5, 35, 27, 0.55) !important;
+  color: var(--cream);
+  border-color: transparent;
+}
+
 .demo-note {
+  margin-top: 40px !important;
   color: var(--muted);
   font-size: 15px;
   text-align: center;
 }
 
-.demo > .confetti {
-  z-index: 5;
+.demo .confetti {
+  z-index: 0;
 }
 
-/* The goal: paper, with the pile laid out across it */
+/* The goal: a torn sheet of ledger paper */
 .goal {
-  background: var(--cream);
+  position: relative;
+  background:
+    repeating-linear-gradient(transparent 0 37px, rgba(74, 122, 128, 0.1) 37px 38px), var(--cream);
   color: var(--ink);
   padding-block: clamp(64px, 8vw, 120px);
+}
+
+.goal::before {
+  content: '';
+  position: absolute;
+  inset: -15px 0 auto;
+  height: 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='16'%3E%3Cpath d='M0 9L14 6L31 10L46 4L70 8L83 3L104 9L128 5L141 11L166 6L181 9L203 2L222 8L241 5L262 10L279 4L301 9L322 6L340 9V16H0Z' fill='%23f6f1e3'/%3E%3C/svg%3E")
+    repeat-x;
+}
+
+/* One small thing crosses each join between sections */
+.join-chip,
+.join-tail,
+.join-receipt {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.join-chip {
+  top: -46px;
+  left: 11%;
+  width: 62px;
+}
+
+.join-tail {
+  top: -62px;
+  right: 8%;
+  width: 150px;
+}
+
+.join-receipt {
+  bottom: -76px;
+  right: 7%;
+  width: 78px;
 }
 
 .goal .wrap {
@@ -344,30 +473,58 @@ html {
 }
 
 .split ul {
-  display: flex;
-  gap: 4px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0 clamp(6px, 1.2vw, 18px);
 }
 
 .split li {
-  flex: 1 1 0;
-  min-width: 78px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  height: clamp(130px, 14vw, 190px);
-  padding: 12px;
-  color: var(--chip-ink);
+  position: relative;
+  display: grid;
+  justify-items: center;
   font-size: 15px;
   line-height: 1.25;
-  overflow: hidden;
+  text-align: center;
 }
 
-.split li:first-child {
-  border-radius: 20px 0 0 20px;
+/* The shelf, drawn a jar at a time so it still works in two rows */
+.split li::before {
+  content: '';
+  position: absolute;
+  left: calc(clamp(6px, 1.2vw, 18px) / -2 - 1px);
+  right: calc(clamp(6px, 1.2vw, 18px) / -2 - 1px);
+  bottom: 62px;
+  height: 24px;
+  background: linear-gradient(#b98049 8px, #7d4d2c 8px 19px, #cdbf98 19px);
 }
 
-.split li:last-child {
-  border-radius: 0 20px 20px 0;
+.split .jar-glass {
+  position: relative;
+  padding-bottom: 28px;
+}
+
+.split .jar-lid-off,
+.guess .jar-lid-off {
+  display: none;
+}
+
+/* Glass has to be darker on paper than on felt */
+:is(.goal, .guess, .private) {
+  --shelf: #cdbf98;
+}
+
+:is(.goal, .guess) .jar-edge {
+  stroke: #7f9a94;
+}
+
+:is(.goal, .guess) .jar-inside {
+  fill: #b9d3cf;
+  opacity: 0.32;
+}
+
+:is(.goal, .guess) .jar-floor {
+  fill: #7f9a94;
 }
 
 .split b {
@@ -375,10 +532,53 @@ html {
   font-size: clamp(17px, 1.7vw, 24px);
 }
 
+.split[data-pour='waiting'] .jar-art g[transform] > g {
+  opacity: 0;
+}
+
+.split[data-pour='pouring'] .pile-new {
+  animation:
+    chip-fall var(--dur-drop) var(--ease-in)
+      calc(var(--dur-hover) * var(--i) + var(--dur-hover) * var(--n) / 7) both,
+    chip-land var(--dur-land) var(--ease-spring)
+      calc(var(--dur-drop) + var(--dur-hover) * var(--i) + var(--dur-hover) * var(--n) / 7) both;
+}
+
 .split figcaption {
-  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 32px;
+  flex-wrap: wrap;
+  margin-top: 22px;
   color: var(--card-muted);
   font-size: 15px;
+}
+
+.split-empty {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 10px 26px;
+  color: var(--ink);
+}
+
+.split-empty svg {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #e3d8b8;
+}
+
+.split-empty {
+  isolation: isolate;
+}
+
+.split-empty svg {
+  z-index: -1;
 }
 
 .steps {
@@ -389,15 +589,50 @@ html {
 
 .steps li {
   display: grid;
-  grid-template-columns: 84px minmax(0, 1fr);
-  gap: 20px;
-  align-items: center;
+  align-content: start;
+  gap: 14px;
 }
 
-/* Couples: the $1K chip's purple */
+.steps [data-step] {
+  display: block;
+  width: 200px;
+  aspect-ratio: 200 / 168;
+}
+
+.steps svg {
+  display: block;
+  overflow: visible;
+}
+
+/* Couples: papered walls in the $1K chip's purple, with a lamp on */
 .couples {
-  background: #4b33b0;
-  padding-block: clamp(64px, 8vw, 120px);
+  position: relative;
+  background:
+    radial-gradient(ellipse 620px 520px at 16% 78%, rgba(255, 200, 110, 0.2), transparent 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='84'%3E%3Cg fill='%23432da2'%3E%3Cpath d='M18 10Q26 22 18 34Q10 22 18 10ZM54 52Q62 64 54 76Q46 64 54 52Z'/%3E%3Cpath d='M18 36V46M54 78V84M54 0V6' stroke='%23432da2' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E"),
+    #4b33b0;
+  padding-block: clamp(64px, 8vw, 120px) clamp(130px, 14vw, 200px);
+}
+
+/* Picture rail */
+.couples::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 15px;
+  background: linear-gradient(#8f7bea 5px, #35208a 5px);
+}
+
+.couch-slot {
+  width: 100%;
+  max-width: 560px;
+  aspect-ratio: 560 / 250;
+  margin: 12px 0 28px;
+}
+
+.couch {
+  display: block;
+  overflow: visible;
 }
 
 .couples-grid {
@@ -447,26 +682,24 @@ html {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  align-items: center;
+  gap: 2px;
   min-width: 0;
-  height: 150px;
-  margin-top: 10px;
-  padding: 14px 10px 10px;
-  border: 3px solid rgba(31, 42, 36, 0.35);
-  border-radius: var(--r-jar);
-  background: #fffdf5;
+  padding: 10px 6px 8px;
+  border: 3px solid transparent;
+  border-radius: 18px;
+  background: transparent;
   color: var(--ink);
   font-size: 15px;
   text-align: center;
 }
 
 .guess-jars button:hover:not(:disabled) {
-  border-color: var(--ink);
+  background: #ece2c6;
 }
 
 .guess-jars button[aria-pressed='true'] {
   border-color: #c2306e;
-  background: #ffe9f1;
 }
 
 .guess-jars button[data-secret] {
@@ -474,13 +707,8 @@ html {
   background: #ffe08a;
 }
 
-.guess-lid {
-  position: absolute;
-  left: 15%;
-  right: 15%;
-  top: -13px;
-  height: 13px;
-  border-radius: 6px 6px 3px 3px;
+.guess-jars button:disabled {
+  opacity: 1;
 }
 
 .guess-name {
@@ -488,25 +716,44 @@ html {
   line-height: 1.2;
 }
 
-.guess-chips {
-  flex: 1;
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-end;
-  justify-content: center;
-  gap: 4px;
+.guess-glass {
+  position: relative;
+  width: min(100%, 104px);
+}
+
+.guess .jar-glass {
+  padding-top: 2px;
+}
+
+/* A heart sticker, pressed on a bit crooked */
+.guess-sticker {
+  position: absolute;
+  left: 8%;
+  top: 34%;
+  display: grid;
+  place-items: center;
+  width: 38%;
+  aspect-ratio: 1;
+  border-radius: 46% 54% 50% 50%;
+  background: #fffdf5;
+  color: #c2306e;
+  transform: rotate(-13deg);
+  animation: sticker-on var(--dur-land) var(--ease-spring) both;
+}
+
+.guess-sticker .heart-icon {
+  width: 68%;
+  height: 68%;
+}
+
+@keyframes sticker-on {
+  from {
+    transform: rotate(-24deg) scale(1.5);
+  }
 }
 
 .guess-foot {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 22px;
-}
-
-.guess-foot .heart-icon {
-  color: #c2306e;
+  font-variant-numeric: tabular-nums;
 }
 
 .guess-tag {
@@ -532,29 +779,67 @@ html {
   margin-top: 6px;
 }
 
-/* Phones, cropped by the band below */
+/* Phones, propped up on the couch: a rounded back with piping, then the seat */
 .shots {
-  background: #f2c94c;
+  position: relative;
+  z-index: 1;
+  overflow-x: clip;
+  margin-top: -84px;
+  border-radius: 84px 84px 0 0;
+  background:
+    repeating-linear-gradient(52deg, rgba(150, 92, 10, 0.05) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(-52deg, rgba(255, 255, 240, 0.08) 0 2px, transparent 2px 7px), #f2c94c;
   color: var(--chip-ink);
   padding-top: clamp(64px, 8vw, 120px);
-  overflow: hidden;
+}
+
+.shots::before {
+  content: '';
+  position: absolute;
+  inset: 12px 14px auto;
+  height: 120px;
+  border: 5px solid #d9a632;
+  border-bottom: 0;
+  border-radius: 74px 74px 0 0;
+  mask: linear-gradient(#000 40%, transparent);
+}
+
+.shots .wrap {
+  position: relative;
 }
 
 .phones {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(20px, 4vw, 64px);
   margin-top: clamp(32px, 4vw, 56px);
+  padding-bottom: 74px;
+}
+
+/* The seat they stand on */
+.phones::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -50vw;
+  right: -50vw;
+  bottom: 0;
+  height: 120px;
+  background: linear-gradient(#ffdd74 10px, #d9a632 10px);
 }
 
 .phones figure {
+  position: relative;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 24px;
 }
 
 .phones figcaption {
   order: -1;
+  width: min(100%, 300px);
   min-height: 5.2em;
 }
 
@@ -563,19 +848,49 @@ html {
   font-size: 19px;
 }
 
-.phones img {
-  display: block;
-  width: 100%;
-  max-width: 340px;
-  height: auto;
-  margin: 0 auto -90px;
-  border: 10px solid #1d1d1d;
-  border-radius: 44px;
-  background: #1d1d1d;
+.phone {
+  position: relative;
+  width: min(100%, 300px);
+  padding: 10px;
+  border-radius: 46px;
+  background: #1a2622;
+  box-shadow:
+    inset 5px 0 0 -1px #5b6c66,
+    0 12px 0 -2px #b98628;
 }
 
-/* Characters: colors come from the chosen one */
+.phones figure:nth-of-type(1) .phone {
+  transform: rotate(-2.5deg);
+}
+
+.phones figure:nth-of-type(3) .phone {
+  transform: rotate(2.5deg);
+}
+
+.phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 36px;
+}
+
+.phones-peek {
+  position: absolute;
+  z-index: 0;
+  right: calc(33.4% - 132px);
+  bottom: 380px;
+  transform: rotate(24deg);
+}
+
+/* Characters: colors come from the chosen one. A wooden rail ends the couch. */
+#cast {
+  position: relative;
+  z-index: 2;
+}
+
 .cast {
+  border-top: 18px solid #6d4022;
+  box-shadow: inset 0 5px 0 #43281c;
   background: var(--felt);
   color: var(--cream);
   padding-block: clamp(56px, 7vw, 104px);
@@ -589,11 +904,27 @@ html {
   align-items: center;
 }
 
-.cast-stage > .goblin-svg {
+.stage {
   width: 100%;
-  height: auto;
-  max-width: 400px;
+  max-width: 500px;
   margin-inline: auto;
+  overflow: visible;
+}
+
+.stage-set,
+.stage-cause {
+  animation: stage-in var(--dur-glow) var(--ease-out) both;
+}
+
+.stage-actor {
+  animation: actor-in var(--dur-meter) var(--ease-out) both;
+}
+
+@keyframes actor-in {
+  from {
+    transform: translateX(-90px);
+    opacity: 0;
+  }
 }
 
 .cast-words {
@@ -609,6 +940,36 @@ html {
 
 .cast-line .bubble {
   font-size: 20px;
+}
+
+/* The bubble points at whoever is talking */
+.cast-line .bubble:is(.bubble-normal, .bubble-shout)::before {
+  content: '';
+  position: absolute;
+  left: -22px;
+  top: 50%;
+  width: 26px;
+  height: 24px;
+  margin-top: -10px;
+  background: var(--cream);
+  clip-path: polygon(0 62%, 100% 0, 100% 100%);
+}
+
+/* A shout has a dark outline, so its tail is a dark point with a yellow one inside it. */
+.cast-line .bubble.bubble-shout::before {
+  background: var(--chip-ink);
+}
+
+.cast-line .bubble.bubble-shout::after {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 50%;
+  width: 20px;
+  height: 14px;
+  margin-top: -5px;
+  background: var(--gold);
+  clip-path: polygon(0 62%, 100% 0, 100% 100%);
 }
 
 .moments {
@@ -667,11 +1028,36 @@ html {
   height: auto;
 }
 
-/* Privacy */
+/* Privacy: the inside of an envelope, seen under its open flap */
 .private {
-  background: var(--cream);
+  position: relative;
+  z-index: 3;
+  margin-top: -54px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='22'%3E%3Cpath d='M0 5L8 0L17 5L26 0L34 5M0 16L8 11L17 16L26 11L34 16' fill='none' stroke='%23efe8d4' stroke-width='2.4'/%3E%3C/svg%3E"),
+    var(--cream);
   color: var(--ink);
-  padding-block: clamp(64px, 8vw, 120px);
+  padding-block: clamp(118px, 12vw, 176px) clamp(64px, 8vw, 120px);
+  clip-path: polygon(
+    0 0,
+    50% 54px,
+    100% 0,
+    100% 100%,
+    100% calc(100% + 120px),
+    0 calc(100% + 120px),
+    0 100%
+  );
+}
+
+.drawer {
+  max-width: 300px;
+  aspect-ratio: 300 / 250;
+  margin-top: 36px;
+}
+
+.drawer svg {
+  display: block;
+  overflow: visible;
 }
 
 .private-grid,
@@ -697,7 +1083,10 @@ html {
 
 /* Questions */
 .questions {
-  background: var(--felt-deep);
+  position: relative;
+  background:
+    repeating-linear-gradient(48deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 4px),
+    var(--felt-deep);
   padding-block: clamp(64px, 8vw, 120px);
 }
 
@@ -722,11 +1111,18 @@ html {
   color: var(--gold);
 }
 
-/* Last word, with the goblin coming up over the edge */
+.cat {
+  display: block;
+  width: 116px;
+  margin: -66px 6px 0 auto;
+}
+
+/* Last word: a coral tabletop, a heap of money and nobody working on it */
 .last {
   position: relative;
   background: #ff8a65;
   color: var(--chip-ink);
+  box-shadow: inset 0 9px 0 #ffb193;
   overflow: hidden;
 }
 
@@ -734,18 +1130,66 @@ html {
   display: grid;
   justify-items: start;
   gap: 32px;
-  padding-block: clamp(72px, 9vw, 140px);
+  padding-block: clamp(72px, 8vw, 116px) 20px;
 }
 
 .last h2 {
-  max-width: 9em;
+  max-width: 11em;
   font-size: clamp(42px, 6.4vw, 92px);
 }
 
-.last-face {
-  position: absolute;
-  right: max(4vw, calc(50vw - 620px));
-  bottom: -70px;
+.last {
+  --shelf: #a94a3e;
+}
+
+.last .jar-edge {
+  stroke: #fff0de;
+}
+
+.last .jar-inside {
+  opacity: 0.16;
+}
+
+.ending {
+  display: block;
+  width: 100%;
+  max-width: 1440px;
+  margin: 30px auto 0;
+  overflow: visible;
+}
+
+.ending-down {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: breathe var(--dur-breath) ease-in-out infinite alternate;
+}
+
+.ending-up {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: wake var(--dur-wiggle) var(--ease-spring) both;
+}
+
+@keyframes wake {
+  from {
+    transform: scale(1.1, 0.8);
+  }
+}
+
+/* Now and then, one slides down the heap */
+.ending-slide {
+  animation: slide-down calc(var(--dur-idle) / 3) var(--ease-in) infinite;
+}
+
+@keyframes slide-down {
+  0%,
+  78% {
+    transform: none;
+  }
+  88%,
+  100% {
+    transform: translate(112px, 52px) rotate(4deg);
+  }
 }
 
 .foot {
@@ -771,74 +1215,35 @@ html {
   .questions-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .steps {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .demo-jars .jar-body {
-    height: 150px;
-  }
-  .split li {
-    padding: 12px 8px;
+  .site::before {
+    background: radial-gradient(
+      ellipse 620px 520px at 30% 560px,
+      rgba(255, 214, 122, 0.2),
+      transparent 78%
+    );
   }
   .nav nav {
     display: none;
   }
+  .join-receipt {
+    display: none;
+  }
 }
 
-@media (max-width: 640px) {
-  .site {
-    font-size: 16px;
-  }
-  .hero-words {
-    gap: 18px;
-  }
-  .demo {
-    gap: 16px;
-    border-radius: 26px;
-    box-shadow:
-      0 0 0 7px #5a3a22,
-      0 0 0 9px #3b2414;
-  }
-  .demo-top {
+@media (max-width: 760px) {
+  .steps {
     grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
   }
-  .demo-goblin {
-    justify-content: flex-start;
-    min-height: 100px;
+  .steps li {
+    grid-template-columns: 132px minmax(0, 1fr);
+    align-items: center;
   }
-  .demo-jars .jar-body {
-    height: 104px;
+  .steps [data-step] {
+    width: 132px;
   }
   .split ul {
-    flex-direction: column;
-    gap: 3px;
-  }
-  .split li {
-    flex: none;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    height: auto;
-    min-height: 44px;
-    padding: 6px 16px;
-  }
-  .split li:first-child {
-    min-height: 84px;
-    border-radius: 18px 18px 0 0;
-  }
-  .split li:last-child {
-    border-radius: 0 0 18px 18px;
-  }
-  .guess-jars {
-    gap: 14px 8px;
-  }
-  .guess-jars button {
-    height: 128px;
-    padding-inline: 4px;
-  }
-  .guess-end {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 22px;
   }
   .phones {
     grid-template-columns: minmax(0, 1fr);
@@ -847,14 +1252,111 @@ html {
   .phones figcaption {
     min-height: 0;
   }
-  .phones figure:not(:last-child) img {
-    margin-bottom: 0;
+  .phones-peek {
+    display: none;
+  }
+  .couch-slot {
+    max-width: min(100%, 490px);
+  }
+}
+
+@media (max-width: 640px) {
+  .site {
+    font-size: 16px;
+  }
+  .nav {
+    padding-block: 10px;
+  }
+  .hero {
+    gap: 18px;
+    padding-top: 6px;
+  }
+  .hero-words {
+    gap: 14px;
+  }
+  .hero-actions {
+    gap: 8px 16px;
+    font-size: 15px;
+  }
+  .demo-goblin {
+    margin: 0 0 -16px;
+  }
+  .demo-goblin .goblin-svg {
+    width: 124px;
+    height: 124px;
+  }
+  .demo-goblin .bubble {
+    margin-top: 12px;
+  }
+  .demo-table {
+    margin-inline: -6px;
+    border-width: 12px;
+    border-radius: 32px;
+    padding: 10px 8px 14px;
+  }
+  .demo-table::before {
+    top: -10px;
+    height: 4px;
+  }
+  .demo-table::after {
+    display: none;
+  }
+  .demo-props {
+    top: 4px;
+    width: 96px;
+  }
+  .demo-chips {
+    gap: 6px;
+    margin-inline: -2px;
+    padding-inline: 8px;
+  }
+  .guess-jars {
+    gap: 14px 6px;
+  }
+  .guess-jars button {
+    padding-inline: 2px;
+  }
+  .guess-end {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .couples {
+    padding-bottom: 140px;
+  }
+  .shots {
+    margin-top: -48px;
+    border-radius: 48px 48px 0 0;
+  }
+  .shots::before {
+    border-radius: 40px 40px 0 0;
   }
   .cast-stage {
     grid-template-columns: minmax(0, 1fr);
   }
-  .cast-stage > .goblin-svg {
-    max-width: 220px;
+  .cast-words {
+    display: contents;
+  }
+  .cast-words h2 {
+    order: -2;
+  }
+  .cast-line {
+    order: -1;
+    min-height: 90px;
+  }
+  .cast-line .bubble:is(.bubble-normal, .bubble-shout)::before {
+    left: 50%;
+    top: 100%;
+    width: 24px;
+    height: 20px;
+    margin: -2px 0 0;
+    clip-path: polygon(0 0, 100% 0, 30% 100%);
+  }
+  .cast-line .bubble.bubble-shout::after {
+    left: calc(50% + 5px);
+    top: 100%;
+    width: 14px;
+    height: 14px;
+    margin: -5px 0 0;
+    clip-path: polygon(0 0, 100% 0, 30% 100%);
   }
   .cast-row {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -863,12 +1365,17 @@ html {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
-  .last .wrap {
-    padding-bottom: 300px;
+  .cat {
+    margin-top: 0;
   }
-  .last-face .goblin-svg {
-    width: 300px;
-    height: 300px;
+  .join-tail {
+    width: 104px;
+    top: -43px;
+  }
+  /* Two and a half jars are enough to get the point on a phone */
+  .ending {
+    width: 175%;
+    margin-left: 0;
   }
 }
 

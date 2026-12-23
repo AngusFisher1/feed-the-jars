@@ -1,17 +1,8 @@
-import type { CSSProperties } from 'react';
 import { CHIPS } from '../logic/config';
-import type { ChipKind } from '../logic/config';
+import { ClayChip } from './ClayChip';
 import { paydayOf } from '../logic/streaks';
 import type { StackChip, StreakState } from '../logic/streaks';
 
-/** The darker edge under each chip. Themes set --chip-side-*; the hex values are the goblin's. */
-const SIDES: Record<ChipKind, string> = {
-  '1k': 'var(--chip-side-1k, #4b33b0)',
-  '500': 'var(--chip-side-500, #b86a1c)',
-  '100': 'var(--chip-side-100, #1f4f9e)',
-  '25': 'var(--chip-side-25, #8d1e4f)',
-  rest: 'var(--chip-side-rest, #b8932a)',
-};
 const ORDER = [0, 2, 1, 3, 2, 4]; // $1K, $100, $500, $25, $100, Rest: the kit's stack
 
 /** A stack of chips seen from the side, one per payday; a grey chip marks a pause (row 09). */
@@ -21,15 +12,13 @@ export function StreakStack({ stack, max = 12 }: { stack: readonly StackChip[]; 
     <div className="streak-stack" aria-hidden="true">
       {shown.map((c, i) => {
         const def = CHIPS[ORDER[i % ORDER.length]!]!;
-        const style =
-          c === 'miss'
-            ? ({
-                '--top': 'var(--chip-miss, #3d5a4d)',
-                '--side': 'var(--chip-miss-side, #2a4136)',
-              } as CSSProperties)
-            : ({ '--top': def.bg, '--side': SIDES[def.kind] } as CSSProperties);
+        const shift = ((i * 7) % 5) - 2; // nobody stacks chips perfectly
         return (
-          <span key={i} className={`stack-chip${c === 'miss' ? ' is-miss' : ''}`} style={style} />
+          <svg key={i} className="stack-chip" viewBox="-20 -10 40 26">
+            <g transform={`translate(${shift * 0.5} 0)`}>
+              <ClayChip color={c === 'miss' ? 'var(--chip-miss, #3d5a4d)' : def.bg} plain={false} />
+            </g>
+          </svg>
         );
       })}
     </div>

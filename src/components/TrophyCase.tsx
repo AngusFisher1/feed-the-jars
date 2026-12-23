@@ -55,7 +55,7 @@ export function TrophyCase({ earned, closest }: TrophyCaseProps) {
                     onClick={() => setSelected(b.id)}
                     aria-label={`${b.title}, ${rec ? 'earned' : `locked: ${b.hint}`}`}
                   >
-                    <Medal id={b.id} size={72} variant={rec ? 'earned' : 'mystery'} />
+                    <Medal id={b.id} size={72} variant={rec ? 'earned' : 'locked'} />
                     <span className={`slot-title${rec ? '' : ' is-locked'}`}>{b.title}</span>
                     <span className="slot-sub">
                       {rec
@@ -68,14 +68,13 @@ export function TrophyCase({ earned, closest }: TrophyCaseProps) {
                 );
               })}
             </div>
-            <div className="shelf-board" aria-hidden="true" />
           </div>
         ))}
       </section>
 
       <aside className="trophy-detail" aria-live="polite">
         <div className="detail-eyebrow">Selected</div>
-        <Medal id={selected} size={132} variant={selRecord ? 'earned' : 'mystery'} />
+        <Medal id={selected} size={132} variant={selRecord ? 'earned' : 'locked'} />
         <h3 className="detail-title">{sel.title}</h3>
         <p className="detail-rule">
           {selRecord

@@ -46,9 +46,6 @@ export type BadgeId = (typeof BADGE_IDS)[number];
 export interface BadgeDef {
   id: BadgeId;
   title: string;
-  glyph: string;
-  bg: string;
-  fg: string;
   /** Exactly as written in the kit (row 06). */
   rule: string;
   /** Plain-language hint shown on a locked slot (row 07). */
@@ -59,108 +56,72 @@ export const BADGES: readonly BadgeDef[] = [
   {
     id: 'paidYourselfFirst',
     title: 'Paid Yourself First',
-    glyph: '1st',
-    bg: '#ffd54f',
-    fg: '#1d1d1d',
     rule: 'Filled Savings before any Fun money.',
     hint: 'Fill Savings before any Fun money.',
   },
   {
     id: 'debtSmasher',
     title: 'Debt Smasher',
-    glyph: '-$',
-    bg: '#c62828',
-    fg: '#ffffff',
     rule: 'Filled the Debt smash jar to its target.',
     hint: 'Fill Debt smash to its target.',
   },
   {
     id: 'twentyClub',
     title: '20% Club',
-    glyph: '20%',
-    bg: '#2f6fd6',
-    fg: '#ffffff',
     rule: 'Savings plus debt at 20% or more.',
     hint: 'Put 20% or more into savings plus debt.',
   },
   {
     id: 'centsPerfect',
     title: 'Cents Perfect',
-    glyph: '.00',
-    bg: '#f2c94c',
-    fg: '#1d1d1d',
     rule: 'Landed exactly on $0.00 with the Rest chip.',
     hint: 'Finish on exactly $0.00 with the Rest chip.',
   },
   {
     id: 'balancedHousehold',
     title: 'Balanced Household',
-    glyph: '50/50',
-    bg: '#6b4de6',
-    fg: '#ffffff',
     rule: 'Split Household evenly with both tabs in the black.',
     hint: 'Split Household 50/50, both tabs in the black.',
   },
   {
     id: 'catTaxEvader',
     title: 'Cat Tax Evader',
-    glyph: 'PURR',
-    bg: '#8d6e63',
-    fg: '#ffffff',
     rule: 'Kept Cat tax under 3%. The cats will survive.',
     hint: 'Keep Cat tax under 3%.',
   },
   {
     id: 'needsFirst',
     title: 'Needs First',
-    glyph: '50',
-    bg: '#ff8a65',
-    fg: '#1d1d1d',
     rule: 'Needs at or under half of take-home.',
     hint: 'Needs at or under half of take-home.',
   },
   {
     id: 'rainyDay',
     title: 'Rainy Day Fund',
-    glyph: '3MO',
-    bg: '#4fc3f7',
-    fg: '#1d1d1d',
     rule: 'Savings reached 3 months of bills over time.',
     hint: 'Save 3 months of bills.',
   },
   {
     id: 'guiltFreeFun',
     title: 'Guilt-Free Fun',
-    glyph: 'FUN',
-    bg: '#f48fb1',
-    fg: '#1d1d1d',
     rule: 'Fun money 5 to 10% with savings on track.',
     hint: 'Fun 5 to 10% with savings on track.',
   },
   {
     id: 'firstJob',
     title: 'First Job',
-    glyph: '$1',
-    bg: '#aed581',
-    fg: '#1d1d1d',
     rule: 'Gave your very first dollar a job.',
     hint: 'Give your first dollar a job.',
   },
   {
     id: 'steadyHands',
     title: 'Steady Hands',
-    glyph: 'x3',
-    bg: '#ce93d8',
-    fg: '#1d1d1d',
     rule: 'Checked in 3 paydays in a row.',
     hint: 'Check in 3 paydays in a row.',
   },
   {
     id: 'fullYear',
     title: 'Full Year',
-    glyph: '26',
-    bg: '#ffb74d',
-    fg: '#1d1d1d',
     rule: '26 check-ins: a whole year of paydays.',
     hint: '26 paycheck check-ins.',
   },

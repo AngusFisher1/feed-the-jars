@@ -139,14 +139,8 @@ export const THEMES: Record<ThemeId, Theme> = {
 export function themeVars(t: Theme): Record<string, string> {
   if (t.id === 'goblin') return {};
   const out = paletteVars(t);
-  for (const kind of Object.keys(t.chip)) {
-    out[`--chip-side-${kind}`] = `color-mix(in srgb, var(--chip-${kind}) 70%, black)`;
-  }
   out['--chip-miss'] = 'color-mix(in srgb, var(--locked) 85%, white)';
-  out['--chip-miss-side'] = 'var(--locked)';
-  out['--medal-locked'] = 'color-mix(in srgb, var(--locked) 92%, white)';
   out['--scrim'] = 'color-mix(in srgb, var(--felt-deep) 60%, black)';
-  out['--mystery'] = 'var(--muted-2)';
   out['--shadow-glow'] = '0 0 0 6px color-mix(in srgb, var(--chip-rest) 35%, transparent)';
   return out;
 }

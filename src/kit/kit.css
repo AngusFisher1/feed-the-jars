@@ -337,20 +337,6 @@
   width: 72px;
 }
 
-.kit-frame-jar .jar-top {
-  height: 16px;
-}
-
-.kit-frame-jar .jar-lid {
-  height: 9px;
-}
-
-.kit-frame-jar .jar-body {
-  height: 100px;
-  border-width: 2px;
-  border-radius: 8px 8px 16px 16px;
-}
-
 .kit-frame-dim {
   position: absolute;
   inset: 0;
