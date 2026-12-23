@@ -1,12 +1,5 @@
-import {
-  DndContext,
-  DragOverlay,
-  PointerSensor,
-  rectIntersection,
-  useSensor,
-  useSensors,
-} from '@dnd-kit/core';
-import type { CollisionDetection, DragEndEvent, DragStartEvent } from '@dnd-kit/core';
+import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
+import type { DragEndEvent, DragStartEvent } from '@dnd-kit/core';
 import { useEffect, useRef, useState } from 'react';
 import { playClink, playUndo, playWin } from '../audio';
 import type { Update } from '../hooks/useSavedState';
@@ -32,18 +25,19 @@ import type { GameState } from '../logic/game';
 import { describeActivity, logChips, memberName, stamp, undoActivity } from '../logic/activity';
 import type { ChipActivity } from '../logic/activity';
 import { mergePaydays } from '../logic/paydays';
+import { settle } from '../logic/settle';
 import { HistoryDialog } from './History';
 import { formatCents } from '../logic/money';
 import { react, standingAdvice } from '../logic/reactions';
 import type { DropEvent, Reaction } from '../logic/reactions';
 import { toTenths } from '../logic/share';
 import type { SharedSplit } from '../logic/share';
-import { BADGES, awardBadges, closestLocked, earnedNow } from '../logic/badges';
-import type { BadgeId, CheckIn } from '../logic/badges';
-import { savingsToBills } from '../logic/badges';
+import { BADGES, closestLocked } from '../logic/badges';
+import type { BadgeId } from '../logic/badges';
 import { periodOf, streakState, toDay } from '../logic/streaks';
 import type { SavedData } from '../logic/storage';
 import { ChipView, TrayChip } from './Chip';
+import { overJars } from './overJars';
 import { Celebration } from './Celebration';
 import { GoblinPanel } from './Goblin';
 import { Jar } from './Jar';
@@ -62,28 +56,15 @@ const BADGE_TITLES = Object.fromEntries(BADGES.map((b) => [b.id, b.title])) as R
   string
 >;
 
-/** On phones the chips sit over the page. Letting go there cancels, even with a jar underneath. */
-const overJars: CollisionDetection = (args) => {
-  const tray = document.querySelector('.chip-tray')?.getBoundingClientRect();
-  const at = args.pointerCoordinates;
-  return tray &&
-    at &&
-    at.y >= tray.top &&
-    at.y <= tray.bottom &&
-    at.x >= tray.left &&
-    at.x <= tray.right
-    ? []
-    : rectIntersection(args);
-};
-
 interface Props {
   data: SavedData;
   update: Update;
   account: Account;
   onEditSetup: () => void;
+  onCouples: () => void;
 }
 
-export function Game({ data, update, account, onEditSetup }: Props) {
+export function Game({ data, update, account, onEditSetup, onCouples }: Props) {
   const { setup, game, activePool: pool, sound } = data;
   const theme = useTheme();
   const reducedMotion = useReducedMotion();
@@ -210,49 +191,14 @@ export function Game({ data, update, account, onEditSetup }: Props) {
     // A finished pool checks in this payday (once per payday, whichever pool finishes first).
     const finished = before > 0 && after === 0;
     const nextSummary = summarize(next, setup, pool);
-    const checkIns: CheckIn[] =
-      finished && !streak.checkedInThisPeriod
-        ? [
-            ...data.checkIns,
-            {
-              period: current,
-              day: today,
-              pool,
-              savingsToBills: savingsToBills(nextSummary.jars.savings, nextSummary.jars.bills),
-            },
-          ]
-        : data.checkIns;
-    const nextStreak = streakState(
-      checkIns.map((c) => c.period),
-      current,
-    );
-    const { earned, fresh } = awardBadges(
-      data.badges,
-      earnedNow({ game: next, setup, pool, history: checkIns, streak: nextStreak }),
-      current,
-      today,
-    );
+    const { checkIns, badges, fresh, payday } = settle(data, next, pool, now, finished);
     update((d) => ({
       ...d,
       // Someone else's chip may have synced in since this render; place on top of it.
       ...moved(d, d.game === game ? next : addChip(d.game, d.setup, pool, jar, kind), 'add', jar),
-      paydays: finished
-        ? mergePaydays(
-            d.paydays,
-            [
-              {
-                day: today,
-                at: Date.now(),
-                pool,
-                total: nextSummary.total,
-                jars: nextSummary.jars,
-              },
-            ],
-            d.paydayAnchor ?? today,
-          )
-        : d.paydays,
+      paydays: payday ? mergePaydays(d.paydays, [payday], d.paydayAnchor ?? today) : d.paydays,
       checkIns,
-      badges: earned,
+      badges,
       paydayAnchor: d.paydayAnchor ?? (finished ? today : null),
     }));
 
@@ -455,6 +401,9 @@ export function Game({ data, update, account, onEditSetup }: Props) {
               disabled={summary.allocated === 0}
             >
               Share my split
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={onCouples}>
+              {data.couples ? 'Resume couples game' : 'Couples mode'}
             </button>
             <button type="button" className="btn btn-quiet" onClick={() => setPanel('progress')}>
               Trophies

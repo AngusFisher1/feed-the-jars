@@ -4,6 +4,8 @@ import { isThemeId } from '../themes/ids';
 import type { ThemeId } from '../themes/ids';
 import { BADGE_IDS, savingsToBills } from './badges';
 import type { BadgeId, BadgeRecord, CheckIn, EarnedBadges } from './badges';
+import { parseMatch } from './couples';
+import type { Match } from './couples';
 import { DEFAULT_SETUP, POOL_IDS } from './config';
 import type { PoolId, Setup } from './config';
 import { emptyGame, isGameState, newLane, nextIdAfter } from './game';
@@ -68,6 +70,8 @@ export interface SavedData {
   paydays: Payday[];
   /** Null until this device first syncs with a household. */
   sync: SyncBase | null;
+  /** A couples game in progress. Stays on this device: it holds both players' secret picks. */
+  couples: Match | null;
 }
 
 export function defaultSaved(): SavedData {
@@ -86,6 +90,7 @@ export function defaultSaved(): SavedData {
     activity: [],
     paydays: [],
     sync: null,
+    couples: null,
   };
 }
 
@@ -201,6 +206,7 @@ export function parseSaved(raw: string | null): SavedData {
       activity: parseActivity(d.activity, isSetup),
       paydays: parsePaydays(d.paydays),
       sync: parseSyncBase(d.sync),
+      couples: parseMatch(d.couples),
     };
   } catch {
     return fallback;

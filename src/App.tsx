@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Couples } from './components/Couples';
 import { Game } from './components/Game';
 import { SetupScreen } from './components/SetupScreen';
 import { ShareView } from './components/ShareView';
@@ -30,6 +31,7 @@ function Screens({ data, setData, latest }: ScreensProps) {
   const account = useAccount(data, setData, latest);
   const [shared, setShared] = useState(() => readShareFromSearch(window.location.search));
   const [editingSetup, setEditingSetup] = useState(false);
+  const [couples, setCouples] = useState(false);
 
   if (shared) {
     return (
@@ -66,12 +68,17 @@ function Screens({ data, setData, latest }: ScreensProps) {
     );
   }
 
+  if (couples) {
+    return <Couples data={data} update={setData} onExit={() => setCouples(false)} />;
+  }
+
   return (
     <Game
       data={data}
       update={setData}
       account={account}
       onEditSetup={() => setEditingSetup(true)}
+      onCouples={() => setCouples(true)}
     />
   );
 }

@@ -57,16 +57,19 @@ export function MiniChip({
   def,
   mirror = false,
   fresh = false,
+  solid = false,
   title,
 }: {
   def: ChipDef;
+  /** Solid edge instead of dashed: marks the second player's chips in couples mode. */
+  solid?: boolean;
   mirror?: boolean;
   fresh?: boolean;
   title?: string;
 }) {
   return (
     <span
-      className={`mini-chip${mirror ? ' is-mirror' : ''}${fresh ? ' is-new' : ''}`}
+      className={`mini-chip${mirror ? ' is-mirror' : ''}${fresh ? ' is-new' : ''}${solid ? ' is-solid' : ''}`}
       style={{ '--chip-bg': def.bg } as CSSProperties}
       title={title}
     />
@@ -78,12 +81,14 @@ interface TrayChipProps {
   rem: number;
   selected: boolean;
   pulse: boolean;
+  /** Why this chip can't be used right now, when it isn't about how much is left. */
+  locked?: string | null;
   onSelect: (kind: ChipKind) => void;
 }
 
 /** A draggable chip (mouse + touch via dnd-kit) that is also a tap-to-select button. */
-export function TrayChip({ def, rem, selected, pulse, onSelect }: TrayChipProps) {
-  const enabled = isChipEnabled(def.kind, rem);
+export function TrayChip({ def, rem, selected, pulse, locked = null, onSelect }: TrayChipProps) {
+  const enabled = locked === null && isChipEnabled(def.kind, rem);
   const { setNodeRef, listeners, isDragging } = useDraggable({
     id: `chip-${def.kind}`,
     data: { kind: def.kind },
@@ -101,7 +106,7 @@ export function TrayChip({ def, rem, selected, pulse, onSelect }: TrayChipProps)
       data-chip={def.kind}
       disabled={!enabled}
       aria-pressed={selected}
-      aria-label={enabled ? name : `${name}, worth more than what is left`}
+      aria-label={enabled ? name : `${name}, ${locked ?? 'worth more than what is left'}`}
       onClick={() => onSelect(def.kind)}
     >
       <ChipView

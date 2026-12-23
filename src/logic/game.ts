@@ -112,7 +112,17 @@ export function addChip(
 ): GameState {
   const rem = remaining(state, setup, pool);
   if (!isChipEnabled(kind, rem)) return state;
-  const value = chipValue(kind, rem);
+  return putChip(state, pool, jar, kind, chipValue(kind, rem));
+}
+
+/** Add a chip of a known value, with its mirrored halves. The caller checks that it fits. */
+export function putChip(
+  state: GameState,
+  pool: PoolId,
+  jar: JarId,
+  kind: ChipKind,
+  value: Cents,
+): GameState {
   const id = state.nextId;
   const pools = { ...state.pools };
   pools[pool] = [...pools[pool], { id, jar, value, kind, source: 'direct' }];

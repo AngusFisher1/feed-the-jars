@@ -45,6 +45,7 @@ means for each partner, down to the cent.
 | **Drag, drop, done**        | Real drag and drop that works with a mouse _and_ on a phone. Prefer tapping? Tap a chip, then a jar's **Add**.    |
 | **The Rest chip**           | A gold chip worth exactly what's left, to the cent. Finish any budget in one move.                                |
 | **Two partners, one house** | Every Household chip splits 50/50 onto each partner's tab. The odd cent goes to Partner A.                        |
+| **Couples mode**            | Take turns on one phone, guess each other's secret jars, and win together when you both sign the budget.          |
 | **The Budget Goblin**       | Live commentary on your choices: proud, grudging, or deeply concerned about the cat budget.                       |
 | **Share without exposing**  | One click copies a link with only _percentages_. Compare splits with friends, never income.                       |
 | **Private by design**       | No account needed: pay amounts stay in your browser. No analytics. Sign in to share one budget with your partner. |
@@ -82,6 +83,22 @@ chose from what the household chose for you.
 - **Undo and reset on a partner tab** only touch chips placed directly there.
 - If Household commits more than a partner brings home, their tab **goes
   negative**, shown in red, and the goblin will absolutely mention it.
+
+## Couples mode
+
+A budget talk, as a co-op game on one phone. Open **Couples mode** from the main screen.
+
+1. Each partner secretly picks **two jars** that matter most to them this payday.
+2. Take turns placing up to **three chips**, then pass the phone. Twice a game, you can swap one
+   of your partner's chips into a different jar.
+3. Your chips are your only hints. Put your **two hearts** on the jars you think your partner
+   picked. Hearts can move until the reveal.
+4. When the pile hits $0.00, the other player gets one final turn, then the picks are revealed.
+5. **You win when you both sign.** Not happy yet? Change it together first.
+
+The score is how many of the four secret jars you found as a team. It never depends on how much
+money went where, and there's no beating your partner. The game uses its own jars, so your real
+budget only changes if you win and choose to save it. Games stay on the device they're played on.
 
 ## Plays great on a phone
 
