@@ -23,7 +23,23 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/hero.gif" alt="Dragging chips into Housing, Groceries, Bills, Debt and Cat tax jars, then finishing with the gold Rest chip. Confetti bursts and the goblin smiles." width="900">
+  <a href="https://angusfisher1.github.io/feed-the-jars/"><img src="docs/media/hero.gif" alt="Dragging chips into Housing, Groceries, Bills, Debt smash and Cat tax jars, then finishing with the gold Rest chip. Confetti falls and a results card shows the split and new badges." width="900"></a>
+</p>
+
+<p align="center">
+  <sub>Every GIF on this page is the real game. Click one to try it yourself.</sub>
+</p>
+
+<p align="center">
+  <a href="#how-to-play">How to play</a> ·
+  <a href="#couples-mode">Couples mode</a> ·
+  <a href="#built-for-two-income-households">Households</a> ·
+  <a href="#plays-great-on-a-phone">On a phone</a> ·
+  <a href="#pick-your-character">Characters</a> ·
+  <a href="#paydays-streaks-and-trophies">Trophies</a> ·
+  <a href="#history-and-undo">History</a> ·
+  <a href="#privacy">Privacy</a> ·
+  <a href="#run-it-locally">Run it locally</a>
 </p>
 
 ---
@@ -40,20 +56,20 @@ means for each partner, down to the cent.
 
 ## Features
 
-| Feature                     | What it does                                                                                                      |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| **Drag, drop, done**        | Real drag and drop that works with a mouse _and_ on a phone. Prefer tapping? Tap a chip, then a jar's **Add**.    |
-| **The Rest chip**           | A gold chip worth exactly what's left, to the cent. Finish any budget in one move.                                |
-| **Two partners, one house** | Every Household chip splits 50/50 onto each partner's tab. The odd cent goes to Partner A.                        |
-| **Couples mode**            | Take turns on one phone, guess each other's secret jars, and win together when you both sign the budget.          |
-| **The Budget Goblin**       | Live commentary on your choices: proud, grudging, or deeply concerned about the cat budget.                       |
-| **Share without exposing**  | One click copies a link with only _percentages_. Compare splits with friends, never income.                       |
-| **Private by design**       | No account needed: pay amounts stay in your browser. No analytics. Sign in to share one budget with your partner. |
-| **Undo anything**           | History shows who changed what, and each change can be undone on its own.                                         |
-| **Payday history**          | Every finished payday keeps its split, so you can see whether savings is growing.                                 |
-| **Works like an app**       | Add it to your home screen. It opens offline and syncs when you're back online.                                   |
-| **Feels good**              | Chips bounce into jars, confetti fires at $0.00, optional sound. All motion turns off under _reduce motion_.      |
-| **Accessible**              | Fully keyboard playable, screen-reader labels throughout, 44px touch targets, live goblin updates.                |
+| Feature                                                         | What it does                                                                                         |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| **Drag, drop, done**                                            | Real drag and drop, with a mouse _and_ on a phone. Prefer tapping? Tap a chip, then a jar.           |
+| **The Rest chip**                                               | A gold chip worth exactly what's left, to the cent. Finish any budget in one move.                   |
+| **[Couples mode](#couples-mode)**                               | Take turns on one phone, guess each other's secret jars, and win together when you both sign.        |
+| **[Two partners, one house](#built-for-two-income-households)** | Every Household chip splits 50/50 onto each partner's tab. The odd cent goes to Partner A.           |
+| **[Shared households](#share-one-budget-from-two-phones)**      | Optional sign-in, so you and your partner see and edit the same budget from your own devices.        |
+| **[The Budget Goblin](#meet-the-budget-goblin)**                | Live commentary on your choices, or pick one of [six other characters](#pick-your-character).        |
+| **[Streaks and trophies](#paydays-streaks-and-trophies)**       | Streaks count paydays, not days, and there are 12 badges for good habits.                            |
+| **[Undo anything](#history-and-undo)**                          | History shows who changed what, and each change can be undone on its own.                            |
+| **[Share without exposing](#share-your-split-not-your-salary)** | A link with only _percentages_. Compare splits with friends, never income.                           |
+| **[Private by design](#privacy)**                               | No account needed: pay amounts stay in your browser. No analytics.                                   |
+| **Works like an app**                                           | Add it to your home screen. It opens offline and syncs when you're back online.                      |
+| **Accessible**                                                  | Keyboard playable, screen-reader labels, 44px touch targets. Motion turns off under _reduce motion_. |
 
 ## How to play
 
@@ -66,7 +82,53 @@ means for each partner, down to the cent.
    A chip greys out when it's worth more than what's left.
 4. **Finish with Rest.** The gold chip sweeps up every remaining cent.
 5. **Undo** pulls the last chip you placed in a jar. **Dump the jars** clears the tab.
-6. Hit **$0.00** and the goblin finally smiles.
+6. Hit **$0.00** and the goblin finally smiles. You get a results card with your split and any
+   new badges.
+
+Each jar shows a gentle **aim**: Housing 30%, Savings 15%, Bills 12%, Groceries 10%, Debt smash
+10%, Fun money 10%, Cars + gas 8% and Cat tax 5%. They're guides, never rules. Go over and the
+jar just overflows a little.
+
+## Couples mode
+
+A budget talk, as a co-op game on one phone. You split a paycheck in turns and try to work out
+which two jars matter most to each other. Open **Couples mode** from the main screen.
+
+<table>
+  <tr>
+    <td width="33%" align="center"><b>1. Pick in secret</b></td>
+    <td width="33%" align="center"><b>2. Take turns</b></td>
+    <td width="33%" align="center"><b>3. Reveal and sign</b></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://angusfisher1.github.io/feed-the-jars/"><img src="docs/media/couples-secrets.gif" alt="Partner A secretly picks Savings and Fun money, passes the phone, and Partner B picks Debt smash and Cat tax." width="260"></a></td>
+    <td align="center"><a href="https://angusfisher1.github.io/feed-the-jars/"><img src="docs/media/couples-turn.gif" alt="Partner A places three chips and puts a heart on Debt smash, then passes. Partner B sees a recap and swaps one of the chips into another jar." width="260"></a></td>
+    <td align="center"><a href="https://angusfisher1.github.io/feed-the-jars/"><img src="docs/media/couples-reveal.gif" alt="The last heart is placed, the reveal shows three of four secret jars found, both partners sign, and confetti falls." width="260"></a></td>
+  </tr>
+  <tr>
+    <td valign="top">Each of you privately chooses the <b>two jars</b> that matter most to you this payday.</td>
+    <td valign="top">Place up to <b>three chips</b>, then pass the phone. Your partner sees what you did, and that's their clue.</td>
+    <td valign="top">When the pile hits $0.00, the other player gets one last turn. Then the picks come out.</td>
+  </tr>
+</table>
+
+What you have to work with:
+
+| You get            | What it's for                                                                                               |
+| ------------------ | ----------------------------------------------------------------------------------------------------------- |
+| **3 chips a turn** | Place one to three in any jars. Where you put them hints at your secret picks.                              |
+| **2 hearts**       | Your guesses. Put them on the jars you think your partner picked, and move them any time before the reveal. |
+| **2 swaps a game** | Move one of your partner's chips into a different jar.                                                      |
+
+**You win together when you both sign.** Not happy yet? Change it together first, with no turns.
+
+- **There's no beating your partner.** The score is how many of the four secret jars you found as
+  a team. It never depends on how much money went where.
+- **A miss is useful.** The reveal suggests one thing worth asking each other about.
+- **Your real budget is safe.** The game has its own jars. Your real ones only change if you win
+  and choose to save, and you can undo that in History.
+- **Stop any time.** The game is saved on that device, so you can finish it later. It doesn't sync
+  to a second phone.
 
 ## Built for two-income households
 
@@ -75,7 +137,7 @@ tab, in the same jar. Mirrored chips show faded, so you can always tell what you
 chose from what the household chose for you.
 
 <p align="center">
-  <img src="docs/media/mirror.gif" alt="Adding chips on Household, then switching to Partner A and Partner B, where faded half-value chips appear in the same jars." width="900">
+  <a href="https://angusfisher1.github.io/feed-the-jars/"><img src="docs/media/mirror.gif" alt="Adding chips on Household, then switching to Partner A and Partner B, where faded half-value chips appear in the same jars." width="900"></a>
 </p>
 
 - **Odd cents go to Partner A**, so the halves always add back up exactly.
@@ -84,65 +146,121 @@ chose from what the household chose for you.
 - If Household commits more than a partner brings home, their tab **goes
   negative**, shown in red, and the goblin will absolutely mention it.
 
-## Couples mode
+### Share one budget from two phones
 
-A budget talk, as a co-op game on one phone. Open **Couples mode** from the main screen.
+Want to work on it separately? Sign in under **Settings** with a code sent to your email, then
+invite your partner with a one-time code. You each use your own login and see the same numbers.
 
-1. Each partner secretly picks **two jars** that matter most to them this payday.
-2. Take turns placing up to **three chips**, then pass the phone. Twice a game, you can swap one
-   of your partner's chips into a different jar.
-3. Your chips are your only hints. Put your **two hearts** on the jars you think your partner
-   picked. Hearts can move until the reveal.
-4. When the pile hits $0.00, the other player gets one final turn, then the picks are revealed.
-5. **You win when you both sign.** Not happy yet? Change it together first.
+- If you both add chips at the same moment, both sets are kept.
+- When your partner changes something, you get a short note saying what.
+- Changes made offline are saved and sync when you reconnect.
 
-The score is how many of the four secret jars you found as a team. It never depends on how much
-money went where, and there's no beating your partner. The game uses its own jars, so your real
-budget only changes if you win and choose to save it. Games stay on the device they're played on.
+It's optional. Everything else in the game works without an account.
 
 ## Plays great on a phone
 
 <table>
   <tr>
     <td width="40%" align="center">
-      <img src="docs/media/mobile.gif" alt="On a phone: tapping chips to select them, then tapping a jar's Add button until the pool hits zero." width="320">
+      <a href="https://angusfisher1.github.io/feed-the-jars/"><img src="docs/media/mobile.gif" alt="On a phone: tapping a chip pinned to the bottom of the screen, then tapping jars to fill them, until the pile hits zero and the results card appears." width="300"></a>
     </td>
     <td width="60%">
-      <p>Jars reflow from a single row of eight on desktop, to 4×2 on tablets, to 2×4
-      on phones.</p>
-      <p>Drag works with touch, and the tap-to-select fallback means you never have to drag at
-      all: tap a chip, tap <b>Add</b>.</p>
-      <p>Everything saves automatically, so you can close the tab mid-budget and
-      pick up right where you left off.</p>
+      <p><b>Chips stay in reach.</b> They're pinned to the bottom of the screen, so you never
+      scroll back up for one.</p>
+      <p><b>Tap or drag.</b> Tap a chip once, then tap as many jars as you like.</p>
+      <p><b>Install it.</b> Use your browser's <i>Add to Home Screen</i>. It opens full screen and
+      works offline.</p>
+      <p><b>It remembers.</b> Everything saves automatically, so you can close it mid-budget and
+      pick up where you left off.</p>
     </td>
   </tr>
 </table>
 
 ## Meet the Budget Goblin
 
-It's hungry until every dollar is placed, then it smiles. Here's what sets it
-off, in priority order:
+It's hungry until every dollar is placed, then it can't contain itself. Here's what sets it off,
+in priority order:
 
-| When...                                      | The goblin...                                   |
-| -------------------------------------------- | ----------------------------------------------- |
-| Nothing's placed yet                         | demands jobs for these dollars                  |
-| You're over budget                           | tells you exactly how far into the red you went |
-| Everything's placed, savings + debt ≥ 20%    | is proud enough to eat a receipt                |
-| Everything's placed, fun money beats savings | will allow it. This once.                       |
-| Everything's placed, otherwise               | is fine. Totally fine.                          |
-| The cats outspend the groceries              | admires your bold household strategy            |
-| Fun money is over 30%                        | respects the chaos                              |
-| Housing is over 35%                          | makes house-poor goblin noises                  |
-| You're paying debt but saving nothing        | suggests a chip for the next surprise bill      |
-| Less than $25 is left                        | points you to the Rest chip                     |
-| Anything else                                | reminds you what's still unemployed             |
+| When...                               | The goblin...                                |
+| ------------------------------------- | -------------------------------------------- |
+| You've wandered off for 45 seconds    | falls asleep and dreams of full jars         |
+| You've paused for 20 seconds          | whispers that your money is loitering        |
+| You finish with the Rest chip         | celebrates every last penny                  |
+| You finish without it                 | tears up. It's fine. It's not crying.        |
+| A tab is over budget                  | tells you exactly how far into the red it is |
+| You fill Debt smash to its aim        | is proud enough to eat a receipt             |
+| You fill any other jar to its aim     | cheers that jar on                           |
+| You take its advice                   | takes full credit                            |
+| Nothing's placed yet                  | demands jobs for these dollars               |
+| You place the first chip              | is impressed                                 |
+| The cats out-eat the groceries        | is scandalized                               |
+| Fun money passes 30%                  | respects the chaos, with a facepalm          |
+| Savings reaches 20%                   | says future you says thanks                  |
+| Less than $25 is left                 | points you to the Rest chip                  |
+| You're paying debt but saving nothing | suggests a chip for the next surprise bill   |
+| Housing passes 35%                    | makes house-poor goblin noises               |
+| Anything else                         | reminds you what's still unemployed          |
 
 ## Pick your character
 
-Not a goblin person? Open **Themes** and choose an astronaut, dragon, robot, yeti,
-bee or octopus. Each one has its own 12 expressions, its own lines, and its own
-colors, chips, jar lids and confetti. The rules, jars and badges stay the same. Your
-pick is saved on your device.
+Not a goblin person? Open **Themes** and choose an astronaut, dragon, robot, yeti, bee or octopus.
+
+<p align="center">
+  <a href="https://angusfisher1.github.io/feed-the-jars/"><img src="docs/media/themes.gif" alt="Opening the Themes menu and switching between the astronaut, dragon, octopus and goblin. The colors, chips and jar lids change with each one." width="900"></a>
+</p>
+
+Each one has its own 12 expressions, its own lines, and its own colors, chips, jar lids and
+confetti. The rules, jars and badges stay the same. Your pick is saved on your device.
+
+## Paydays, streaks and trophies
+
+Get a tab to $0.00 and that payday is checked in. Paydays repeat every two weeks from a date you
+can set in **Settings**, where you can also add a reminder to your own calendar.
+
+<p align="center">
+  <a href="https://angusfisher1.github.io/feed-the-jars/"><img src="docs/media/trophies.png" alt="The trophy case: a stack of five chips for five paydays in a row, a row of payday dates, and a shelf of badges." width="720"></a>
+</p>
+
+- **Streaks count paydays, not days.** Miss one and your stack is saved. You just carry on.
+- **12 badges for good habits**, listed below. None of them reward spending more or playing longer.
+
+<details>
+<summary><b>See all 12 badges</b></summary>
+
+| Badge                   | How to earn it                                             |
+| ----------------------- | ---------------------------------------------------------- |
+| **First Job**           | Give your first dollar a job.                              |
+| **Cents Perfect**       | Finish on exactly $0.00 with the Rest chip.                |
+| **Paid Yourself First** | Fill Savings before any Fun money.                         |
+| **20% Club**            | Put 20% or more into savings plus debt.                    |
+| **Debt Smasher**        | Fill Debt smash to its target.                             |
+| **Balanced Household**  | Split Household 50/50 with both partner tabs in the black. |
+| **Needs First**         | Keep needs at or under half of take-home.                  |
+| **Guilt-Free Fun**      | Fun money at 5 to 10%, with savings on track.              |
+| **Cat Tax Evader**      | Keep Cat tax under 3%. The cats will survive.              |
+| **Steady Hands**        | Check in 3 paydays in a row.                               |
+| **Rainy Day Fund**      | Save 3 months of bills over time.                          |
+| **Full Year**           | Check in 26 paydays.                                       |
+
+</details>
+
+## History and undo
+
+<table>
+  <tr>
+    <td width="40%" align="center">
+      <a href="https://angusfisher1.github.io/feed-the-jars/"><img src="docs/media/history.gif" alt="Opening History, undoing the $500 added to Cat tax, and seeing that jar go back to empty while the others stay the same." width="300"></a>
+    </td>
+    <td width="60%">
+      <p><b>Undo one change, not everything after it.</b> Here $500 comes back out of Cat tax and
+      the chip placed after it stays put.</p>
+      <p><b>See who did what.</b> In a shared household, each change shows who made it, and either
+      of you can undo it.</p>
+      <p><b>Look back at past paydays.</b> Every finished payday keeps its split, so you can see
+      whether savings is growing.</p>
+    </td>
+  </tr>
+</table>
 
 ## Share your split, not your salary
 
@@ -214,7 +332,7 @@ test:
 ```ts
 addChip(state, setup, 'household', 'groceries', '500'); // adds $500, plus $250 to each partner
 undoJar(state, 'partnerA', 'housing'); // only removes Partner A's own chips
-goblinQuip(summarize(state, setup, 'household')); // { id: 'doneProud', mood: 'happy', text: '...' }
+place(match, 'savings', '500'); // couples mode: one of this turn's three chips
 ```
 
 ## Run it locally
@@ -247,6 +365,9 @@ src/
 │   ├── money.ts       integer-cent parsing and formatting
 │   ├── config.ts      pools, jars, chips, sample setup
 │   ├── game.ts        add, mirror, undo, reset, totals
+│   ├── couples.ts     couples mode: turns, hearts, swaps, reveal
+│   ├── activity.ts    the change history and undoing one change
+│   ├── paydays.ts     past paydays and their splits
 │   ├── reactions.ts   the Budget Goblin's reaction engine
 │   ├── badges.ts      the 12 badges as pure predicates
 │   ├── streaks.ts     paycheck streaks and the payday reminder
@@ -254,7 +375,7 @@ src/
 │   └── storage.ts     versioned, validated localStorage
 ├── sync/            Optional accounts: Supabase client, household merge, sync hook
 ├── themes/          The other six characters: art, lines and colors, one folder each
-├── components/      Game, Jar, Chip, Goblin, Meter, Celebration, TrophyCase, Onboarding, ...
+├── components/      Game, Couples, Jar, Chip, Goblin, Meter, Celebration, TrophyCase, Onboarding, ...
 ├── styles/          design tokens (CSS + typed mirror)
 ├── kit/             dev-only /kit gallery of every component state
 └── audio.ts         tiny synthesized sound effects (off by default)
