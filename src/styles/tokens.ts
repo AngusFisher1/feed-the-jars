@@ -39,7 +39,7 @@ export const jarColor = {
 
 export const goblinColor = {
   body: '#8bc34a',
-  belly: '#9ccc65',
+  belly: '#b9de68',
   ears: '#7cb342',
   brows: '#33691e',
   tears: '#81d4fa',
@@ -49,6 +49,15 @@ export const goblinColor = {
   pupil: '#1b1b1b',
   tongue: '#e57373',
   knuckle: '#689f38',
+} as const;
+
+/** The goblin's shading and clothes. Other characters don't need these. */
+export const goblinTones = {
+  shade: '#5b9a4b',
+  deep: '#3f7a45',
+  innerEar: '#d98f73',
+  garter: '#8a3b3f',
+  garterShade: '#672c3c',
 } as const;
 
 export const font = {

@@ -289,10 +289,6 @@ html {
   gap: clamp(8px, 1.2vw, 16px);
 }
 
-.demo-jars .jar-body {
-  height: clamp(110px, 13vw, 170px);
-}
-
 .demo-jars .jar-name {
   font-size: clamp(13px, 1.2vw, 16px);
 }
@@ -769,9 +765,6 @@ html {
   .steps {
     grid-template-columns: minmax(0, 1fr);
   }
-  .demo-jars .jar-body {
-    height: 150px;
-  }
   .split li {
     padding: 12px 8px;
   }
@@ -801,9 +794,6 @@ html {
   .demo-goblin {
     justify-content: flex-start;
     min-height: 100px;
-  }
-  .demo-jars .jar-body {
-    height: 104px;
   }
   .split ul {
     flex-direction: column;

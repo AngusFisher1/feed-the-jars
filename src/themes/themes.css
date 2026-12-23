@@ -52,27 +52,8 @@
     width: calc(var(--size) * 0.0698);
     height: calc(var(--size) * 0.0698);
   }
-  .mini-chip,
-  .spill {
-    border: 1.5px solid rgba(255, 255, 255, 0.6);
-  }
-  .mini-chip {
-    position: relative;
-  }
-  .mini-chip::after,
-  .spill::after {
-    content: '';
-    position: absolute;
-    right: -1px;
-    top: -1px;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #fff;
-  }
   /* Lid: an airlock hatch with a grab handle and three rivets */
   .jar-lid {
-    position: relative;
     border-radius: 9px 9px 3px 3px;
   }
   .jar-lid::before {
@@ -140,24 +121,8 @@
     -webkit-mask: radial-gradient(circle closest-side, transparent 84%, #000 85%);
     mask: radial-gradient(circle closest-side, transparent 84%, #000 85%);
   }
-  .mini-chip,
-  .spill {
-    border: 1.5px solid rgba(255, 255, 255, 0.6);
-  }
-  .mini-chip {
-    position: relative;
-  }
-  .mini-chip::after,
-  .spill::after {
-    content: '';
-    position: absolute;
-    inset: 2.5px;
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    border-radius: 50%;
-  }
   /* Lid: a treasure chest with two straps and a clasp */
   .jar-lid {
-    position: relative;
     border-radius: 3px;
   }
   .jar-lid::before {
@@ -233,23 +198,8 @@
     -webkit-mask: radial-gradient(circle closest-side, transparent 86%, #000 87%);
     mask: radial-gradient(circle closest-side, transparent 86%, #000 87%);
   }
-  .mini-chip,
-  .spill {
-    border: 1.5px solid rgba(255, 255, 255, 0.55);
-  }
-  .mini-chip {
-    position: relative;
-  }
-  .mini-chip::after,
-  .spill::after {
-    content: '';
-    position: absolute;
-    inset: 4.5px;
-    background: rgba(255, 255, 255, 0.85);
-  }
   /* Lid: a flat panel with a big push button and vents */
   .jar-lid {
-    position: relative;
     border-radius: 3px;
   }
   .jar-lid::before {
@@ -320,22 +270,8 @@
   .chip-ring {
     border: calc(var(--size) * 0.055) dotted rgba(255, 255, 255, 0.72);
   }
-  .mini-chip,
-  .spill {
-    border: 2.5px dotted rgba(255, 255, 255, 0.8);
-  }
-  .mini-chip {
-    position: relative;
-  }
-  .mini-chip::after,
-  .spill::after {
-    content: '';
-    position: absolute;
-    display: none;
-  }
   /* Lid: a knitted hat with a pompom and ribbing */
   .jar-lid {
-    position: relative;
     border-radius: 10px 10px 3px 3px;
   }
   .jar-lid::before {
@@ -425,24 +361,8 @@
       50% 6%
     );
   }
-  .mini-chip,
-  .spill {
-    border: 1.5px solid rgba(255, 255, 255, 0.55);
-  }
-  .mini-chip {
-    position: relative;
-  }
-  .mini-chip::after,
-  .spill::after {
-    content: '';
-    position: absolute;
-    inset: 3px;
-    background: rgba(255, 255, 255, 0.8);
-    clip-path: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%);
-  }
   /* Lid: a cork knob over honey that runs down the glass */
   .jar-lid {
-    position: relative;
     z-index: 1;
     border-radius: 8px 8px 4px 4px;
   }
@@ -563,24 +483,8 @@
       radial-gradient(circle, transparent 28%, rgba(255, 255, 255, 0.7) 32% 58%, transparent 62%)
         30.9% 3.8% / 14% 14% no-repeat;
   }
-  .mini-chip,
-  .spill {
-    border: 1.5px solid rgba(255, 255, 255, 0.55);
-  }
-  .mini-chip {
-    position: relative;
-  }
-  .mini-chip::after,
-  .spill::after {
-    content: '';
-    position: absolute;
-    inset: 4px;
-    border: 1.5px solid rgba(255, 255, 255, 0.85);
-    border-radius: 50%;
-  }
   /* Lid: a ribbed seashell with a pearl on top */
   .jar-lid {
-    position: relative;
     border-radius: 3px;
   }
   .jar-lid::before {

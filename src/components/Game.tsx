@@ -369,7 +369,9 @@ export function Game({ data, update, account, onEditSetup, onCouples }: Props) {
               chips={jarChips(game, pool, jar.id)}
               total={summary.jars[jar.id]}
               pctText={formatTenths(percentTenths(summary.jars[jar.id], summary.total))}
+              target={jarTarget(jar.id, summary.total)}
               stage={jarStage(summary.jars[jar.id], jarTarget(jar.id, summary.total))}
+              closed={summary.total > 0 && rem === 0}
               receiving={!reducedMotion && receiving === jar.id}
               guide={tour === 2 && jar.id === TOUR_JAR}
               canAdd={canAdd}

@@ -7,7 +7,7 @@ import { BADGES } from '../logic/badges';
 import type { EarnedBadges } from '../logic/badges';
 import { CHIPS, JARS, chipDef } from '../logic/config';
 import type { JarId } from '../logic/config';
-import { spillChips } from '../logic/progress';
+import { layOut, pileUp } from '../logic/pile';
 import type { JarStage } from '../logic/progress';
 import { toTenths } from '../logic/share';
 import { streakState } from '../logic/streaks';
@@ -180,11 +180,15 @@ function ChipsRow() {
 
 /* ---------- 02 Jars ---------- */
 
-const COIN_COLORS = ['1k', '500', '100', '25', '100', '500', '1k', '100'] as const;
-const coins = (n: number) =>
-  Array.from({ length: n }, (_, i) => (
-    <MiniChip key={i} def={chipDef(COIN_COLORS[i % COIN_COLORS.length]!)} />
-  ));
+const COIN_KINDS = ['1k', '500', '100', '25', '100', '500', '1k', '100'] as const;
+/** Sample chips that fill a jar to a share of a $1,000 target. */
+const coins = (share: number) =>
+  Array.from({ length: Math.round(share * 20) }, (_, id) => ({
+    id,
+    value: 5_000,
+    kind: COIN_KINDS[id % COIN_KINDS.length]!,
+  }));
+const coinPile = (share: number) => pileUp(coins(share), 100_000, share > 1.25).pieces;
 
 const JAR_STATES: {
   title: string;
@@ -206,23 +210,23 @@ const JAR_STATES: {
     title: 'Receiving',
     desc: 'Chip falls in; jar dips 2px on impact.',
     stage: 'started',
-    n: 6,
+    n: 0.15,
     receiving: true,
   },
   {
     title: '25% full',
     desc: 'Stage art swaps at each quarter of the soft target.',
     stage: 'q1',
-    n: 10,
+    n: 0.25,
   },
-  { title: '50% full', desc: 'Halfway. Goblin may glance over.', stage: 'q2', n: 20 },
-  { title: '75% full', desc: 'Rim warms toward the lid color.', stage: 'q3', n: 30 },
-  { title: '100% full', desc: 'Gold rim, lid sparkle, one shine pass.', stage: 'full', n: 40 },
+  { title: '50% full', desc: 'Halfway. Goblin may glance over.', stage: 'q2', n: 0.5 },
+  { title: '75% full', desc: 'Rim warms toward the lid color.', stage: 'q3', n: 0.75 },
+  { title: '100% full', desc: 'Rim takes the lid color, one shine pass.', stage: 'full', n: 1 },
   {
     title: 'Overflowing',
     desc: 'Chips tip over the rim. Funny, not a penalty.',
     stage: 'overflow',
-    n: 45,
+    n: 1.3,
   },
 ];
 
@@ -237,36 +241,28 @@ function JarsRow() {
     >
       <Panel label="States · body 130 x 200, lid 70%">
         <div className="kit-grid kit-cols-8">
-          {JAR_STATES.map((s) => {
-            const { inside, spilled } = spillChips(s.stage, coins(s.n));
-            return (
-              <div key={s.title} className="kit-cell kit-center">
-                <div className="kit-jar">
-                  <JarGlass
-                    jar={savings}
-                    stage={s.stage}
-                    glow={s.glow}
-                    receiving={s.receiving}
-                    spill={spilled}
-                    falling={s.receiving ? chipColor['100'] : undefined}
-                  >
-                    {s.n === 0 ? <span className="jar-empty">drop chips here</span> : inside}
-                  </JarGlass>
-                </div>
-                <Caption title={s.title}>{s.desc}</Caption>
+          {JAR_STATES.map((s) => (
+            <div key={s.title} className="kit-cell kit-center">
+              <div className="kit-jar">
+                <JarGlass
+                  jar={savings}
+                  stage={s.stage}
+                  pieces={coinPile(s.n)}
+                  glow={s.glow}
+                  receiving={s.receiving}
+                />
               </div>
-            );
-          })}
+              <Caption title={s.title}>{s.desc}</Caption>
+            </div>
+          ))}
         </div>
       </Panel>
-      <Panel label="Every lid, 75% full">
+      <Panel label="Every lid, budget finished">
         <div className="kit-grid kit-cols-8">
           {JARS.map((j) => (
             <div key={j.id} className="kit-cell kit-center">
               <div className="kit-jar">
-                <JarGlass jar={j} stage="q3">
-                  {coins(30)}
-                </JarGlass>
+                <JarGlass jar={j} stage="q3" pieces={coinPile(0.75)} closed />
               </div>
               <Caption title={j.name}>aim {j.target}%</Caption>
             </div>
@@ -575,10 +571,13 @@ function TourFrame({ step }: { step: 1 | 2 | 3 }) {
           <JarGlass
             jar={JARS.find((j) => j.id === id)!}
             stage={step === 3 && id === 'groceries' ? 'started' : 'empty'}
+            pieces={
+              step === 3 && id === 'groceries'
+                ? layOut([{ id: 0, kind: '100' as const }]).pieces
+                : []
+            }
             glow={step === 2 && id === 'groceries'}
-          >
-            {step === 3 && id === 'groceries' && <MiniChip def={chipDef('100')} />}
-          </JarGlass>
+          />
         </div>
       ))}
       {step === 1 && (

@@ -98,6 +98,8 @@ export function Demo() {
                 chips={chips}
                 total={total}
                 pctText={formatTenths(percentTenths(total, DEMO_TOTAL))}
+                target={jarTarget(jar.id, DEMO_TOTAL)}
+                closed={left === 0}
                 stage={jarStage(total, jarTarget(jar.id, DEMO_TOTAL))}
                 canAdd={chosen !== null}
                 canUndo={chips.length > 0}

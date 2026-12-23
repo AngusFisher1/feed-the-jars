@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { JARS } from './config';
-import {
-  crossedTarget,
-  jarStage,
-  jarTarget,
-  meterState,
-  shouldNudge,
-  spillChips,
-} from './progress';
+import { crossedTarget, jarStage, jarTarget, meterState, shouldNudge } from './progress';
 
 describe('jar stages', () => {
   it('soft targets add up to 100%', () => {
@@ -30,17 +23,6 @@ describe('jar stages', () => {
 
   it('a jar with no target is full as soon as it has anything', () => {
     expect(jarStage(1, 0)).toBe('full');
-  });
-
-  it('spills only real chips, and keeps the newest and at least half in the jar', () => {
-    expect(spillChips('full', [1, 2, 3, 4])).toEqual({ inside: [1, 2, 3, 4], spilled: [] });
-    expect(spillChips('overflow', [1])).toEqual({ inside: [1], spilled: [] });
-    expect(spillChips('overflow', [1, 2])).toEqual({ inside: [2], spilled: [1] });
-    expect(spillChips('overflow', [1, 2, 3, 4])).toEqual({ inside: [1, 4], spilled: [2, 3] });
-    const many = Array.from({ length: 40 }, (_, i) => i);
-    const { inside, spilled } = spillChips('overflow', many);
-    expect(spilled).toHaveLength(5);
-    expect([...inside, ...spilled].sort((a, b) => a - b)).toEqual(many);
   });
 
   it('detects crossing the target only once', () => {

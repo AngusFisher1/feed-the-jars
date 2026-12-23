@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import type { ChipDef, ChipKind } from '../logic/config';
 import { isChipEnabled } from '../logic/game';
 import { formatCents } from '../logic/money';
+import { ClayChip } from './ClayChip';
 
 /** Kit row 02. `hover` is also reached through CSS :hover on a tray chip; the rest are set by the game. */
 export type ChipState =
@@ -52,27 +53,26 @@ export function ChipView({ def, state = 'idle', size, sub, pulse = false }: Chip
   );
 }
 
-/** The 18px chip inside a jar. Mirrored Household chips render at 0.55 opacity. */
+/** A small chip lying down, for keys and clues. Jars draw their own pile of these. */
 export function MiniChip({
   def,
   mirror = false,
-  fresh = false,
   solid = false,
-  title,
 }: {
   def: ChipDef;
-  /** Solid edge instead of dashed: marks the second player's chips in couples mode. */
-  solid?: boolean;
+  /** Half of a Household chip: faded. */
   mirror?: boolean;
-  fresh?: boolean;
-  title?: string;
+  /** Plain white rim: marks the second player's chips in couples mode. */
+  solid?: boolean;
 }) {
   return (
-    <span
-      className={`mini-chip${mirror ? ' is-mirror' : ''}${fresh ? ' is-new' : ''}${solid ? ' is-solid' : ''}`}
-      style={{ '--chip-bg': def.bg } as CSSProperties}
-      title={title}
-    />
+    <svg
+      className={`mini-chip${mirror ? ' is-mirror' : ''}`}
+      viewBox="-18 -10 36 26"
+      aria-hidden="true"
+    >
+      <ClayChip color={def.bg} plain={solid} />
+    </svg>
   );
 }
 
