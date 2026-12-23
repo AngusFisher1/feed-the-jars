@@ -57,6 +57,8 @@ export interface Reaction {
   mood: GoblinMood;
   bubble: BubbleStyle;
   line: string;
+  /** Which of the trigger's lines this is; null for the mirroring line, which isn't in the list. */
+  pick: number | null;
   /** Drop id this reaction answered; a new drop re-rolls the line. */
   eventId: number | null;
   /** A jar the line suggests feeding next. */
@@ -287,7 +289,8 @@ export function standingAdvice(advice: JarId | null, lastDrop: DropEvent | null)
 
 /**
  * Map game state to what the character shows. Keeps the previous line while the trigger, drop
- * and character are unchanged; otherwise picks a random line for the trigger, never the one just shown.
+ * and character are unchanged, with its amounts brought up to date (a tab switch, an undo or a
+ * synced change can move them); otherwise picks a random line for the trigger, never the one just shown.
  */
 export function react(
   input: ReactionInput,
@@ -297,10 +300,6 @@ export function react(
 ): Reaction {
   const trigger = chooseTrigger(input);
   const eventId = input.lastDrop?.id ?? null;
-  if (prev && prev.trigger === trigger && prev.eventId === eventId && prev.voice === voice.id) {
-    return prev;
-  }
-
   const def = TRIGGERS[trigger];
   const { summary: s, lastDrop } = input;
   const ctx: LineCtx = {
@@ -309,18 +308,24 @@ export function react(
     jar: JARS.find((j) => j.id === lastDrop?.jar)?.name ?? 'That jar',
     noun: lastDrop ? NOUNS[lastDrop.jar] : 'new',
   };
-  if (trigger === 'overBudget' && input.fromMirroring) {
-    return {
-      trigger,
-      mood: def.mood,
-      bubble: def.bubble,
-      line: `Household chips pushed this tab ${ctx.over} into the red. Somebody is covering more than half.`,
-      eventId,
-      advice: null,
-      voice: voice.id,
-    };
+  const mirrored = trigger === 'overBudget' && input.fromMirroring;
+  const lines = mirrored
+    ? [
+        `Household chips pushed this tab ${ctx.over} into the red. Somebody is covering more than half.`,
+      ]
+    : voice.lines[trigger].map((l) => l(ctx));
+
+  if (
+    prev &&
+    prev.trigger === trigger &&
+    prev.eventId === eventId &&
+    prev.voice === voice.id &&
+    (prev.pick === null) === mirrored
+  ) {
+    const line = lines[prev.pick ?? 0]!;
+    return line === prev.line ? prev : { ...prev, line };
   }
-  const lines = voice.lines[trigger].map((l) => l(ctx));
+
   const fresh = lines.filter((l) => l !== prev?.line);
   const pool = fresh.length > 0 ? fresh : lines;
   const line = pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))]!;
@@ -329,8 +334,9 @@ export function react(
     mood: def.mood,
     bubble: def.bubble,
     line,
+    pick: mirrored ? null : lines.indexOf(line),
     eventId,
-    advice: def.advice ?? null,
+    advice: mirrored ? null : (def.advice ?? null),
     voice: voice.id,
   };
 }

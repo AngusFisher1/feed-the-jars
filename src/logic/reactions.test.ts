@@ -103,6 +103,25 @@ describe('react', () => {
     expect(react(input(), first, () => 0)).toBe(first);
   });
 
+  it('keeps its sentence but updates the amount when the numbers change', () => {
+    const first = react(input(), null, () => 0);
+    expect(first.line).toContain('$700.00');
+    const other = summary(TOTAL, { housing: 20_000 });
+    const next = react(input({ summary: other }), first, () => 0.9);
+    expect(next.line).toBe(first.line.replace('$700.00', '$800.00'));
+  });
+
+  it('updates the overspend, and swaps wording when mirroring stops being the cause', () => {
+    const over = (n: number) => summary(TOTAL, { housing: TOTAL + n });
+    const a = react(input({ summary: over(5_000), fromMirroring: true }), null, () => 0);
+    const b = react(input({ summary: over(8_000), fromMirroring: true }), a, () => 0);
+    expect(b.line).toContain('pushed this tab $80.00');
+    const c = react(input({ summary: over(8_000) }), b, () => 0);
+    expect(c.line).toBe(
+      TRIGGERS.overBudget.lines[0]!({ left: '', over: '$80.00', jar: '', noun: '' }),
+    );
+  });
+
   it('never repeats a line twice in a row for a new event', () => {
     let prev = react(input({ lastDrop: drop({ id: 1 }) }), null);
     for (let id = 2; id < 200; id++) {
