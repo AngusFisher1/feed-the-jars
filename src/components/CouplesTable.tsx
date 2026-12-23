@@ -9,6 +9,8 @@ import { usePhone, useReducedMotion } from '../hooks/useReducedMotion';
 import { CHIPS, JARS, JAR_IDS, chipDef } from '../logic/config';
 import type { ChipKind, JarDef, JarId } from '../logic/config';
 import {
+  CHIPS_PER_TURN,
+  SWAPS,
   WISHES,
   canEndTurn,
   canHeart,
@@ -66,6 +68,51 @@ function MoveIcon() {
         strokeLinejoin="round"
       />
     </svg>
+  );
+}
+
+/** What the player can still do, how many of each are left, and what each one is for. */
+function TurnBudget({ match: m, them }: { match: Match; them: string }) {
+  const empty = left(m) === 0;
+  const items = [
+    {
+      one: 'chip',
+      left: empty ? 0 : chipsLeft(m),
+      of: CHIPS_PER_TURN,
+      icon: <span className="pip-chip" />,
+      about: empty ? 'The pile is empty.' : `Place 1 to ${CHIPS_PER_TURN} in any jars, then pass.`,
+    },
+    {
+      one: 'heart',
+      left: WISHES - m.hearts[m.turn].length,
+      of: WISHES,
+      icon: <HeartIcon />,
+      about: `Your guesses. Tap the heart under a jar you think ${them} picked.`,
+    },
+    {
+      one: 'swap',
+      left: m.swaps[m.turn],
+      of: SWAPS,
+      icon: <MoveIcon />,
+      about: `Tap the arrows to move one of ${them}’s chips to another jar. ${SWAPS} per game.`,
+    },
+  ];
+  return (
+    <ul className="turn-budget" aria-label="What you have left">
+      {items.map((x) => (
+        <li key={x.one}>
+          <span className="pips" aria-hidden="true">
+            {Array.from({ length: x.of }, (_, i) => (
+              <span key={i} className="pip" data-used={i >= x.left || undefined}>
+                {x.icon}
+              </span>
+            ))}
+          </span>
+          <b>{count(x.left, x.one)} left</b>
+          <span className="turn-about">{x.about}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -145,12 +192,24 @@ export function CouplesTable({ match: m, names, sound, onChange, heading }: Tabl
         {heading}
         <div className="top-row">
           <section className="panel bank" aria-label="Unemployed dollars and chips">
+            {!together && <TurnBudget match={m} them={them} />}
             <div className="bank-numbers">
               <Meter allocated={m.total - rem} total={m.total}>
                 of {formatCents(m.total)}
               </Meter>
             </div>
             <div className="chip-tray" role="group" aria-label="Chips">
+              {!together && (
+                <div className="tray-left" aria-hidden="true">
+                  <span>{count(rem === 0 ? 0 : chipsLeft(m), 'chip')} left</span>
+                  <span>
+                    <HeartIcon /> {count(heartsLeft, 'heart')}
+                  </span>
+                  <span>
+                    <MoveIcon /> {count(m.swaps[me], 'swap')}
+                  </span>
+                </div>
+              )}
               {CHIPS.map((def) => (
                 <TrayChip
                   key={def.kind}
@@ -199,41 +258,25 @@ export function CouplesTable({ match: m, names, sound, onChange, heading }: Tabl
                   >
                     Undo
                   </button>
+                  <button
+                    type="button"
+                    className="btn btn-quiet"
+                    aria-expanded={peek}
+                    onClick={() => setPeek((p) => !p)}
+                  >
+                    {peek ? 'Hide my secret jars' : 'My secret jars'}
+                  </button>
+                  {peek && (
+                    <p className="peek" role="status">
+                      {m.wishes[me].map(jarName).join(' and ')}
+                    </p>
+                  )}
                 </>
               )}
             </div>
           </section>
           <GoblinPanel mood={mood} bubble="normal" text={line} />
         </div>
-
-        {!together && (
-          <div className="turn-strip">
-            <ul className="turn-left" aria-label="Left to use">
-              <li>
-                <b>{count(chipsLeft(m), 'chip')}</b> this turn
-              </li>
-              <li>
-                <HeartIcon /> <b>{count(heartsLeft, 'heart')}</b>
-              </li>
-              <li>
-                <MoveIcon /> <b>{count(m.swaps[me], 'swap')}</b>
-              </li>
-            </ul>
-            <button
-              type="button"
-              className="btn btn-quiet"
-              aria-expanded={peek}
-              onClick={() => setPeek((p) => !p)}
-            >
-              {peek ? 'Hide my secret jars' : 'My secret jars'}
-            </button>
-            {peek && (
-              <p className="peek" role="status">
-                {m.wishes[me].map(jarName).join(' and ')}
-              </p>
-            )}
-          </div>
-        )}
 
         <div className="jars">
           {JARS.map((jar) => (

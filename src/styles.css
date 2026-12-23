@@ -2492,6 +2492,26 @@ legend {
   font-size: clamp(28px, 5vw, 38px);
 }
 
+/* Same size and lined up, on every couples screen */
+.couples-card .setup-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+}
+
+.couples-card .setup-actions .btn {
+  height: auto;
+  min-height: 56px;
+  padding: 8px 16px;
+  font-size: 18px;
+  white-space: normal;
+}
+
+.couples-card .setup-actions .btn-quiet {
+  border: 2px solid color-mix(in srgb, var(--cream) 60%, transparent);
+  background: transparent;
+}
+
 .couples-top {
   align-items: center;
   flex-wrap: nowrap;
@@ -2576,20 +2596,71 @@ legend {
   flex-wrap: wrap;
 }
 
-.turn-strip {
-  display: flex;
-  align-items: center;
-  gap: 10px 20px;
-  flex-wrap: wrap;
-}
-
-.turn-left {
-  display: flex;
-  gap: 8px 20px;
-  flex-wrap: wrap;
+/* Chips, hearts and swaps left, above the chips */
+.turn-budget {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.turn-budget li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px;
+  border-radius: var(--r-button);
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.turn-budget b {
+  font-family: var(--font-head);
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.turn-about {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.pips {
+  display: flex;
+  gap: 6px;
+  color: var(--gold);
+}
+
+.pip {
+  display: flex;
+}
+
+.pip .heart-icon,
+.pip-chip {
+  width: 26px;
+  height: 26px;
+}
+
+.pip-chip {
+  border: 3px dashed var(--felt-deep);
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 2px currentColor;
+  transform: scale(0.85);
+}
+
+.pip[data-used] {
+  color: var(--cream);
+  opacity: 0.25;
+}
+
+.tray-left {
+  display: none; /* phones only: the chips are pinned there, away from the panel above */
 }
 
 .peek {
@@ -2742,8 +2813,46 @@ legend {
     text-align: center;
     align-items: center;
   }
-  .pass-card .setup-actions {
-    flex-direction: column;
-    align-items: center;
+  .couples-card .setup-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .turn-budget {
+    gap: 6px;
+  }
+  .turn-budget li {
+    padding: 10px 8px;
+  }
+  .turn-budget b {
+    font-size: 15px;
+  }
+  .turn-about {
+    font-size: 12px;
+  }
+  .pip .heart-icon,
+  .pip-chip {
+    width: 22px;
+    height: 22px;
+  }
+  .couples-table {
+    padding-bottom: calc(136px + env(safe-area-inset-bottom));
+  }
+  /* The goblin goes below the jars, so the panel above doesn't push them off the screen */
+  .couples-table .top-row {
+    display: contents;
+  }
+  .couples-table .goblin {
+    order: 1;
+  }
+  .couples-table .chip-tray {
+    flex-wrap: wrap;
+    row-gap: 12px;
+    padding-top: 10px;
+  }
+  .tray-left {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    font-size: 14px;
+    font-weight: 700;
   }
 }
