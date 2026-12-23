@@ -101,9 +101,9 @@ which two jars matter most to each other. Open **Couples mode** from the main sc
     <td width="33%" align="center"><b>3. Reveal and sign</b></td>
   </tr>
   <tr>
-    <td align="center"><a href="https://angusfisher1.github.io/feed-the-jars/"><img src="docs/media/couples-secrets.gif" alt="Partner A secretly picks Savings and Fun money, passes the phone, and Partner B picks Debt smash and Cat tax." width="260"></a></td>
-    <td align="center"><a href="https://angusfisher1.github.io/feed-the-jars/"><img src="docs/media/couples-turn.gif" alt="Partner A places three chips and puts a heart on Debt smash, then passes. Partner B sees a recap and swaps one of the chips into another jar." width="260"></a></td>
-    <td align="center"><a href="https://angusfisher1.github.io/feed-the-jars/"><img src="docs/media/couples-reveal.gif" alt="The last heart is placed, the reveal shows three of four secret jars found, both partners sign, and confetti falls." width="260"></a></td>
+    <td align="center"><a href="https://angusfisher1.github.io/feed-the-jars/"><img src="docs/media/couples-secrets.gif" alt="Partner A secretly picks Savings and Fun money, passes the phone, and Partner B picks Debt smash and Cat tax." width="240"></a></td>
+    <td align="center"><a href="https://angusfisher1.github.io/feed-the-jars/"><img src="docs/media/couples-turn.gif" alt="Partner A places three chips and puts a heart on Debt smash, then passes. Partner B sees a recap and swaps one of the chips into another jar." width="240"></a></td>
+    <td align="center"><a href="https://angusfisher1.github.io/feed-the-jars/"><img src="docs/media/couples-reveal.gif" alt="The last heart is placed, the reveal shows three of four secret jars found, both partners sign, and confetti falls." width="240"></a></td>
   </tr>
   <tr>
     <td valign="top">Each of you privately chooses the <b>two jars</b> that matter most to you this payday.</td>
