@@ -1,10 +1,11 @@
 import { useDroppable } from '@dnd-kit/core';
 import { forwardRef } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { CHIPS, chipDef } from '../logic/config';
+import { chipDef } from '../logic/config';
 import type { JarDef } from '../logic/config';
 import type { ChipEntry } from '../logic/game';
 import { formatCents, formatCentsShort } from '../logic/money';
+import { SPILL_MAX, spillChips } from '../logic/progress';
 import type { JarStage } from '../logic/progress';
 import { MiniChip } from './Chip';
 
@@ -19,12 +20,14 @@ interface JarGlassProps {
   receiving?: boolean;
   /** Show a chip mid-fall above the lid (static "receiving" frame in /kit). */
   falling?: string;
+  /** Chips lying on and around the jar once it overflows (see spillChips). */
+  spill?: ReactNode[];
   children?: ReactNode;
 }
 
 /** Lid + glass in every kit state (row 03). Purely visual; the game wraps it with drop handling. */
 export const JarGlass = forwardRef<HTMLDivElement, JarGlassProps>(function JarGlass(
-  { jar, stage, glow = false, receiving = false, falling, children },
+  { jar, stage, glow = false, receiving = false, falling, spill, children },
   ref,
 ) {
   const sparkle = stage === 'full' || stage === 'overflow';
@@ -56,41 +59,16 @@ export const JarGlass = forwardRef<HTMLDivElement, JarGlassProps>(function JarGl
             />
           </svg>
         )}
-        {stage === 'overflow' && (
-          <>
-            <span
-              className="spill spill-a"
-              style={{ '--chip-bg': CHIPS[0]!.bg } as CSSProperties}
-            />
-            <span
-              className="spill spill-b"
-              style={{ '--chip-bg': CHIPS[1]!.bg } as CSSProperties}
-            />
-            <span
-              className="spill spill-c"
-              style={{ '--chip-bg': CHIPS[3]!.bg } as CSSProperties}
-            />
-          </>
-        )}
       </div>
       <div className="jar-lid" aria-hidden="true" />
       <div ref={ref} className="jar-body">
         {children}
       </div>
-      {stage === 'overflow' && (
-        <>
-          <span
-            className="spill spill-d"
-            aria-hidden="true"
-            style={{ '--chip-bg': CHIPS[2]!.bg } as CSSProperties}
-          />
-          <span
-            className="spill spill-e"
-            aria-hidden="true"
-            style={{ '--chip-bg': CHIPS[4]!.bg } as CSSProperties}
-          />
-        </>
-      )}
+      {spill?.slice(0, SPILL_MAX).map((chip, i) => (
+        <span key={i} className={`spill spill-${i + 1}`} aria-hidden="true">
+          {chip}
+        </span>
+      ))}
     </div>
   );
 });
@@ -125,8 +103,18 @@ export function Jar({
   onUndo,
 }: JarProps) {
   const { setNodeRef, isOver } = useDroppable({ id: jar.id });
-  const shown = chips.slice(0, MAX_VISIBLE_CHIPS);
-  const hidden = chips.length - shown.length;
+  const { inside, spilled } = spillChips(stage, chips);
+  const shown = inside.slice(0, MAX_VISIBLE_CHIPS);
+  const hidden = inside.length - shown.length;
+  const chip = (c: ChipEntry) => (
+    <MiniChip
+      key={c.id}
+      def={chipDef(c.kind)}
+      mirror={c.source === 'mirror'}
+      fresh={bounceFrom !== null && c.id >= bounceFrom}
+      title={`${formatCents(c.value)}${c.source === 'mirror' ? ' (half of a Household chip)' : ''}`}
+    />
+  );
   return (
     <section
       className="jar"
@@ -155,16 +143,9 @@ export function Jar({
           stage={stage}
           glow={isOver || guide}
           receiving={receiving}
+          spill={spilled.map(chip)}
         >
-          {shown.map((c) => (
-            <MiniChip
-              key={c.id}
-              def={chipDef(c.kind)}
-              mirror={c.source === 'mirror'}
-              fresh={bounceFrom !== null && c.id >= bounceFrom}
-              title={`${formatCents(c.value)}${c.source === 'mirror' ? ' (half of a Household chip)' : ''}`}
-            />
-          ))}
+          {shown.map(chip)}
           {chips.length === 0 && <span className="jar-empty">drop chips here</span>}
         </JarGlass>
       </div>

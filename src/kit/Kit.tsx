@@ -7,6 +7,7 @@ import { BADGES } from '../logic/badges';
 import type { EarnedBadges } from '../logic/badges';
 import { CHIPS, JARS, chipDef } from '../logic/config';
 import type { JarId } from '../logic/config';
+import { spillChips } from '../logic/progress';
 import type { JarStage } from '../logic/progress';
 import { toTenths } from '../logic/share';
 import { streakState } from '../logic/streaks';
@@ -236,22 +237,26 @@ function JarsRow() {
     >
       <Panel label="States · body 130 x 200, lid 70%">
         <div className="kit-grid kit-cols-8">
-          {JAR_STATES.map((s) => (
-            <div key={s.title} className="kit-cell kit-center">
-              <div className="kit-jar">
-                <JarGlass
-                  jar={savings}
-                  stage={s.stage}
-                  glow={s.glow}
-                  receiving={s.receiving}
-                  falling={s.receiving ? chipColor['100'] : undefined}
-                >
-                  {s.n === 0 ? <span className="jar-empty">drop chips here</span> : coins(s.n)}
-                </JarGlass>
+          {JAR_STATES.map((s) => {
+            const { inside, spilled } = spillChips(s.stage, coins(s.n));
+            return (
+              <div key={s.title} className="kit-cell kit-center">
+                <div className="kit-jar">
+                  <JarGlass
+                    jar={savings}
+                    stage={s.stage}
+                    glow={s.glow}
+                    receiving={s.receiving}
+                    spill={spilled}
+                    falling={s.receiving ? chipColor['100'] : undefined}
+                  >
+                    {s.n === 0 ? <span className="jar-empty">drop chips here</span> : inside}
+                  </JarGlass>
+                </div>
+                <Caption title={s.title}>{s.desc}</Caption>
               </div>
-              <Caption title={s.title}>{s.desc}</Caption>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </Panel>
       <Panel label="Every lid, 75% full">

@@ -74,7 +74,6 @@ button:disabled {
 /* ---------- Game layout ---------- */
 
 .game {
-  overflow-x: clip; /* an overflowing jar's shine slides past the edge and would widen the page */
   max-width: 1400px;
   margin: 0 auto;
   padding: 32px 40px 40px;
@@ -735,20 +734,22 @@ button:disabled {
   content: '';
   position: absolute;
   inset: 0;
+  border-radius: inherit;
   background: linear-gradient(
-    115deg,
-    transparent 30%,
-    rgba(255, 255, 255, 0.35) 45%,
-    transparent 60%
-  );
-  transform: translateX(120%);
+      115deg,
+      transparent 45%,
+      rgba(255, 255, 255, 0.35) 50%,
+      transparent 55%
+    )
+    0 0 / 400% 100% no-repeat;
   animation: jar-shine var(--dur-badge) var(--ease-out) both;
   pointer-events: none;
 }
 
+/* The light moves inside its box, so it can't leave the jar, and it ends out of sight. */
 @keyframes jar-shine {
   from {
-    transform: translateX(-120%);
+    background-position: 100% 0;
   }
 }
 
@@ -770,37 +771,33 @@ button:disabled {
 
 .spill {
   position: absolute;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--chip-bg);
-  border: 2px dashed rgba(255, 255, 255, 0.6);
+  display: flex;
 }
 
-.spill-a {
-  left: 11%;
-  top: 20px;
-}
-
-.spill-b {
+/* Two on the lid, then two on the table beside the jar, then one more on the lid. */
+.spill-1 {
   left: 26%;
-  top: 12px;
+  top: 10px;
 }
 
-.spill-c {
-  right: 17%;
-  top: 18px;
-}
-
-.spill-d {
-  left: -10px;
-  bottom: 40px;
-  transform: rotate(-30deg);
-}
-
-.spill-e {
+.spill-2 {
   right: -8px;
-  bottom: 6px;
+  bottom: 2px;
+}
+
+.spill-3 {
+  right: 20%;
+  top: 10px;
+}
+
+.spill-4 {
+  left: -8px;
+  bottom: 2px;
+}
+
+.spill-5 {
+  left: 45%;
+  top: 9px;
 }
 
 .mini-chip {
@@ -1536,13 +1533,14 @@ legend {
   content: '';
   position: absolute;
   inset: 0;
+  border-radius: inherit;
   background: linear-gradient(
-    115deg,
-    transparent 35%,
-    rgba(255, 255, 255, 0.6) 50%,
-    transparent 65%
-  );
-  transform: translateX(120%);
+      115deg,
+      transparent 45%,
+      rgba(255, 255, 255, 0.6) 50%,
+      transparent 55%
+    )
+    0 0 / 400% 100% no-repeat;
   animation: jar-shine var(--dur-badge) var(--ease-out) calc(var(--delay-card) + var(--dur-badge))
     both;
 }

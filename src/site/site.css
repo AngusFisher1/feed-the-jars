@@ -69,11 +69,6 @@ html {
   top: 12px;
 }
 
-/* An overflowing jar's shine slides past the edge and would widen the page */
-.site main {
-  overflow-x: clip;
-}
-
 /* Buttons that lead into the game */
 .cta {
   display: inline-flex;

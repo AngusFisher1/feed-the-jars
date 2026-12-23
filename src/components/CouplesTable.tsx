@@ -33,7 +33,7 @@ import {
 import type { Match } from '../logic/couples';
 import { formatTenths, percentTenths } from '../logic/game';
 import { formatCents, formatCentsShort } from '../logic/money';
-import { jarStage, jarTarget } from '../logic/progress';
+import { jarStage, jarTarget, spillChips } from '../logic/progress';
 import { ChipView, MiniChip, TrayChip } from './Chip';
 import { GoblinPanel } from './Goblin';
 import { JarGlass, MAX_VISIBLE_CHIPS } from './Jar';
@@ -392,7 +392,18 @@ function CouplesJar({
 }: CouplesJarProps) {
   const { setNodeRef, isOver } = useDroppable({ id: jar.id });
   const chips = m.chips.filter((c) => c.jar === jar.id);
-  const hidden = Math.max(0, chips.length - MAX_VISIBLE_CHIPS);
+  const stage = jarStage(total, jarTarget(jar.id, m.total));
+  const { inside, spilled } = spillChips(stage, chips);
+  const hidden = Math.max(0, inside.length - MAX_VISIBLE_CHIPS);
+  const chip = (c: (typeof chips)[number]) => (
+    <MiniChip
+      key={c.id}
+      def={chipDef(c.kind)}
+      solid={c.by === 1}
+      fresh={freshFrom !== null && c.id >= freshFrom}
+      title={`${formatCents(c.value)}${c.by === null ? '' : `, from ${names[c.by]}`}`}
+    />
+  );
   const together = m.phase === 'adjust';
   const them = names[other(m.turn)];
   const hearts = visibleHearts(m, jar.id);
@@ -423,18 +434,11 @@ function CouplesJar({
         <JarGlass
           ref={setNodeRef}
           jar={jar}
-          stage={jarStage(total, jarTarget(jar.id, m.total))}
+          stage={stage}
           glow={isOver || source}
+          spill={spilled.map(chip)}
         >
-          {chips.slice(0, MAX_VISIBLE_CHIPS).map((c) => (
-            <MiniChip
-              key={c.id}
-              def={chipDef(c.kind)}
-              solid={c.by === 1}
-              fresh={freshFrom !== null && c.id >= freshFrom}
-              title={`${formatCents(c.value)}${c.by === null ? '' : `, from ${names[c.by]}`}`}
-            />
-          ))}
+          {inside.slice(0, MAX_VISIBLE_CHIPS).map(chip)}
           {chips.length === 0 && <span className="jar-empty">drop chips here</span>}
         </JarGlass>
       </div>

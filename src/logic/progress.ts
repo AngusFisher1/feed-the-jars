@@ -26,6 +26,23 @@ export function jarStage(amount: Cents, target: Cents): JarStage {
   return 'started';
 }
 
+export const SPILL_MAX = 5;
+
+/**
+ * Which chips lie around an overflowing jar instead of in it. They come out of the real pile, so
+ * the table never shows a chip nobody played. At least half stay in, along with the newest, which
+ * is still landing.
+ */
+export function spillChips<T>(stage: JarStage, chips: T[]): { inside: T[]; spilled: T[] } {
+  const n = stage === 'overflow' ? Math.min(SPILL_MAX, Math.floor(chips.length / 2)) : 0;
+  if (n === 0) return { inside: chips, spilled: [] };
+  const end = chips.length - 1;
+  return {
+    inside: [...chips.slice(0, end - n), ...chips.slice(end)],
+    spilled: chips.slice(end - n, end),
+  };
+}
+
 /** True when a drop moved a jar from below its target to at or above it. */
 export function crossedTarget(before: Cents, after: Cents, target: Cents): boolean {
   return target > 0 && before < target && after >= target;
