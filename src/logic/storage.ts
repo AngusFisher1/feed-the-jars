@@ -14,6 +14,8 @@ import { isCents } from './money';
 import { parsePaydays } from './paydays';
 import type { Payday } from './paydays';
 import { isDay } from './streaks';
+import { parseLastWeeks } from './wildWeeks';
+import type { LastWeeks } from './wildWeeks';
 
 export const STORAGE_KEY = 'feed-the-jars:v1';
 /** Where the sync base lived before it moved into the save. Read once, then removed. */
@@ -72,6 +74,8 @@ export interface SavedData {
   sync: SyncBase | null;
   /** A couples game in progress. Stays on this device: it holds both players' secret picks. */
   couples: Match | null;
+  /** The last Two wild weeks played, to try again. Stays on this device. */
+  wild: LastWeeks | null;
 }
 
 export function defaultSaved(): SavedData {
@@ -91,6 +95,7 @@ export function defaultSaved(): SavedData {
     paydays: [],
     sync: null,
     couples: null,
+    wild: null,
   };
 }
 
@@ -207,6 +212,7 @@ export function parseSaved(raw: string | null): SavedData {
       paydays: parsePaydays(d.paydays),
       sync: parseSyncBase(d.sync),
       couples: parseMatch(d.couples),
+      wild: parseLastWeeks(d.wild),
     };
   } catch {
     return fallback;
@@ -231,18 +237,6 @@ export function loadSaved(
     return { ...d, game: { ...d.game, nextId: nextIdAfter(d.game.pools, newLane()) } };
   } catch {
     return defaultSaved();
-  }
-}
-
-/** The character in the save right now, which another open tab may have changed. */
-export function savedTheme(
-  storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage,
-): ThemeId | null {
-  try {
-    const d = JSON.parse(storage?.getItem(STORAGE_KEY) ?? 'null') as Partial<SavedData> | null;
-    return d?.version === 1 && isThemeId(d.theme) ? d.theme : null;
-  } catch {
-    return null;
   }
 }
 

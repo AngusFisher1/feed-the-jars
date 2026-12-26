@@ -13,17 +13,20 @@ interface ResultsCardProps {
   poolName: string;
   newBadges: readonly BadgeId[];
   onShare: () => void;
+  /** Try the finished jars against Two wild weeks. */
+  onWild: () => void;
   onDone: () => void;
   /** Focus "Done" on open (the celebration dialog); off in the /kit gallery. */
   autoFocus?: boolean;
 }
 
-/** The calm ending (kit row 05): grade, category split, new badges, two ways out. No replay loop. */
+/** The calm ending (kit row 05): grade, category split, new badges, and what to do next. */
 export function ResultsCard({
   split,
   poolName,
   newBadges,
   onShare,
+  onWild,
   onDone,
   autoFocus = false,
 }: ResultsCardProps) {
@@ -65,7 +68,10 @@ export function ResultsCard({
         </div>
       )}
       <div className="results-actions">
-        <button type="button" className="btn-card btn-card-solid" onClick={onShare}>
+        <button type="button" className="btn-card btn-card-solid btn-card-wide" onClick={onWild}>
+          See if it survives two wild weeks
+        </button>
+        <button type="button" className="btn-card btn-card-outline" onClick={onShare}>
           Share my split
         </button>
         <button
