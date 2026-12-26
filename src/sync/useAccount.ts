@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import type { Activity } from '../logic/activity';
+import { siteUrl } from '../ios/app';
 import type { Update } from '../hooks/useSavedState';
 import { parseShared } from '../logic/storage';
 import type { SavedData } from '../logic/storage';
@@ -305,7 +306,7 @@ export function useAccount(data: SavedData, update: Update, latest: () => SavedD
         const { error } = await sb.auth.signInWithOtp({
           email: address,
           options: {
-            emailRedirectTo: new URL(import.meta.env.BASE_URL, window.location.origin).toString(),
+            emailRedirectTo: siteUrl(),
             shouldCreateUser: true,
           },
         });

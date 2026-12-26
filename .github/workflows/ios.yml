@@ -1,0 +1,48 @@
+name: iPhone app
+
+# Builds the app and plays it on a simulated iPhone. Nothing is signed or uploaded here;
+# see ios-release.yml for TestFlight.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build:ios
+      - name: Pick an iPhone
+        run: |
+          id=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          echo "Using $(xcrun simctl list devices | grep "$id")"
+          echo "PHONE=$id" >> "$GITHUB_ENV"
+          xcrun simctl boot "$id"
+      - name: Build and play it
+        run: |
+          set -o pipefail
+          xcodebuild test -project ios/App/App.xcodeproj -scheme App \
+            -destination "id=$PHONE" -resultBundlePath result.xcresult \
+            CODE_SIGNING_ALLOWED=NO | tee build.log | grep -E "error:|error -|Test Case|\*\*"
+      - name: Collect the screenshots
+        if: always()
+        run: xcrun xcresulttool export attachments --path result.xcresult --output-path screenshots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-screenshots
+          path: screenshots

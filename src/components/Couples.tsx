@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { playWin } from '../audio';
+import { buzz } from '../ios/app';
 import type { Update } from '../hooks/useSavedState';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { JARS, poolLabel } from '../logic/config';
@@ -135,7 +136,10 @@ export function Couples({ data, update, onExit }: Props) {
           match={m}
           names={names}
           onSign={(seat) => {
-            if (data.sound && m.signed[other(seat)] && !m.signed[seat]) playWin();
+            if (m.signed[other(seat)] && !m.signed[seat]) {
+              buzz('win');
+              if (data.sound) playWin();
+            }
             change((x) => sign(x, seat));
           }}
           onAdjust={() => change(adjust)}

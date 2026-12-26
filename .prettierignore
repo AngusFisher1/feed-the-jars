@@ -1,4 +1,6 @@
 dist
+dist-ios
+/ios
 coverage
 node_modules
 package-lock.json

@@ -1,24 +1,14 @@
 import { useId } from 'react';
 import type { ClosestBadge, EarnedBadges } from '../logic/badges';
-import { isDay, paydayOf, paydayReminderIcs } from '../logic/streaks';
+import { isDay } from '../logic/streaks';
 import type { StreakState } from '../logic/streaks';
+import { IOS_APP, siteUrl } from '../ios/app';
 import type { Account } from '../sync/useAccount';
 import { AccountSection } from './AccountSection';
 import { Dialog } from './Dialog';
+import { PaydayReminder } from './PaydayReminder';
 import { PaydayTrack, StreakSummary } from './Streaks';
 import { TrophyCase } from './TrophyCase';
-
-function downloadReminder(streak: StreakState, anchor: string) {
-  const ics = paydayReminderIcs(
-    paydayOf(streak.nextPeriod, anchor),
-    new URL(import.meta.env.BASE_URL, window.location.origin).toString(),
-  );
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
-  a.download = 'feed-the-jars-payday.ics';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
 
 interface SettingsProps {
   account: Account;
@@ -65,21 +55,7 @@ export function SettingsDialog({
           </p>
         </div>
 
-        <div className="settings-row">
-          <span className="settings-label">Payday reminder (optional)</span>
-          <button
-            type="button"
-            className="btn btn-ghost"
-            disabled={!anchor}
-            onClick={() => anchor && downloadReminder(streak, anchor)}
-          >
-            Add to my calendar
-          </button>
-          <p className="note">
-            One reminder each payday morning, from your own calendar app. Nothing else, ever.
-            {!anchor && ' Set a payday first.'}
-          </p>
-        </div>
+        <PaydayReminder streak={streak} anchor={anchor} />
 
         <AccountSection account={account} />
 
@@ -91,6 +67,14 @@ export function SettingsDialog({
             Edit pay amounts
           </button>
         </div>
+
+        {IOS_APP && (
+          <p className="note">
+            <a href={`${siteUrl()}privacy/`} target="_blank" rel="noreferrer">
+              Privacy policy
+            </a>
+          </p>
+        )}
       </div>
     </Dialog>
   );

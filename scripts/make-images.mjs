@@ -2,6 +2,8 @@
 import { writeFileSync } from 'node:fs';
 import { SITE, launch } from './browser.mjs';
 
+const ASSETS = 'ios/App/App/Assets.xcassets';
+
 const browser = await launch();
 async function shoot(name, path, { width = 1280, scale = 1 } = {}) {
   const page = await browser.newPage({
@@ -28,6 +30,14 @@ await Promise.all([
   shoot('icon', 'public/icon-512.png', { width: 512 }),
   shoot('icon', 'public/icon-192.png', { width: 512, scale: 192 / 512 }),
   shoot('icon', 'public/apple-touch-icon.png', { width: 512, scale: 180 / 512 }),
+  // The iPhone app's icon, and the logo on its launch screen (160 points wide)
+  shoot('icon', `${ASSETS}/AppIcon.appiconset/AppIcon-512@2x.png`, { width: 512, scale: 2 }),
+  ...[1, 2, 3].map((n) =>
+    shoot('icon', `${ASSETS}/Splash.imageset/splash@${n}x.png`, {
+      width: 512,
+      scale: (160 * n) / 512,
+    }),
+  ),
   shoot('social', 'public/site/social.png'),
   shoot('social', 'docs/media/social-preview.png'),
   shoot('og', 'public/og.png'),

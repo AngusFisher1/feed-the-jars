@@ -7,6 +7,8 @@ import './styles/tokens.css';
 import './styles.css';
 import './themes/themes.css';
 import { App } from './App';
+import { IOS_APP, restoreSave } from './ios/app';
+import { STORAGE_KEY } from './logic/storage';
 
 const root = createRoot(document.getElementById('root')!);
 const render = (node: ReactNode) => root.render(<StrictMode>{node}</StrictMode>);
@@ -21,12 +23,15 @@ if (import.meta.env.DEV && window.location.pathname.replace(/\/$/, '') === '/kit
   } else {
     void import('./kit/Kit').then(({ Kit }) => render(<Kit />));
   }
+} else if (IOS_APP) {
+  document.documentElement.dataset.app = 'ios';
+  void restoreSave(STORAGE_KEY).then(() => render(<App />));
 } else {
   render(<App />);
 }
 
-// Offline support for the built site. Without it (old browser, private window) the game still runs.
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+// Offline support for the built site; the iPhone app carries its own files. Without it (old browser, private window) the game still runs.
+if (import.meta.env.PROD && !IOS_APP && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => undefined);
   });

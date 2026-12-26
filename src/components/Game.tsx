@@ -5,7 +5,9 @@ import { playClink, playUndo, playWin } from '../audio';
 import type { Update } from '../hooks/useSavedState';
 import { useIdle } from '../hooks/useIdle';
 import { usePhone, useReducedMotion } from '../hooks/useReducedMotion';
+import { useNow } from '../hooks/useNow';
 import { useWatchChip } from '../hooks/useWatchChip';
+import { buzz, refreshReminders } from '../ios/app';
 import { crossedTarget, jarStage, jarTarget, meterState } from '../logic/progress';
 import { CHIPS, JARS, JAR_IDS, POOL_IDS, chipDef, poolLabel } from '../logic/config';
 import type { ChipKind, JarId, PoolId } from '../logic/config';
@@ -35,7 +37,7 @@ import { toTenths } from '../logic/share';
 import type { SharedSplit } from '../logic/share';
 import { BADGES, closestLocked } from '../logic/badges';
 import type { BadgeId } from '../logic/badges';
-import { periodOf, streakState, toDay } from '../logic/streaks';
+import { periodOf, streakState, toDay, upcomingPaydays } from '../logic/streaks';
 import type { SavedData } from '../logic/storage';
 import { ChipView, TrayChip } from './Chip';
 import { overJars } from './overJars';
@@ -84,7 +86,7 @@ export function Game({ data, update, account, onEditSetup, onCouples }: Props) {
   const [tour, setTour] = useState<TourStep | 0>(data.onboardingSeen ? 0 : 1);
   const [tourChip, setTourChip] = useState<ChipKind>('100');
   const [unseenBadges, setUnseenBadges] = useState<BadgeId[]>([]);
-  const [now] = useState(() => new Date());
+  const now = useNow();
   const [toast, setToast] = useState<string | null>(null);
   const [receiving, setReceiving] = useState<JarId | null>(null);
   const receiveTimer = useRef<number | undefined>(undefined);
@@ -109,6 +111,9 @@ export function Game({ data, update, account, onEditSetup, onCouples }: Props) {
   const today = toDay(now);
   const anchor = data.paydayAnchor ?? today;
   const current = periodOf(now, anchor);
+  useEffect(() => {
+    if (data.paydayAnchor) refreshReminders(upcomingPaydays(data.paydayAnchor, now));
+  }, [data.paydayAnchor, now]);
   const checkedPeriods = data.checkIns.map((c) => c.period);
   const streak = streakState(checkedPeriods, current);
   const closest = closestLocked({ game, setup, pool, history: data.checkIns, streak }, data.badges);
@@ -166,6 +171,7 @@ export function Game({ data, update, account, onEditSetup, onCouples }: Props) {
     setBounceFrom(null);
     setLastDrop(null);
     update((d) => undoActivity(d, id) ?? d);
+    buzz('undo');
     if (sound) playUndo();
   }
 
@@ -211,12 +217,14 @@ export function Game({ data, update, account, onEditSetup, onCouples }: Props) {
         newBadges: [...unseenBadges, ...fresh],
       });
       setUnseenBadges([]);
+      buzz('win');
       if (sound) playWin();
     } else {
       if (fresh.length > 0) {
         setUnseenBadges((u) => [...u, ...fresh]);
         flash(`Badge unlocked: ${fresh.map((id) => BADGE_TITLES[id]).join(', ')}`);
       }
+      buzz('chip');
       if (sound) playClink();
     }
   }
@@ -240,6 +248,7 @@ export function Game({ data, update, account, onEditSetup, onCouples }: Props) {
     setBounceFrom(null);
     setLastDrop(null);
     update((d) => ({ ...d, ...moved(d, undoJar(d.game, pool, jar), 'take', jar) }));
+    buzz('undo');
     if (sound) playUndo();
   }
 
@@ -248,6 +257,7 @@ export function Game({ data, update, account, onEditSetup, onCouples }: Props) {
     setLastDrop(null);
     setSelected(null);
     update((d) => ({ ...d, ...moved(d, resetPool(d.game, pool), 'dump', null) }));
+    buzz('undo');
     if (sound) playUndo();
   }
 
