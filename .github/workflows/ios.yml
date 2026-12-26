@@ -26,23 +26,34 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build:ios
-      - name: Pick an iPhone
+      - name: Start an iPhone
         run: |
           id=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
-          echo "Using $(xcrun simctl list devices | grep "$id")"
           echo "PHONE=$id" >> "$GITHUB_ENV"
+          xcrun simctl list devices | grep "$id"
           xcrun simctl boot "$id"
-      - name: Build and play it
+      - name: Build
+        timeout-minutes: 20
         run: |
-          set -o pipefail
-          xcodebuild test -project ios/App/App.xcodeproj -scheme App \
-            -destination "id=$PHONE" -resultBundlePath result.xcresult \
-            CODE_SIGNING_ALLOWED=NO | tee build.log | grep -E "error:|error -|Test Case|\*\*"
+          xcodebuild build-for-testing -project ios/App/App.xcodeproj -scheme App \
+            -destination "id=$PHONE" -derivedDataPath build CODE_SIGNING_ALLOWED=NO > build.log 2>&1 \
+            || { grep -E "error:" build.log; tail -40 build.log; exit 1; }
+          tail -3 build.log
+      - name: Play
+        timeout-minutes: 15
+        run: |
+          xcrun simctl bootstatus "$PHONE"
+          xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme App \
+            -destination "id=$PHONE" -derivedDataPath build -resultBundlePath result.xcresult \
+            -parallel-testing-enabled NO
       - name: Collect the screenshots
-        if: always()
-        run: xcrun xcresulttool export attachments --path result.xcresult --output-path screenshots
+        if: ${{ !cancelled() }}
+        run: |
+          xcrun simctl io "$PHONE" screenshot last-screen.png || true
+          mkdir -p screenshots && mv last-screen.png screenshots/ || true
+          xcrun xcresulttool export attachments --path result.xcresult --output-path screenshots
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ !cancelled() }}
         with:
           name: iphone-screenshots
           path: screenshots
