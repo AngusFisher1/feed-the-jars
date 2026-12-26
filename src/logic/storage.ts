@@ -234,6 +234,18 @@ export function loadSaved(
   }
 }
 
+/** The character in the save right now, which another open tab may have changed. */
+export function savedTheme(
+  storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage,
+): ThemeId | null {
+  try {
+    const d = JSON.parse(storage?.getItem(STORAGE_KEY) ?? 'null') as Partial<SavedData> | null;
+    return d?.version === 1 && isThemeId(d.theme) ? d.theme : null;
+  } catch {
+    return null;
+  }
+}
+
 export function save(
   data: SavedData,
   storage: Pick<Storage, 'setItem'> | undefined = globalThis.localStorage,
