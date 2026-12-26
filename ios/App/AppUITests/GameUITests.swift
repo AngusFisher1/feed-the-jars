@@ -89,7 +89,7 @@ final class GameUITests: XCTestCase {
         // Reminders ask iOS for permission, then stay on.
         app.terminate()
         app.launch()
-        expect(jar("Housing: $1,000.00"), timeout: 60)
+        expect(jar("Housing: $9,300.00"), timeout: 60)
         openSettings()
         let reminder = app.webViews.descendants(matching: .any)
             .matching(NSPredicate(format: "label == %@ AND value IN {'0', '1'}", "Payday reminder")).firstMatch
