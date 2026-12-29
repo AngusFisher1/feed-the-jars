@@ -9,7 +9,7 @@ describe('goblin art', () => {
   it.each(GOBLIN_MOODS)('%s has a face, a label and valid SVG', (mood) => {
     const shapes = goblinShapes(mood);
     expect(shapes.length).toBeGreaterThan(4);
-    expect(goblinLabel(mood)).toMatch(/^Budget Goblin, /);
+    expect(goblinLabel(mood)).toMatch(/^Gob Ross the goblin, /);
     const svg = goblinSvg(mood, 100);
     expect(svg.startsWith('<svg')).toBe(true);
     expect(svg).not.toContain('undefined');

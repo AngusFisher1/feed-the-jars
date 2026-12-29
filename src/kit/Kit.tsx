@@ -852,7 +852,7 @@ function StandaloneGoblin() {
   return (
     <Row
       n="12"
-      title="Budget Goblin"
+      title="Gob Ross, the Budget Goblin"
       lede="The standalone export: one component, props mood and size."
     >
       <div className="kit-flex kit-start">

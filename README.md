@@ -180,7 +180,7 @@ It's optional. Everything else in the game works without an account.
 
 ## Meet the Budget Goblin
 
-It's hungry until every dollar is placed, then it can't contain itself. Here's what sets it off,
+His name is **Gob Ross**. He's hungry until every dollar is placed, then he can't contain himself. Here's what sets it off,
 in priority order:
 
 | When...                               | The goblin...                                |
@@ -205,7 +205,14 @@ in priority order:
 
 ## Pick your character
 
-Not a goblin person? Open **Themes** and choose an astronaut, dragon, robot, yeti, bee or octopus.
+Not a goblin person? Open **Themes** and choose someone else:
+
+- **Buzz Allbudget**, the astronaut
+- **Scorch Cardigan**, the dragon
+- **Cash Register Kevin**, the robot
+- **Abominable Joe-Man**, the yeti
+- **Bee-yoncé Counter**, the bee
+- **Octavia Spender**, the octopus
 
 <p align="center">
   <a href="https://angusfisher1.github.io/feed-the-jars/"><img src="docs/media/themes.gif" alt="Opening the Themes menu and switching between the astronaut, dragon, octopus and goblin. The colors, chips and jar lids change with each one." width="900"></a>

@@ -35,7 +35,7 @@ import type { ThemeId } from './ids';
  */
 export interface Theme extends Voice, Palette {
   id: ThemeId;
-  /** "The Budget ___" */
+  /** What everyone calls them: "___ says" */
   name: string;
   /** Lowercase, for "The ___ nods approvingly." */
   noun: string;
@@ -48,7 +48,7 @@ export interface Theme extends Voice, Palette {
 export const THEMES: Record<ThemeId, Theme> = {
   goblin: {
     id: 'goblin',
-    name: 'Goblin',
+    name: 'Gob Ross',
     noun: 'goblin',
     calm: 'the goblin calms down',
     surface: color,
@@ -60,7 +60,7 @@ export const THEMES: Record<ThemeId, Theme> = {
   },
   astronaut: {
     id: 'astronaut',
-    name: 'Astronaut',
+    name: 'Buzz Allbudget',
     noun: 'astronaut',
     calm: 'splashdown',
     surface: astronautSurface,
@@ -72,7 +72,7 @@ export const THEMES: Record<ThemeId, Theme> = {
   },
   dragon: {
     id: 'dragon',
-    name: 'Dragon',
+    name: 'Scorch Cardigan',
     noun: 'dragon',
     calm: 'the dragon can rest',
     surface: dragonSurface,
@@ -84,7 +84,7 @@ export const THEMES: Record<ThemeId, Theme> = {
   },
   robot: {
     id: 'robot',
-    name: 'Robot',
+    name: 'Cash Register Kevin',
     noun: 'robot',
     calm: 'this program ends',
     surface: robotSurface,
@@ -96,7 +96,7 @@ export const THEMES: Record<ThemeId, Theme> = {
   },
   yeti: {
     id: 'yeti',
-    name: 'Yeti',
+    name: 'Abominable Joe-Man',
     noun: 'yeti',
     calm: 'the cocoa is ready',
     surface: yetiSurface,
@@ -108,7 +108,7 @@ export const THEMES: Record<ThemeId, Theme> = {
   },
   bee: {
     id: 'bee',
-    name: 'Bee',
+    name: 'Bee-yoncé Counter',
     noun: 'bee',
     calm: 'the hive can clock out',
     surface: beeSurface,
@@ -120,7 +120,7 @@ export const THEMES: Record<ThemeId, Theme> = {
   },
   octopus: {
     id: 'octopus',
-    name: 'Octopus',
+    name: 'Octavia Spender',
     noun: 'octopus',
     calm: 'the tide turns',
     surface: octopusSurface,

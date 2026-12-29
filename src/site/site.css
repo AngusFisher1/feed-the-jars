@@ -1012,6 +1012,10 @@ html {
   background: transparent;
   color: var(--cream);
   font-weight: 600;
+  align-content: start;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
 }
 
 .cast-row button:hover {
@@ -1359,7 +1363,12 @@ html {
     clip-path: polygon(0 0, 100% 0, 30% 100%);
   }
   .cast-row {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .cast-row button {
+    flex: 0 0 calc((100% - 16px) / 3);
   }
   .private ul {
     grid-template-columns: minmax(0, 1fr);

@@ -2325,6 +2325,8 @@ legend {
   font-weight: 800;
   font-size: 17px;
   line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
 }
 
 .theme-swatches {

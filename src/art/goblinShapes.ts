@@ -65,7 +65,7 @@ export type Shape = { part?: ShapePart } & (
 export const goblinShapes = (mood: GoblinMood): Shape[] => DRAWINGS[mood];
 
 export function goblinLabel(mood: GoblinMood): string {
-  return `Budget Goblin, ${MOOD_TITLES[mood].toLowerCase()}`;
+  return `Gob Ross the goblin, ${MOOD_TITLES[mood].toLowerCase()}`;
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');

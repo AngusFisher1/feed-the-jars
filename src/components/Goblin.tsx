@@ -138,7 +138,9 @@ export function Goblin({ mood, size = 120, decorative = false, className, theme 
       height={size}
       role={decorative ? undefined : 'img'}
       aria-label={
-        decorative ? undefined : `Budget ${character.name}, ${MOOD_TITLES[mood].toLowerCase()}`
+        decorative
+          ? undefined
+          : `${character.name} the ${character.noun}, ${MOOD_TITLES[mood].toLowerCase()}`
       }
       aria-hidden={decorative ? true : undefined}
       overflow="visible"
@@ -206,10 +208,10 @@ export function GoblinPanel({
 }) {
   const { name } = useTheme();
   return (
-    <section className="panel goblin" aria-label={`The Budget ${name}`}>
+    <section className="panel goblin" aria-label={name}>
       <Goblin mood={mood} size={104} className="goblin-face" />
       <div className="goblin-talk">
-        <div className="eyebrow">The Budget {name} says</div>
+        <div className="eyebrow">{name} says</div>
         <Bubble variant={bubble} live>
           {text}
         </Bubble>
