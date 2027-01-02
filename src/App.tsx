@@ -3,6 +3,7 @@ import { Couples } from './components/Couples';
 import { Game } from './components/Game';
 import { SetupScreen } from './components/SetupScreen';
 import { ShareView } from './components/ShareView';
+import { WildWeeks } from './components/WildWeeks';
 import type { Update } from './hooks/useSavedState';
 import { useSavedState } from './hooks/useSavedState';
 import { logPay, stamp } from './logic/activity';
@@ -32,6 +33,7 @@ function Screens({ data, setData, latest }: ScreensProps) {
   const [shared, setShared] = useState(() => readShareFromSearch(window.location.search));
   const [editingSetup, setEditingSetup] = useState(false);
   const [couples, setCouples] = useState(false);
+  const [wild, setWild] = useState(false);
 
   if (shared) {
     return (
@@ -72,6 +74,10 @@ function Screens({ data, setData, latest }: ScreensProps) {
     return <Couples data={data} update={setData} onExit={() => setCouples(false)} />;
   }
 
+  if (wild) {
+    return <WildWeeks data={data} update={setData} onExit={() => setWild(false)} />;
+  }
+
   return (
     <Game
       data={data}
@@ -79,6 +85,7 @@ function Screens({ data, setData, latest }: ScreensProps) {
       account={account}
       onEditSetup={() => setEditingSetup(true)}
       onCouples={() => setCouples(true)}
+      onWild={() => setWild(true)}
     />
   );
 }

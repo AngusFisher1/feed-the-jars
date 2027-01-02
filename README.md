@@ -34,6 +34,7 @@
 
 <p align="center">
   <a href="#how-to-play">How to play</a> ·
+  <a href="#two-wild-weeks">Two wild weeks</a> ·
   <a href="#couples-mode">Couples mode</a> ·
   <a href="#built-for-two-income-households">Households</a> ·
   <a href="#plays-great-on-a-phone">On a phone</a> ·
@@ -63,6 +64,7 @@ means for each partner, down to the cent.
 | **Drag, drop, done**                                            | Real drag and drop, with a mouse _and_ on a phone. Prefer tapping? Tap a chip, then a jar.           |
 | **The Rest chip**                                               | A gold chip worth exactly what's left, to the cent. Finish any budget in one move.                   |
 | **[Couples mode](#couples-mode)**                               | Take turns on one phone, guess each other's secret jars, and win together when you both sign.        |
+| **[Two wild weeks](#two-wild-weeks)**                           | Send a finished budget through 14 days of flat tires, vet trips and concert tickets.                 |
 | **[Two partners, one house](#built-for-two-income-households)** | Every Household chip splits 50/50 onto each partner's tab. The odd cent goes to Partner A.           |
 | **[Shared households](#share-one-budget-from-two-phones)**      | Optional sign-in, so you and your partner see and edit the same budget from your own devices.        |
 | **[The Budget Goblin](#meet-the-budget-goblin)**                | Live commentary on your choices, or pick one of [six other characters](#pick-your-character).        |
@@ -90,6 +92,26 @@ means for each partner, down to the cent.
 Each jar shows a gentle **aim**: Housing 30%, Savings 15%, Bills 12%, Groceries 10%, Debt smash
 10%, Fun money 10%, Cars + gas 8% and Cat tax 5%. They're guides, never rules. Go over and the
 jar just overflows a little.
+
+## Two wild weeks
+
+Every budget looks good at $0.00. This one finds out what happens next. Finish a pile, then open
+**Two wild weeks** and deal with six or seven surprises before the next payday.
+
+<p align="center">
+  <a href="https://angusfisher1.github.io/feed-the-jars/"><img src="docs/media/wild-weeks.png" alt="Day 1 of two wild weeks: a surprise on a card with its price, the goblin's opinion, and the jars, each showing how much of its money can move." width="900"></a>
+</p>
+
+- **Choose which jars pay.** Rent and bills are spoken for. Savings and Fun money can go anywhere,
+  and the other jars can spare a little.
+- **Risks can come back.** Fix the slow drip now, or leave it and take a 1 in 2 chance of paying
+  far more later.
+- **Win three gold chips:** nothing on a credit card, half your Savings still there, and a yes to
+  something nice.
+- **Try the same two weeks again.** Change your jars first and see if the new split does better.
+
+It's a practice run on a copy, so your real jars never change. Surprises are sized to your pay, and
+how much each jar can spare is a simple guess, not advice.
 
 ## Couples mode
 
@@ -375,6 +397,7 @@ src/
 │   ├── config.ts      pools, jars, chips, sample setup
 │   ├── game.ts        add, mirror, undo, reset, totals
 │   ├── couples.ts     couples mode: turns, hearts, swaps, reveal
+│   ├── wildWeeks.ts   two wild weeks: surprises, paying, the three gold chips
 │   ├── activity.ts    the change history and undoing one change
 │   ├── paydays.ts     past paydays and their splits
 │   ├── reactions.ts   the Budget Goblin's reaction engine

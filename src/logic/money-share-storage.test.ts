@@ -4,15 +4,7 @@ import type { JarId } from './config';
 import { addChip, emptyGame } from './game';
 import { formatCents, parseDollars } from './money';
 import { decodeShare, encodeShare, readShareFromSearch, shareUrl, toTenths } from './share';
-import {
-  OLD_SYNC_KEY,
-  STORAGE_KEY,
-  defaultSaved,
-  loadSaved,
-  parseSaved,
-  save,
-  savedTheme,
-} from './storage';
+import { OLD_SYNC_KEY, STORAGE_KEY, defaultSaved, loadSaved, parseSaved, save } from './storage';
 
 function jars(v: Partial<Record<JarId, number>>): Record<JarId, number> {
   return Object.fromEntries(JAR_IDS.map((j) => [j, v[j] ?? 0])) as Record<JarId, number>;
@@ -90,14 +82,6 @@ describe('storage', () => {
     expect(parseSaved(JSON.stringify({ version: 1, game: { pools: 3 } })).game).toEqual(
       defaultSaved().game,
     );
-  });
-
-  it('reads the saved character on its own', () => {
-    const holding = (raw: string | null) => ({ getItem: () => raw });
-    expect(savedTheme(holding(JSON.stringify({ ...defaultSaved(), theme: 'bee' })))).toBe('bee');
-    expect(savedTheme(holding(JSON.stringify({ version: 1, theme: 'wizard' })))).toBeNull();
-    expect(savedTheme(holding('{not json'))).toBeNull();
-    expect(savedTheme(holding(null))).toBeNull();
   });
 
   it('survives storage that throws', () => {

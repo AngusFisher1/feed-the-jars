@@ -424,6 +424,7 @@ function CelebrationRow() {
           split={SAMPLE_SPLIT}
           poolName="Household"
           newBadges={['twentyClub', 'centsPerfect']}
+          onWild={() => {}}
           onShare={noop}
           onDone={noop}
         />

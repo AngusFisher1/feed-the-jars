@@ -63,9 +63,10 @@ interface Props {
   account: Account;
   onEditSetup: () => void;
   onCouples: () => void;
+  onWild: () => void;
 }
 
-export function Game({ data, update, account, onEditSetup, onCouples }: Props) {
+export function Game({ data, update, account, onEditSetup, onCouples, onWild }: Props) {
   const { setup, game, activePool: pool, sound } = data;
   const theme = useTheme();
   const reducedMotion = useReducedMotion();
@@ -97,6 +98,7 @@ export function Game({ data, update, account, onEditSetup, onCouples }: Props) {
 
   const summary = summarize(game, setup, pool);
   const rem = summary.remaining;
+  const finishedPile = summary.total > 0 && rem === 0;
   const fromMirroring = pool !== 'household' && game.pools[pool].some((c) => c.source === 'mirror');
   const [lastDrop, setLastDrop] = useState<DropEvent | null>(null);
   const [advice, setAdvice] = useState<JarId | null>(null);
@@ -373,7 +375,7 @@ export function Game({ data, update, account, onEditSetup, onCouples }: Props) {
               pctText={formatTenths(percentTenths(summary.jars[jar.id], summary.total))}
               target={jarTarget(jar.id, summary.total)}
               stage={jarStage(summary.jars[jar.id], jarTarget(jar.id, summary.total))}
-              closed={summary.total > 0 && rem === 0}
+              closed={finishedPile}
               receiving={!reducedMotion && receiving === jar.id}
               guide={tour === 2 && jar.id === TOUR_JAR}
               canAdd={canAdd}
@@ -405,6 +407,17 @@ export function Game({ data, update, account, onEditSetup, onCouples }: Props) {
               disabled={summary.allocated === 0}
             >
               Share my split
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() =>
+                finishedPile
+                  ? onWild()
+                  : flash('Get this pile to $0.00 first, then see if it survives.')
+              }
+            >
+              Two wild weeks
             </button>
             <button type="button" className="btn btn-ghost" onClick={onCouples}>
               {data.couples ? 'Resume couples game' : 'Couples mode'}
@@ -443,6 +456,7 @@ export function Game({ data, update, account, onEditSetup, onCouples }: Props) {
         <Celebration
           {...celebrate}
           reducedMotion={reducedMotion}
+          onWild={onWild}
           onShare={() => setShareSplit(celebrate.split)}
           onDone={() => setCelebrate(null)}
         />
