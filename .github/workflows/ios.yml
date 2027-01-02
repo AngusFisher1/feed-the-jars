@@ -1,0 +1,78 @@
+name: iPhone app
+
+# Builds the app and plays it on a simulated iPhone. Nothing is signed or uploaded here;
+# see ios-release.yml for TestFlight.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The build people would install, with the Xcode it ships with.
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build:ios
+      - run: |
+          xcodebuild build -quiet -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO
+
+  # On macos-26 because a booted simulator stalls the xcode-27 runners:
+  # https://github.com/actions/runner-images/issues/15553
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build:ios
+      - name: Start an iPhone
+        run: |
+          id=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          echo "PHONE=$id" >> "$GITHUB_ENV"
+          xcrun simctl list devices | grep "$id"
+          xcrun simctl boot "$id"
+      - name: Build
+        timeout-minutes: 20
+        run: |
+          xcodebuild build-for-testing -project ios/App/App.xcodeproj -scheme App \
+            -destination "id=$PHONE" -derivedDataPath build CODE_SIGNING_ALLOWED=NO > build.log 2>&1 \
+            || { grep -E "error:" build.log; tail -40 build.log; exit 1; }
+          tail -3 build.log
+      - name: Wait for the iPhone
+        timeout-minutes: 8
+        run: xcrun simctl bootstatus "$PHONE"
+      - name: Play
+        timeout-minutes: 20
+        run: |
+          xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme App \
+            -destination "id=$PHONE" -derivedDataPath build -resultBundlePath result.xcresult \
+            -parallel-testing-enabled NO -collect-test-diagnostics never \
+            -test-timeouts-enabled YES -maximum-test-execution-time-allowance 900
+      - name: Collect the screenshots
+        if: ${{ !cancelled() }}
+        timeout-minutes: 3
+        run: xcrun xcresulttool export attachments --path result.xcresult --output-path screenshots
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: iphone-screenshots
+          path: screenshots

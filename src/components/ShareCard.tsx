@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CARD_H, CARD_W, drawShareCard, shareCardModel, shareCardPng } from '../art/shareCard';
 import type { ShareCardModel } from '../art/shareCard';
+import { IOS_APP, copyText, shareImage, siteUrl } from '../ios/app';
 import { shareUrl } from '../logic/share';
 import type { SharedSplit } from '../logic/share';
 import { useTheme } from '../themes/useTheme';
@@ -42,14 +43,15 @@ export function ShareSheet({ split, onClose }: ShareSheetProps) {
   const theme = useTheme();
   const [model] = useState(() => shareCardModel(split, theme));
   const [status, setStatus] = useState('');
-  const url = shareUrl(new URL(import.meta.env.BASE_URL, window.location.origin).toString(), split);
+  const url = shareUrl(siteUrl(), split);
   const canShareFiles =
-    typeof navigator.canShare === 'function' &&
-    navigator.canShare({ files: [new File([''], 'x.png', { type: 'image/png' })] });
+    IOS_APP ||
+    (typeof navigator.canShare === 'function' &&
+      navigator.canShare({ files: [new File([''], 'x.png', { type: 'image/png' })] }));
 
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(url);
+      await copyText(url);
       setStatus('Link copied.');
     } catch {
       window.prompt('Copy this link (percentages only):', url);
@@ -66,11 +68,9 @@ export function ShareSheet({ split, onClose }: ShareSheetProps) {
     setStatus('Image saved.');
   }
 
-  async function shareImage() {
-    const blob = await shareCardPng(model, theme);
-    const file = new File([blob], 'feed-the-jars-split.png', { type: 'image/png' });
+  async function share() {
     try {
-      await navigator.share({ files: [file], title: 'Our split this payday', url });
+      await shareImage(await shareCardPng(model, theme), 'Our split this payday', url);
     } catch {
       // The person closed the share sheet; nothing to do.
     }
@@ -86,11 +86,14 @@ export function ShareSheet({ split, onClose }: ShareSheetProps) {
         <button type="button" className="btn btn-primary" onClick={copyLink}>
           Copy link
         </button>
-        <button type="button" className="btn btn-ghost" onClick={download}>
-          Download image
-        </button>
+        {/* The iPhone share sheet has its own Save Image. */}
+        {!IOS_APP && (
+          <button type="button" className="btn btn-ghost" onClick={download}>
+            Download image
+          </button>
+        )}
         {canShareFiles && (
-          <button type="button" className="btn btn-ghost" onClick={shareImage}>
+          <button type="button" className="btn btn-ghost" onClick={share}>
             Share…
           </button>
         )}

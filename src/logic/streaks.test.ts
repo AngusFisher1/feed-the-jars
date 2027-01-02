@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { paydayOf, paydayReminderIcs, periodOf, streakState, toDay } from './streaks';
+import {
+  paydayOf,
+  paydayReminderIcs,
+  periodOf,
+  streakState,
+  toDay,
+  upcomingPaydays,
+} from './streaks';
 
 const ANCHOR = '2026-10-09'; // a Friday payday
 
@@ -48,6 +55,23 @@ describe('streakState', () => {
 
   it('ignores duplicates and future periods', () => {
     expect(streakState([2, 2, 3, 8], 3)).toMatchObject({ count: 2, run: 2 });
+  });
+});
+
+describe('upcomingPaydays', () => {
+  it('counts every two weeks from the known payday, at 9 in the morning', () => {
+    const days = upcomingPaydays('2026-12-18', new Date(2026, 11, 26, 12), 3);
+    expect(days.map(toDay)).toEqual(['2027-01-01', '2027-01-15', '2027-01-29']);
+    expect(days.every((d) => d.getHours() === 9)).toBe(true);
+  });
+  it('includes today until 9, and not after', () => {
+    expect(toDay(upcomingPaydays('2026-12-18', new Date(2026, 11, 18, 8))[0]!)).toBe('2026-12-18');
+    expect(toDay(upcomingPaydays('2026-12-18', new Date(2026, 11, 18, 9))[0]!)).toBe('2027-01-01');
+  });
+  it('stays at 9 when the clocks change, and works from a payday still to come', () => {
+    const days = upcomingPaydays('2027-06-04', new Date(2027, 0, 1));
+    expect(days).toHaveLength(26);
+    expect(days.every((d) => d.getHours() === 9 && d > new Date(2027, 0, 1))).toBe(true);
   });
 });
 

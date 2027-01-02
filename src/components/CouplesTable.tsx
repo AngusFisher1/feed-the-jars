@@ -4,6 +4,7 @@ import { useDroppable } from '@dnd-kit/core';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { playClink, playUndo } from '../audio';
+import { buzz } from '../ios/app';
 import type { GoblinMood } from '../art/goblinShapes';
 import { usePhone, useReducedMotion } from '../hooks/useReducedMotion';
 import { useWatchChip } from '../hooks/useWatchChip';
@@ -153,6 +154,7 @@ export function CouplesTable({ match: m, names, sound, onChange, heading }: Tabl
     setMoving(null);
     setFreshFrom(m.nextId);
     onChange((x) => place(x, jar, kind));
+    buzz('chip');
     if (sound) playClink();
   }
 
@@ -160,6 +162,7 @@ export function CouplesTable({ match: m, names, sound, onChange, heading }: Tabl
     if (moving) {
       if (moving !== jar) {
         onChange((x) => swap(x, moving, jar));
+        buzz('chip');
         if (sound) playClink();
       }
       setMoving(null);
@@ -258,6 +261,7 @@ export function CouplesTable({ match: m, names, sound, onChange, heading }: Tabl
                       setMoving(null);
                       setFreshFrom(null);
                       onChange(undoMove);
+                      buzz('undo');
                       if (sound) playUndo();
                     }}
                   >
@@ -303,6 +307,7 @@ export function CouplesTable({ match: m, names, sound, onChange, heading }: Tabl
               onTakeBack={() => {
                 setFreshFrom(null);
                 onChange((x) => takeBack(x, jar.id));
+                buzz('undo');
                 if (sound) playUndo();
               }}
             />

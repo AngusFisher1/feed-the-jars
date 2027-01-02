@@ -5,6 +5,20 @@ import { defineConfig } from 'vite';
 import type { Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
+/** The iPhone app carries only the game, so drop the tags that are for browsers and link previews. */
+function appPage(): Plugin {
+  return {
+    name: 'feed-the-jars-app-page',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: (html) =>
+        html
+          .replace(/\s*<link rel="(icon|manifest|apple-touch-icon)"[^>]*>/g, '')
+          .replace(/\s*<meta\s+(property="og:|name="twitter:)[^>]*>/g, ''),
+    },
+  };
+}
+
 /** Writes dist/sw.js with the exact list of files this build needs offline. */
 function serviceWorker(): Plugin {
   return {
@@ -45,12 +59,23 @@ function serviceWorker(): Plugin {
 }
 
 // GitHub Pages serves project sites from /<repo-name>/.
-export default defineConfig(({ command, isPreview }) => ({
-  base: command === 'build' || isPreview ? '/feed-the-jars/' : '/',
-  plugins: [react(), serviceWorker()],
-  // Two pages: the game at the root, and the marketing site at /welcome/.
-  build: { rolldownOptions: { input: { index: 'index.html', welcome: 'welcome/index.html' } } },
-  test: {
-    include: ['src/**/*.test.ts'],
-  },
-}));
+export default defineConfig(({ command, isPreview, mode }) => {
+  const test = { include: ['src/**/*.test.ts'] };
+  // `npm run build:ios`: the game alone, with relative paths, for Capacitor to put in the app.
+  if (mode === 'ios') {
+    return {
+      base: './',
+      publicDir: false as const,
+      plugins: [react(), appPage()],
+      build: { outDir: 'dist-ios', target: 'safari16' },
+      test,
+    };
+  }
+  return {
+    base: command === 'build' || isPreview ? '/feed-the-jars/' : '/',
+    plugins: [react(), serviceWorker()],
+    // Two pages: the game at the root, and the marketing site at /welcome/.
+    build: { rolldownOptions: { input: { index: 'index.html', welcome: 'welcome/index.html' } } },
+    test,
+  };
+});

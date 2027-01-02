@@ -1,3 +1,4 @@
+import { backUpSave } from '../ios/app';
 import { parseActivity } from './activity';
 import type { Activity } from './activity';
 import { isThemeId } from '../themes/ids';
@@ -251,7 +252,9 @@ export function save(
   storage: Pick<Storage, 'setItem'> | undefined = globalThis.localStorage,
 ): void {
   try {
-    storage?.setItem(STORAGE_KEY, JSON.stringify(data));
+    const json = JSON.stringify(data);
+    storage?.setItem(STORAGE_KEY, json);
+    backUpSave(STORAGE_KEY, json);
   } catch {
     // Private mode or quota exceeded: the game still works, it just won't persist.
   }

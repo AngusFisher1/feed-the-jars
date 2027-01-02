@@ -70,6 +70,7 @@ means for each partner, down to the cent.
 | **[Undo anything](#history-and-undo)**                          | History shows who changed what, and each change can be undone on its own.                            |
 | **[Share without exposing](#share-your-split-not-your-salary)** | A link with only _percentages_. Compare splits with friends, never income.                           |
 | **[Private by design](#privacy)**                               | No account needed: pay amounts stay in your browser. No analytics.                                   |
+| **[iPhone app](docs/iphone.md)**                                | The same game as a real app, with haptics, payday notifications and the iPhone share sheet.          |
 | **Works like an app**                                           | Add it to your home screen. It opens offline and syncs when you're back online.                      |
 | **Accessible**                                                  | Keyboard playable, screen-reader labels, 44px touch targets. Motion turns off under _reduce motion_. |
 
@@ -356,6 +357,8 @@ npm run dev
 ```
 
 Then open http://localhost:5173.
+
+For the iPhone app, see [docs/iphone.md](docs/iphone.md).
 
 | Script            | What it does                         |
 | ----------------- | ------------------------------------ |

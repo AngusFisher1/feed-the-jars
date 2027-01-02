@@ -37,6 +37,20 @@ export function paydayOf(period: number, anchorDay: string): Date {
   return new Date(a.getFullYear(), a.getMonth(), a.getDate() + period * PERIOD_DAYS);
 }
 
+/**
+ * The next paydays that are still to come, each at `hour` in the morning. A year of them by
+ * default: iOS can't repeat a notification every two weeks, so the app schedules them one by one.
+ */
+export function upcomingPaydays(anchorDay: string, now: Date, count = 26, hour = 9): Date[] {
+  const out: Date[] = [];
+  for (let p = periodOf(now, anchorDay); out.length < count; p++) {
+    const at = paydayOf(p, anchorDay);
+    at.setHours(hour);
+    if (at > now) out.push(at);
+  }
+  return out;
+}
+
 export type StackChip = 'in' | 'miss';
 export type StreakStatus = 'new' | 'active' | 'paused';
 

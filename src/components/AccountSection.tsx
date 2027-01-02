@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { IOS_APP, copyText } from '../ios/app';
 import type { Account, Household } from '../sync/useAccount';
 
 function syncLine(a: Account): string {
@@ -81,8 +82,8 @@ export function AccountSection({ account: a }: { account: Account }) {
       {a.phase === 'linkSent' && (
         <>
           <p className="note">
-            We emailed <strong>{a.email}</strong>. Type the code from that email here. If it only
-            has a link, open the link in this same browser.
+            We emailed <strong>{a.email}</strong>. Type the code from that email here.
+            {!IOS_APP && ' If it only has a link, open the link in this same browser.'}
           </p>
           <form
             className="account-form"
@@ -150,10 +151,13 @@ export function AccountSection({ account: a }: { account: Account }) {
                       type="button"
                       className="btn btn-quiet"
                       onClick={() => {
-                        void navigator.clipboard?.writeText(h.invite!.code).then(() => {
-                          setCopied(true);
-                          setTimeout(() => setCopied(false), 2000);
-                        });
+                        void copyText(h.invite!.code).then(
+                          () => {
+                            setCopied(true);
+                            setTimeout(() => setCopied(false), 2000);
+                          },
+                          () => undefined,
+                        );
                       }}
                     >
                       {copied ? 'Copied' : 'Copy code'}

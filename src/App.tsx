@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { Couples } from './components/Couples';
 import { Game } from './components/Game';
 import { SetupScreen } from './components/SetupScreen';
@@ -33,6 +33,12 @@ function Screens({ data, setData, latest }: ScreensProps) {
   const [editingSetup, setEditingSetup] = useState(false);
   const [couples, setCouples] = useState(false);
 
+  // Each screen starts at its top. On a phone the setup button is a long way down.
+  const inSetup = !data.setupDone || editingSetup;
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [inSetup, couples]);
+
   if (shared) {
     return (
       <ShareView
@@ -45,7 +51,7 @@ function Screens({ data, setData, latest }: ScreensProps) {
     );
   }
 
-  if (!data.setupDone || editingSetup) {
+  if (inSetup) {
     const hasChips = Object.values(data.game.pools).some((l) => l.length > 0);
     return (
       <SetupScreen
